@@ -1,0 +1,58 @@
+recorte,desfecho,braco,n,taxa_pct,controle_pct,dif_pp,ic95_inf,ic95_sup,p
+"Anual ligada, 0 treino em 84 dias",fora,cupom,176,30.6818,7.947,22.7348,14.6704,30.7991,0.0
+"Anual ligada, 0 treino em 84 dias",fora,desafio,135,34.0741,7.947,26.1271,17.0422,35.2119,0.0
+"Anual ligada, 0 treino em 84 dias",fora,conteudo,150,33.3333,7.947,25.3863,16.6959,34.0768,0.0
+"Anual ligada, 0 treino em 84 dias",perdeu_acesso,cupom,176,5.1136,1.3245,3.7891,0.0587,7.5195,0.0581
+"Anual ligada, 0 treino em 84 dias",perdeu_acesso,desafio,135,3.7037,1.3245,2.3792,-1.2915,6.0499,0.1936
+"Anual ligada, 0 treino em 84 dias",perdeu_acesso,conteudo,150,3.3333,1.3245,2.0088,-1.3937,5.4114,0.2476
+"Anual ligada, 30+ dias sem treinar",fora,cupom,250,29.6,7.9646,21.6354,14.966,28.3048,0.0
+"Anual ligada, 30+ dias sem treinar",fora,desafio,197,32.4873,7.9646,24.5227,17.091,31.9544,0.0
+"Anual ligada, 30+ dias sem treinar",fora,conteudo,205,33.6585,7.9646,25.6939,18.3248,33.0631,0.0
+"Anual ligada, 30+ dias sem treinar",perdeu_acesso,cupom,250,5.2,1.3274,3.8726,0.7418,7.0033,0.0192
+"Anual ligada, 30+ dias sem treinar",perdeu_acesso,desafio,197,3.5533,1.3274,2.2259,-0.759,5.2107,0.1328
+"Anual ligada, 30+ dias sem treinar",perdeu_acesso,conteudo,205,3.9024,1.3274,2.575,-0.467,5.6171,0.0905
+"Anual ligada, parado, vence em 60 dias",fora,cupom,40,35.0,20.0,15.0,-4.2913,34.2913,0.133
+"Anual ligada, parado, vence em 60 dias",fora,desafio,33,45.4545,20.0,25.4545,4.4239,46.4852,0.0198
+"Anual ligada, parado, vence em 60 dias",fora,conteudo,23,47.8261,20.0,27.8261,3.9422,51.71,0.0205
+"Anual ligada, parado, vence em 60 dias",perdeu_acesso,cupom,40,30.0,7.5,22.5,6.1198,38.8802,0.0099
+"Anual ligada, parado, vence em 60 dias",perdeu_acesso,desafio,33,21.2121,7.5,13.7121,-2.449,29.8733,0.0899
+"Anual ligada, parado, vence em 60 dias",perdeu_acesso,conteudo,23,34.7826,7.5,27.2826,6.1754,48.3898,0.006
+"Anual ligada, parado, vence depois",fora,cupom,210,28.5714,5.3763,23.1951,16.2784,30.1118,0.0
+"Anual ligada, parado, vence depois",fora,desafio,164,29.878,5.3763,24.5017,16.7827,32.2208,0.0
+"Anual ligada, parado, vence depois",fora,conteudo,182,31.8681,5.3763,26.4918,18.986,33.9976,0.0
+"Anual ligada, parado, vence depois",perdeu_acesso,cupom,210,0.4762,0.0,0.4762,-0.4549,1.4073,0.346
+"Anual ligada, parado, vence depois",perdeu_acesso,desafio,164,0.0,0.0,0.0,0.0,0.0,1.0
+"Anual ligada, parado, vence depois",perdeu_acesso,conteudo,182,0.0,0.0,0.0,0.0,0.0,1.0
+"Anual ligada, treinou nos últimos 30 dias",fora,cupom,1273,9.4266,8.5294,0.8971,-1.2893,3.0835,0.4206
+"Anual ligada, treinou nos últimos 30 dias",fora,desafio,1329,4.6652,8.5294,-3.8642,-5.7322,-1.9963,0.0001
+"Anual ligada, treinou nos últimos 30 dias",fora,conteudo,1360,7.7206,8.5294,-0.8088,-2.8622,1.2445,0.4401
+"Anual ligada, treinou nos últimos 30 dias",perdeu_acesso,cupom,1273,0.6284,1.25,-0.6216,-1.3545,0.1113,0.1003
+"Anual ligada, treinou nos últimos 30 dias",perdeu_acesso,desafio,1329,0.5267,1.25,-0.7233,-1.4305,-0.0161,0.0462
+"Anual ligada, treinou nos últimos 30 dias",perdeu_acesso,conteudo,1360,0.5147,1.25,-0.7353,-1.4377,-0.0329,0.0403
+"Mensal ligada, 30+ dias sem treinar",fora,cupom,8,12.5,13.3333,-0.8333,-29.4893,27.8226,0.9549
+"Mensal ligada, 30+ dias sem treinar",fora,desafio,10,50.0,13.3333,36.6667,1.2217,72.1116,0.0455
+"Mensal ligada, 30+ dias sem treinar",fora,conteudo,3,33.3333,13.3333,20.0,-36.0498,76.0498,0.3961
+"Mensal ligada, 30+ dias sem treinar",perdeu_acesso,cupom,8,12.5,13.3333,-0.8333,-29.4893,27.8226,0.9549
+"Mensal ligada, 30+ dias sem treinar",perdeu_acesso,desafio,10,40.0,13.3333,26.6667,-8.2322,61.5655,0.1262
+"Mensal ligada, 30+ dias sem treinar",perdeu_acesso,conteudo,3,33.3333,13.3333,20.0,-36.0498,76.0498,0.3961
+"Mensal ligada, treinou nos últimos 30 dias",fora,cupom,1353,7.391,15.2332,-7.8423,-10.2,-5.4845,0.0
+"Mensal ligada, treinou nos últimos 30 dias",fora,desafio,1379,9.2821,15.2332,-5.9511,-8.3927,-3.5096,0.0
+"Mensal ligada, treinou nos últimos 30 dias",fora,conteudo,1376,11.3372,15.2332,-3.896,-6.4302,-1.3619,0.0026
+"Mensal ligada, treinou nos últimos 30 dias",perdeu_acesso,cupom,1353,5.6171,11.6618,-6.0447,-8.1398,-3.9495,0.0
+"Mensal ligada, treinou nos últimos 30 dias",perdeu_acesso,desafio,1379,7.3967,11.6618,-4.2651,-6.4544,-2.0759,0.0001
+"Mensal ligada, treinou nos últimos 30 dias",perdeu_acesso,conteudo,1376,8.939,11.6618,-2.7229,-4.9938,-0.4519,0.0189
+Todos os sorteados,fora,cupom,3458,24.2047,25.4973,-1.2926,-3.3132,0.728,0.2101
+Todos os sorteados,fora,desafio,3505,23.3666,25.4973,-2.1307,-4.1326,-0.1289,0.0371
+Todos os sorteados,fora,conteudo,3540,25.2542,25.4973,-0.2431,-2.2663,1.7801,0.8138
+Todos os sorteados,perdeu_acesso,cupom,3458,7.9526,9.8627,-1.9101,-3.2406,-0.5797,0.005
+Todos os sorteados,perdeu_acesso,desafio,3505,8.7019,9.8627,-1.1609,-2.5128,0.1911,0.0926
+Todos os sorteados,perdeu_acesso,conteudo,3540,9.1808,9.8627,-0.6819,-2.0464,0.6825,0.3274
+"Mensal ligada, score < 0,15",perdeu_acesso,cupom,558,2.1505,6.6667,-4.5161,-6.9152,-2.117,0.0002
+"Mensal ligada, score < 0,15",perdeu_acesso,desafio,563,3.73,6.6667,-2.9366,-5.5361,-0.3372,0.0269
+"Mensal ligada, score < 0,15",perdeu_acesso,conteudo,524,6.1069,6.6667,-0.5598,-3.4771,2.3575,0.7072
+"Mensal ligada, 0,15 a 0,20",perdeu_acesso,cupom,368,5.7065,10.5263,-4.8198,-8.6519,-0.9877,0.0152
+"Mensal ligada, 0,15 a 0,20",perdeu_acesso,desafio,392,7.6531,10.5263,-2.8733,-6.8725,1.126,0.1601
+"Mensal ligada, 0,15 a 0,20",perdeu_acesso,conteudo,399,7.7694,10.5263,-2.7569,-6.7528,1.239,0.1768
+"Mensal ligada, 0,20 ou mais",perdeu_acesso,cupom,435,10.1149,19.1686,-9.0536,-13.7201,-4.3872,0.0002
+"Mensal ligada, 0,20 ou mais",perdeu_acesso,desafio,434,12.6728,19.1686,-6.4958,-11.3478,-1.6437,0.0089
+"Mensal ligada, 0,20 ou mais",perdeu_acesso,conteudo,456,13.3772,19.1686,-5.7914,-10.64,-0.9428,0.0191
