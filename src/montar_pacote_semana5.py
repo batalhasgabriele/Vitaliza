@@ -7,7 +7,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = '''auditar_bronze limpeza_qualidade_dados processar_eda analisar_eda_marcos
-gerar_graficos_eda consolidar_semana5 metricas_semana5 objetivo_onboarding executar_semana5
+gerar_graficos_eda eda_carteira_kmeans consolidar_semana5 metricas_semana5 objetivo_onboarding executar_semana5
 auditar_divergencias_semana5 atualizar_documentacao_semana5 fechar_qa_semana5
 revisar_notebooks_semana5 segmentacao_clientes validar_entrega_semana5
 validar_engenharia_dados montar_pacote_semana5 validar_portabilidade_semana5'''.split()

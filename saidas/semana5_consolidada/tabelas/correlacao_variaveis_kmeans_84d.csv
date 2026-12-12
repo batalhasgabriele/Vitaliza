@@ -1,0 +1,6 @@
+variavel,treinos_mes,regularidade,pct_ar_livre,n_modalidades_unif,dias_semana_pretendidos
+treinos_mes,1.0,0.884,-0.061,0.715,0.44
+regularidade,0.884,1.0,-0.072,0.676,0.316
+pct_ar_livre,-0.061,-0.072,1.0,-0.034,0.04
+n_modalidades_unif,0.715,0.676,-0.034,1.0,0.206
+dias_semana_pretendidos,0.44,0.316,0.04,0.206,1.0

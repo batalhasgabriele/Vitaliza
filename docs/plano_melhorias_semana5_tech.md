@@ -21,7 +21,7 @@
 | **Etapa 0** | Formalização deste plano e rastreabilidade em `docs/` | 1.1, 2.3 | Nenhuma | — | **Feito** |
 | **Etapa 1** | Saneamento do repositório, privacidade (PII), requisitos e governança Git | 1.1, 2.3 | Nenhuma | Etapas 2 e 6A (higiene documental) | **Feito** |
 | **Etapa 2** | Pendências de limpeza e engenharia de dados | 3.1 | Nenhuma *(recomendado alinhar `requirements.txt` da Etapa 1 para rodar `pytest`)* | Etapas 1 e 6A (higiene documental) | **Feito** |
-| **Etapa 3** | EDA da carteira de assinantes e das variáveis do K-Means | 3.2 | **Etapa 2** *(para consolidar números sobre a Prata atualizada)* | Etapa 1 e 6A *(esboço já pode iniciar)* | **A fazer** |
+| **Etapa 3** | EDA da carteira de assinantes e das variáveis do K-Means | 3.2 | **Etapa 2** *(para consolidar números sobre a Prata atualizada)* | Etapa 1 e 6A *(esboço já pode iniciar)* | **Feito** |
 | **Etapa 4** | Refinamento técnico da segmentação, robustez e caracterização completa | 3.3, 3.4 | **Etapa 3** + decisão do grupo sobre população | Etapa 5B *(comparação justa de planos)* e 6A | **Feito** |
 | **Etapa 5** | Interpretação de risco, inversão maio × julho e comparação justa de planos | 3.5 | **Etapa 4** *(para coortes maio × julho por segmento)*; **Nenhuma** *(para comparação mensal × anual com mesma exposição)* | Etapa 4 *(frente de planos)* e 6A | **Fazendo** |
 | **Etapa 6** | Consolidação documental, narrativa executiva, PDFs e QA final | 1.2, 1.3, 2.1, 2.2 | **6A (higiene de ADRs/índice/typos):** Nenhuma<br>**6B (narrativa, executivo, PDFs e QA):** **Etapas 1, 3, 4 e 5** | **6A** concluída; **6B** aguarda Etapas 1, 3, 4 e 5 | **Fazendo** |
@@ -90,14 +90,14 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 
 ---
 
-### Etapa 3 — EDA da Carteira de Assinantes e das Variáveis do K-Means — **A fazer**
+### Etapa 3 — EDA da Carteira de Assinantes e das Variáveis do K-Means — **Feito**
 *Critério atendido: **3.2 Análise exploratória de dados**.*  
 **Dependência:** **Etapa 2** (para fechar os números finais sobre a camada Prata tratada com `USR-008` e divergências resolvidas). **Desbloqueia:** Etapa 4 (justificativa empírica das variáveis e transformações do K-Means) e Etapa 6B.
 
-- [ ] **A fazer:** Criar o retrato descritivo completo da carteira de assinantes (plano, canal de cobrança, aquisição, idade, região, uso de relógio e tempo de casa) antes de comparar ativos vs. cancelados.
-- [ ] **A fazer:** Explorar as **5 variáveis do K-Means** na mesma população e na mesma janela de 84 dias em que são agrupadas (distribuições, assimetrias, extremos, correlações e massa de zeros de quem não treinou).
-- [ ] **A fazer:** Gerar e incluir o **gráfico Antes × Depois de `log1p` e corte `p99`** justificando visualmente por que as transformações são necessárias.
-- [ ] **A fazer:** Atualizar [`notebooks/02_eda_e_hipoteses.ipynb`](../notebooks/02_eda_e_hipoteses.ipynb) seguindo a ordem narrativa: carteira → variáveis da segmentação → transformações → padrões de churn e marcos de 2026.
+- [x] **Feito:** Criado em [`src/eda_carteira_kmeans.py`](../src/eda_carteira_kmeans.py) o retrato descritivo completo da carteira ativa (`14.753` assinantes: plano, canal de cobrança, aquisição, idade, região, relógio e tempo de casa) em `retrato_carteira_ativos.csv` e `retrato_carteira_ativos.png`.
+- [x] **Feito:** Exploradas as **5 variáveis candidatas do K-Means** na mesma população e janela de 84 dias (`eda_variaveis_kmeans_84d.csv`, `correlacao_variaveis_kmeans_84d.csv` e `eda_variaveis_kmeans_84d.png`), separando os `916` inativos dos `827` praticantes 100% indoor e evidenciando Spearman `ρ = 0,884` entre `treinos_mes` e `regularidade`.
+- [x] **Feito:** Gerado o **gráfico Antes × Depois de `p99` e `log1p`** (`saidas/semana5_consolidada/transformacao_log1p_p99.png`) justificando visualmente a compressão da cauda longa (`91,3 → 3,43`).
+- [x] **Feito:** Atualizado [`notebooks/02_eda_e_hipoteses.ipynb`](../notebooks/02_eda_e_hipoteses.ipynb) via [`src/atualizar_documentacao_semana5.py`](../src/atualizar_documentacao_semana5.py) na ordem narrativa: carteira → variáveis da segmentação → transformações → padrões de churn e marcos de 2026, com testes em [`tests/test_eda_carteira_kmeans.py`](../tests/test_eda_carteira_kmeans.py).
 
 ---
 
@@ -152,7 +152,7 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 | **2.2** Storytelling | Atende parcialmente | Fluxo único da base às variáveis, segmentos e ações; 1 documento principal | 6 | **A fazer** |
 | **2.3** Conexão com o módulo | Atende | Registrar plano, aprovação do grupo e conferência humana nos trabalhos com IA | 0, 1 | **Feito** |
 | **3.1** Limpeza e preparação | Atende | 959 e-mails duplicados (`USR-008`), divergências abril/renovação (`REC-021`), armadilha `uso_mensal` (`USO-005`) | 2 | **Feito** |
-| **3.2** EDA | Atende parcialmente | Retrato da carteira, distribuição das 5 variáveis (84d), gráfico `log1p`/p99 | 3 | **A fazer** |
+| **3.2** EDA | Atende parcialmente | Retrato da carteira, distribuição das 5 variáveis (84d), gráfico `log1p`/p99 e notebook 02 reordenado | 3 | **Feito** |
 | **3.3** Técnicas de segmentação | Atende | Redundância frequência, `pct_ar_livre` de inativos, `k=2`/`k=5` + gráfico, robustez (`n>=50`) + ADR 027 | 4 | **Feito** |
 | **3.4** Caracterização dos segmentos | Atende parcialmente | Trocar nome para **Praticante Indoor Regular** + ADR 025 | 4 | **Feito** |
 | **3.4** Caracterização dos segmentos | Atende parcialmente | Variáveis externas, o que diferencia vs. não diferencia, ações de produto/conteúdo/comunicação | 4 | **Feito** |

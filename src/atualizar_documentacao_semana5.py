@@ -23,44 +23,58 @@ def arquivar(rel):
 
 
 def notebook(nome,titulo,tabela,imagem):
-    cells=[dict(cell_type='markdown',metadata={},source=[f'# {titulo}\n','Versão consolidada, ADR 020. Leia notebooks/12_consolidacao_semana5.md.\n',
+    cells=[dict(cell_type='markdown',metadata={},source=[f'# {titulo}\n','Versão consolidada, ADR 020 + ADR 027. Leia notebooks/12_consolidacao_semana5.md.\n',
             'Este notebook consome agregados; a reprodução do processamento é feita pelo pipeline. Não contém amostras individuais.']),
            dict(cell_type='code',metadata={},execution_count=None,outputs=[],source=[
                'from pathlib import Path\nimport pandas as pd\nfrom IPython.display import display, Image\n',
-               'ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()\n',
-               f'df = pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/{tabela}")\n',
-               'display(df)\n',f'display(Image(filename=str(ROOT / "saidas/semana5_consolidada/{imagem}")))'])]
-    for i,c in enumerate(cells):c['id']=f'adr020-{i}'
-    extras = [('perfil_personas.csv','Carteira atual: contagens, exposição, inativos e receita equivalente.'),
-              ('diagnostico_variaveis_kmeans.csv','Ablação não supervisionada (ADR 027): redundância de frequência, ruído de intenção e inativos.'),
-              ('selecao_k.csv','Comparar k por separação, tamanho e parcimônia, sem selecionar pelo churn.'),
-              ('comparacao_k2_k3_k5.csv','O que k=2, k=3 e k=5 separam na carteira ativa.'),
-              ('robustez_segmentacao.csv','Robustez por escalonador (Standard/Robust/MinMax), sem log1p, 10 sementes e bootstrap (n=50).'),
-              ('caracterizacao_externa_segmentos.csv','Retrato externo dos segmentos (plano, canal, aquisição, tempo de casa, objetivo, idade, região, relógio e modalidade).'),
-              ('poder_discriminacao_variaveis_externas.csv','O que diferencia fortemente vs. o que não diferencia os segmentos.'),
-              ('prioridades.csv','Regras operacionais; não equivalem a classes causais de uplift.')] if nome.startswith('03') else [
-              ('coorte_90d.csv','Entradas com 90 dias completos: inclui saídas precoces. Não é a taxa mensal da empresa.'),
-              ('coortes_60d.csv','Modelo de maio aplicado a julho: atributos observados antes do desfecho. Filtrar população e plano antes de comparar.'),
-              ('cenarios_financeiros.csv','Cenários hipotéticos do piloto; não estimativa de retorno observado.')]
-    for i,(tab,nota) in enumerate(extras,2):
-        cells.append(dict(cell_type='markdown',metadata={},id=f'adr020-nota-{i}',source=[nota]))
-        cells.append(dict(cell_type='code',metadata={},execution_count=None,outputs=[],id=f'adr020-tab-{i}',
-            source=[f'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/{tab}"))']))
-    if nome.startswith('03'):
-        for i,(fig,nota) in enumerate([
-            ('selecao_k.png','Gráfico de seleção de k (2 a 8): cotovelo, silhueta e Davies-Bouldin com k=3 ótimo global.'),
-            ('perfil_externo_segmentos.png','Retrato externo dos segmentos vs. carteira total (o que diferencia e o que não diferencia).')],20):
-            cells.append(dict(cell_type='markdown',metadata={},id=f'adr027-fig-nota-{i}',source=[nota]))
-            cells.append(dict(cell_type='code',metadata={},execution_count=None,outputs=[],id=f'adr027-fig-{i}',source=[
-                f'display(Image(filename=str(ROOT / "saidas/semana5_consolidada/{fig}")))']))
+               'ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()\n'])]
     if nome.startswith('02'):
-        for i,(tab,fig,nota) in enumerate([
-            ('churn_mensal_2025_2026.csv','churn_mensal_2025_2026.png','Série mensal: investigar o reajuste de março sem atribuir causalidade à tendência.'),
-            ('pesquisa_saida_cobertura.csv','marcos_2026.png','Marcos de março, junho e agosto: cobertura e denominadores precisam ser comparáveis.')],10):
-            cells.append(dict(cell_type='markdown',metadata={},id=f'adr021-nota-{i}',source=[nota]))
-            cells.append(dict(cell_type='code',metadata={},execution_count=None,outputs=[],id=f'adr021-tab-{i}',source=[
-                f'display(pd.read_csv(ROOT / "saidas/tabelas/{tab}"))\n',
-                f'display(Image(filename=str(ROOT / "saidas/{fig}")))']))
+        # Ordem narrativa (Critério 3.2): Carteira -> Variáveis K-Means (84d) -> log1p/p99 -> Churn e Marcos de 2026
+        blocos_02 = [
+            ('## 1. Retrato da carteira de pagantes ativos (30/09/2026)\nDistribuições de plano, canal de cobrança, aquisição, uso de relógio, região, idade e tempo de casa antes de qualquer comparação de churn.',
+             'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/retrato_carteira_ativos.csv"))\ndisplay(Image(filename=str(ROOT / "saidas/semana5_consolidada/retrato_carteira_ativos.png")))'),
+            ('## 2. Exploração das 5 variáveis candidatas do K-Means (janela de 84 dias)\nAssimetrias, extremos, massa de 916 inativos (fora do 0% indoor) e correlação Spearman (ρ = 0,884 entre treinos/mês e regularidade) na mesma população usada na segmentação.',
+             'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/eda_variaveis_kmeans_84d.csv"))\ndisplay(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/correlacao_variaveis_kmeans_84d.csv"))\ndisplay(Image(filename=str(ROOT / "saidas/semana5_consolidada/eda_variaveis_kmeans_84d.png")))'),
+            ('## 3. Justificativa visual de corte p99 e transformação log1p\nComparação Antes × Depois em treinos/mês: compressão da cauda longa (máx 91,3 → 3,43) e separação nítida do bloco de baixo hábito antes do z-score.',
+             'display(Image(filename=str(ROOT / "saidas/semana5_consolidada/transformacao_log1p_p99.png")))'),
+            ('## 4. Padrões de churn e marcos de 2026\nSérie mensal reconstruída: investigar o reajuste de março sem atribuir causalidade à tendência.',
+             'display(pd.read_csv(ROOT / "saidas/tabelas/churn_mensal_2025_2026.csv"))\ndisplay(Image(filename=str(ROOT / "saidas/churn_mensal_2025_2026.png")))'),
+            ('### Cobertura da pesquisa de saída e marcos de março, junho e agosto\nCobertura e denominadores comparáveis (pesquisa cobre apenas Web).',
+             'display(pd.read_csv(ROOT / "saidas/tabelas/pesquisa_saida_cobertura.csv"))\ndisplay(Image(filename=str(ROOT / "saidas/marcos_2026.png")))'),
+            ('### Campanha de agosto (ITT 30 dias)\nTodos os sorteados em 10/08; expiração em 30 dias completos com p ajustado.',
+             f'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/{tabela}"))\ndisplay(Image(filename=str(ROOT / "saidas/semana5_consolidada/{imagem}")))'),
+            ('### Coortes históricas (60d e 90d) e cenários do piloto\nModelo de maio aplicado a julho (atributos anteriores ao desfecho) e cenários hipotéticos sem previsão de ROI.',
+             'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/coortes_60d.csv"))\ndisplay(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/coorte_90d.csv"))\ndisplay(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/cenarios_financeiros.csv"))'),
+        ]
+        for idx, (md_txt, code_txt) in enumerate(blocos_02, 1):
+            cells.append(dict(cell_type='markdown', metadata={}, id=f'eda-md-{idx}', source=[md_txt]))
+            cells.append(dict(cell_type='code', metadata={}, execution_count=None, outputs=[], id=f'eda-code-{idx}', source=[code_txt]))
+    else:
+        cells[1]['source'].extend([
+            f'df = pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/{tabela}")\n',
+            'display(df)\n', f'display(Image(filename=str(ROOT / "saidas/semana5_consolidada/{imagem}")))'])
+        for i, c in enumerate(cells):
+            c['id'] = f'adr020-{i}'
+        extras = [('perfil_personas.csv','Carteira atual: contagens, exposição, inativos e receita equivalente.'),
+                  ('diagnostico_variaveis_kmeans.csv','Ablação não supervisionada (ADR 027): redundância de frequência, ruído de intenção e inativos.'),
+                  ('selecao_k.csv','Comparar k por separação, tamanho e parcimônia, sem selecionar pelo churn.'),
+                  ('comparacao_k2_k3_k5.csv','O que k=2, k=3 e k=5 separam na carteira ativa.'),
+                  ('robustez_segmentacao.csv','Robustez por escalonador (Standard/Robust/MinMax), sem log1p, 10 sementes e bootstrap (n=50).'),
+                  ('caracterizacao_externa_segmentos.csv','Retrato externo dos segmentos (plano, canal, aquisição, tempo de casa, objetivo, idade, região, relógio e modalidade).'),
+                  ('poder_discriminacao_variaveis_externas.csv','O que diferencia fortemente vs. o que não diferencia os segmentos.'),
+                  ('prioridades.csv','Regras operacionais; não equivalem a classes causais de uplift.')]
+        for i, (tab, nota) in enumerate(extras, 2):
+            cells.append(dict(cell_type='markdown', metadata={}, id=f'adr020-nota-{i}', source=[nota]))
+            cells.append(dict(cell_type='code', metadata={}, execution_count=None, outputs=[], id=f'adr020-tab-{i}',
+                source=[f'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/{tab}"))']))
+        for i, (fig, nota) in enumerate([
+            ('selecao_k.png','Gráfico de seleção de k (2 a 8): cotovelo, silhueta e Davies-Bouldin com k=3 ótimo global.'),
+            ('perfil_externo_segmentos.png','Retrato externo dos segmentos vs. carteira total (o que diferencia e o que não diferencia).')], 20):
+            cells.append(dict(cell_type='markdown', metadata={}, id=f'adr027-fig-nota-{i}', source=[nota]))
+            cells.append(dict(cell_type='code', metadata={}, execution_count=None, outputs=[], id=f'adr027-fig-{i}', source=[
+                f'display(Image(filename=str(ROOT / "saidas/semana5_consolidada/{fig}")))']))
+    for i, c in enumerate(cells):
+        c.setdefault('id', f'cell-{i}')
     escrever('notebooks/'+nome,json.dumps(dict(cells=cells,metadata=dict(kernelspec=dict(display_name='Python 3',language='python',name='python3')),nbformat=4,nbformat_minor=5),ensure_ascii=False,indent=1))
 
 
@@ -101,7 +115,7 @@ Formação de hábito, continuidade de objetivos e relevância de conteúdo perm
 ''')
     escrever('saidas/resolucao_case_vitaliza_semana5.md',
              (ROOT/'docs/resolucao_mestre_semana5.template.md').read_text(encoding='utf-8'))
-    notebook('02_eda_e_hipoteses.ipynb','EDA temporal e experimento','campanha.csv','campanha.png')
+    notebook('02_eda_e_hipoteses.ipynb','EDA da carteira, variáveis do K-Means e marcos de 2026','campanha.csv','campanha.png')
     notebook('03_segmentacao_clusters.ipynb','Segmentos e avaliação histórica','coortes_60d.csv','coorte_60d.png')
 
 
