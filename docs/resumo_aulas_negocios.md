@@ -1,6 +1,6 @@
 # Guia de Referência: Resumo das Aulas de Negócios (Módulo 2 — MBA Inteli)
 
-> Atualizado em 12/11/2026: Aula 4 incluída abaixo. Números didáticos de academia não são resultados da Vitaliza. Fonte vigente da entrega: ADR 020 e `notebooks/12_consolidacao_semana5.md`.
+> Atualizado em 06/12/2026: Aulas 6, 7, 8, 9 (Clínica do Board Deck), Glossário de Intervenção/GenAI e `Passo a passo · Board Deck Vitaliza (Artefato 2)v2.docx` incluídos. Nota: o arquivo `Negócio_M2_MBA_IA_Dados_Aula6.pdf` na pasta `materiais-aulas/` é uma cópia da Aula 5 de Tecnologia (`12/11/2026`); o conteúdo da Aula 6 de Negócios (*Da Predição à Ação*) consta nos arquivos `Aula7.pdf` (págs. 24–44) e `Aula8.pdf` (págs. 1–54). Números didáticos de academia ou do *case v2* das aulas não substituem os números oficiais do Data Room (`AGENTS.md` / `dados/brutos/`). Fonte vigente da entrega Semana 5: ADR 020 e `notebooks/12_consolidacao_semana5.md`.
 
 ## Aula 4 — Storytelling com dados: do segmento à persona
 Fonte: `materiais-aulas/Negócio_M2_MBA_IA_Dados_Aula4.pdf`, 03/11/2026, Prof. Fábio Cássio-de-Souza.
@@ -19,7 +19,7 @@ Próximo passo da aula: matriz valor × risco — proteger alto valor/baixo risc
 
 Aplicação na ADR 020: cartões agregados, cobertura de saídas por segmento em coorte passada, intervalos de confiança, população explícita e cinco slides. Receita equivalente não é receita em risco; esta exige horizonte e taxa adequados. Métricas históricas não identificam resposta causal ao contato.
 
-> **Propósito deste Documento:** Consolidar os conceitos, frameworks estratégicos, aprendizados, critérios de decisão e alertas metodológicos apresentados nas **Aulas 1 a 4 da Trilha de Negócios** (Prof. Fábio Cássio de Souza e Tutora Natália Kloekner).
+> **Propósito deste Documento:** Consolidar os conceitos, frameworks estratégicos, aprendizados, critérios de decisão, playbooks práticos e alertas metodológicos apresentados nas **Aulas 1 a 9 da Trilha de Negócios** (Prof. Fábio Cássio-de-Souza e Profa. Natália Kloekner), incluindo o **Glossário de Design de Intervenção & GenAI** e o **Passo a Passo do Board Deck (Artefato 2)**.
 >
 > **Regra de Uso no Projeto:** Este material deve ser **consultado sempre que necessário** para fundamentar nossas análises, escolhas de segmentação, formulação de hipóteses e construção dos artefatos das Semanas 5 e 10. Ele funciona como **base conceitual e metodológica**, sem nos restringir — podemos (e devemos) ir além dele combinando-o com as 12 tabelas reais do *data room* da Vitaliza e técnicas avançadas de Ciência de Dados e IA Generativa.
 >
@@ -29,7 +29,7 @@ Aplicação na ADR 020: cartões agregados, cobertura de saídas por segmento em
 
 ## 📌 Nota de Alinhamento: Dados Ilustrativos das Aulas vs. Data Room Oficial do Case
 Nos slides das aulas de Negócios, alguns exemplos didáticos utilizam recortes ilustrativos (ex.: base de `n = 4.000` de academia/fitness com colunas em inglês como `Avg_class_frequency_total`, `Near_Location`, ou o cenário executivo de `27.901` assinantes).
-* **Conceitos e Frameworks das Aulas:** 100% aplicáveis e obrigatórios (Sistema 1 vs. 2, Vieses, Caminho A vs. B, Sleeping Dogs, Hipóteses em 3 partes, Árvore MECE, 5 Critérios de Segmentação, Comportamento vs. Demografia, LGPD).
+* **Conceitos e Frameworks das Aulas:** 100% aplicáveis e obrigatórios (Sistema 1 vs. 2, Vieses, Caminho A vs. B, Sleeping Dogs, Hipóteses em 3 partes, Árvore MECE, 5 Critérios de Segmentação, Comportamento vs. Demografia, Storytelling Executivo, Separar vs. Cobrir, Arco de 6 Blocos e 5 Regras do Cartão de Persona, Matriz Valor × Risco, LGPD).
 * **Números Oficiais da Entrega do Grupo:** Devem sempre vir das **12 tabelas do Data Room da Vitaliza** e do **Enunciado Oficial do Case** (`64.948` contas cadastradas, `14.753` pagantes ativos no corte de `30/09/2026`, churn subindo de `5,6%` em 2025 para `6,6%` em 2026).
 
 ---
@@ -189,16 +189,326 @@ Mesmo dados comportamentais exigem governança rigorosa:
 
 ---
 
+## 📖 Aula 4 — Storytelling com Dados: Do Segmento à Persona (`03/11/2026` — Detalhamento Completo)
+
+### 1. O Caso do "Cadastro Desatualizado" (O Cartão do Roberto)
+* **Regra de Ouro:** *"Todo dado tem data. Cadastro descreve a entrada, não o momento da decisão."*
+* No exemplo da plenária ("Roberto"), os atributos estáticos do cadastro (`Partner = 1`, `Near_Location = 1`) refletiam o momento da matrícula, mas mudaram ao longo da jornada (perdeu o convênio e passou a morar longe).
+* **Lições Analíticas e de Governança:**
+  1. **Condição de entrada $\neq$ efeito de mudança:** Saber que quem *entrou* sem convênio e morando longe cancela 47% não significa automaticamente que quem *perdeu* o convênio hoje passa a ter esse mesmo risco.
+  2. **Amostra pequena não sustenta conclusão:** Recortes excessivamente granulares (ex.: $n = 8$) não têm validade estatística e devem ir para a zona **"A validar"**.
+  3. **O que vai para o campo Limite da Persona:** Quando uma variável é fotografada apenas na entrada (como dados de *onboarding* ou canal de aquisição inicial) e o sistema não registra atualizações cadastrais contínuas, isso deve ser declarado explicitamente no campo **Limite** do cartão de persona.
+
+### 2. Persona Arquetípica vs. Persona Construída com Dados
+* *"Persona é a saída da análise, não a entrada."*
+* Só uma das duas serve para o Conselho de Administração e para decisões de retenção:
+
+| Dimensão | ❌ Persona Arquetípica (ex.: *"Mariana, 32 anos, gosta de yoga e brunch"*) | ✅ Persona Construída com Dados (ex.: *"O novato que não se conectou"*) |
+| :--- | :--- | :--- |
+| **Origem** | Imaginação / empatia subjetiva + foto de banco de imagens | Segmento validado empiricamente na base real |
+| **Mensuração** | Sem tamanho mensurável na base | Tamanho exato ($n$ e $\%$ da base ativa) |
+| **Refutabilidade** | Sem números que possam ser testados ou refutados | Taxa de churn do grupo vs. base e fatia do churn total coberta |
+| **Utilidade** | Útil para *designers* de interface, **inútil para o Conselho** | Gera uma **decisão testável** (gatilho + ação + hipótese com grupo controle) |
+
+* **A Evolução Histórica da Persona com Dados:**
+  * **1999 (Alan Cooper):** Persona para orientar design de produto.
+  * **2006 (Thomas Davenport):** Análise de dados como vantagem competitiva (*Competing on Analytics*).
+  * **2015 (Cole Nussbaumer Knaflic):** *Storytelling with Data* — o *"e daí?"*: a embalagem visual e narrativa muda a decisão executiva (ex.: trocar uma tabela fria de médias por um gráfico direto mostrando que *"9 em cada 10 cancelamentos ocorrem em até 2 meses de casa"*).
+  * **Hoje (IA Generativa):** O prompt monta a narrativa e personaliza a abordagem em escala, mas **o número e o rigor metodológico continuam sendo responsabilidade do analista**.
+
+### 3. Validação da Hipótese da Persona: Separar $\neq$ Cobrir
+Ao validar a regra ou hipótese que define um segmento/persona, é obrigatório medir **duas dimensões complementares**:
+1. **Poder de Separação (Diferença em pontos percentuais — pp):**
+   * Compara a taxa de churn de **quem bate no critério** contra a taxa de churn de **quem não bate** ($\Delta = \text{Churn}_{\text{bate}} - \text{Churn}_{\text{não bate}}$).
+2. **Cobertura do Churn (% do Churn Total):**
+   * Mede qual fração de **todos os cancelamentos da empresa** está concentrada dentro daquele grupo ($\text{Cancelamentos no grupo} / \text{Total de cancelamentos da base}$).
+* **Trade-off Fundamental:**
+  * **Hipóteses combinadas** (ex.: $\le 2\text{ meses} + \text{mensal} + \text{sem desafio}$) **separam mais** (maior diferença em pp, isolando altíssimo risco), mas reduzem o tamanho do grupo ($n$).
+  * **Hipóteses simples** (ex.: $\le 2\text{ meses de casa}$ ou $\text{plano mensal}$) **cobrem mais** (capturam 88% a 92% de todo o churn), mas diluem a separação.
+  * **Síntese:** *Uma boa persona equilibra as duas coisas — separa com clareza quem está em risco e cobre uma fatia relevante do problema.*
+
+### 4. O Arco da História Executiva: Os 6 Blocos do Cartão de Persona
+Para apresentar uma persona de forma executiva ao Conselho, o cartão deve ser estruturado em **6 blocos** divididos em duas funções:
+
+#### Parte A — Os 3 primeiros blocos CONTAM a história:
+1. **Setup (*Quem é em estado normal*):** Perfil comportamental e contratual objetivo na base (ex.: tempo de casa, tipo de plano, frequência de treinos, engajamento social/modalidade).
+2. **Conflito (*O que os dados mostram que cria tensão*):** O choque numérico de saída ou desengajamento daquele grupo frente ao comportamento esperado.
+3. **Resolução (*O que aprendemos sobre o churn*):** A síntese do mecanismo comportamental que explica por que esse grupo sai (ex.: falha de formação de hábito no primeiro mês ou ausência de vínculo social/comunidade).
+
+#### Parte B — Os 3 últimos blocos DEFENDEM a história diante do Conselho:
+4. **Evidência (*O número que sustenta*):** Tamanho ($n$ e $\%$ da base), taxa de churn comparada ao restante da base (diferença em pp), volume de cancelamentos/receita em risco e cobertura do churn.
+5. **Decisão (*Gatilho $\cdot$ Ação $\cdot$ Hipótese a testar*):**
+   * **Gatilho:** Quando acionar (ex.: 7 dias sem treino/desafio ou janela pré-renovação).
+   * **Ação:** Qual intervenção aplicar e por qual canal (ex.: convite a desafio, plano personalizado, pausa, oferta).
+   * **Hipótese a testar:** Meta de redução esperada (ex.: $-X\text{ pp}$ de churn) validada com **grupo controle**.
+6. **Limite (*O que ainda não dá para afirmar*):** Restrições metodológicas e de dados (ex.: viés de seleção vs. causalidade, dados medidos apenas no cadastro/onboarding, ponto cego dos cancelamentos em lojas Apple/Google).
+
+### 5. Os Três Formatos de Entrega e Suas Audiências
+Cada entregável da Semana 5 conversa com uma audiência distinta e exige um formato específico:
+
+| Formato | Audiência Principal | Estrutura e Foco |
+| :--- | :--- | :--- |
+| **1. Mini Deck Analítico** | Liderança Técnica e Produto | **3 a 5 slides.** Gráfico no centro (padrão *"1 Tabela + 1 Gráfico + 3 Frases"*). Trilha de Tecnologia. |
+| **2. Cartão de Persona** | Conselho, Marketing e Retenção | **1 cartão por persona.** Nome descritivo no centro, lido em **10 segundos**, com os 6 blocos (*Setup, Conflito, Resolução, Evidência, Decisão, Limite*). |
+| **3. Relatório Executivo (*Artefato 1*)** | Camila Ferraz (VP) e Conselho | **4 a 6 páginas.** Consolida segmentos, cartões de persona, hipóteses, priorização e limitações (*Customer Segmentation Report*). |
+
+### 6. As Cinco Regras Obrigatórias para o Cartão de Persona
+1. **Regra 1 (Rastreabilidade Total):** Todo número citado no cartão vem estritamente do arquivo/base oficial. Se uma informação não veio dos dados, ela deve estar declarada no campo **Limite**.
+2. **Regra 2 (Nome Comportamental, Sem Ficção):** Usar **nome descritivo do comportamento** (ex.: *"O novato que não se conectou"*, *"Adormecidos sem hábito"*), **nunca nome de pessoa inventada** ("Mariana", "Roberto") e **sem foto**.
+3. **Regra 3 (Demografia Não é Gatilho):** Idade e gênero apenas descrevem o perfil; **não são gatilho de ação** (respeitando acionabilidade e LGPD).
+4. **Regra 4 (Decisão Experimental):** Toda decisão precisa conter obrigatoriamente **gatilho + ação + uma hipótese de efeito "a testar"** (com grupo controle).
+5. **Regra 5 (Zero Vazamento Temporal):** Proibido usar variáveis contaminadas pelo desfecho, como frequência do mês corrente pós-cancelamento ou meses até o fim do contrato mascarando o plano.
+
+### 7. Ponte para a Priorização Executiva: Matriz Valor $\times$ Risco (Aula 5)
+* *"Persona primeiro, prioridade depois."* — Após consolidar as 3 a 4 personas com indicadores de **risco (churn)** e **valor (tempo de casa, receita líquida/LTV, gastos extras)**, a priorização estratégica avança para o mapeamento na matriz **Valor $\uparrow \times$ Risco $\rightarrow$**, detalhado no Playbook Prático da Aula 5 a seguir.
+
+---
+
+## 🧭 Aula 5 (Playbook Prático) — Da Persona com Dados à Priorização de Recursos sob Restrição Real
+
+> **Síntese metodológica extraída dos exercícios práticos da Aula 5:** Como transformar uma base bruta de clientes em segmentos acionáveis, narrativas executivas em "Seis Caixas" e alocação ótima de recursos escassos de CRM/CS.
+
+### 1. Preparação e Higiene Analítica (Antes de Cruzar Dados)
+1. **Integridade na Ingestão dos Dados:**
+   * Antes de qualquer cálculo, garantir que separadores decimais (ponto vs. vírgula) e tipos de variáveis não corrompam colunas financeiras ou de frequência na abertura do arquivo.
+2. **Eliminação de Vazamento de Dados (*Data Leakage*):**
+   * Nunca construir personas ou gatilhos usando variáveis que são sintomas do evento já consumado (ex.: *frequência no mês atual do cancelamento* ou *meses restantes para o fim do contrato*).
+   * Usar exclusivamente variáveis **estruturais ou de histórico consolidado** até o corte (canal de origem/indicação, tipo de contrato, engajamento em comunidades/desafios, tempo de casa acumulado, frequência histórica e gasto complementar).
+3. **Separação Estrita entre Demografia e Comportamento:**
+   * Idade, gênero ou localização servem apenas para **descrever** quem é o grupo, mas **nunca devem ser o gatilho de uma ação**. O que aciona uma intervenção de negócio é sempre um **marco comportamental ou contratual**.
+
+### 2. Etapa 1 (Breakout 1): Da Base Bruta ao Cartão de Persona
+Em vez de personas ficcionais, construir **Personas Comportamentais Baseadas em Dados** olhando a base em **duas frentes complementares**:
+* **Frente A (Porta de Entrada / Onde mora o Risco):** Clientes recém-chegados onde o hábito ainda não se formou.
+* **Frente B (Quem Ficou / Onde mora o Valor):** Clientes maduros onde estão a receita recorrente, o *upsell* e o risco oculto de acomodação.
+
+#### Passo 1.1 · Filtrar e Validar (As 5 Métricas Obrigatórias de Separação)
+Para cada recorte candidato a persona, calcular sempre:
+1. **Tamanho ($n$ e $\%$ da base):** $\text{Volume do grupo}$ e $\frac{n}{N_{\text{total}}}$ (verifica se justifica uma régua dedicada).
+2. **Taxa do evento no grupo ($\text{Churn}_{\text{grupo}}$):** $\frac{\text{eventos no grupo}}{n}$.
+3. **Taxa do evento no resto da base ($\text{Churn}_{\text{resto}}$):** $\frac{\text{eventos totais} - \text{eventos no grupo}}{N_{\text{total}} - n}$.
+4. **Diferença em pontos percentuais ($\Delta\text{ pp}$):** $\text{Taxa do grupo} - \text{Taxa do resto}$.
+   * *Leitura:* Diferenças muito **positivas** revelam **focos de risco**; diferenças muito **negativas** revelam **fatores de proteção**.
+5. **Cobertura do problema ($\text{\% do Churn Total}$):** $\frac{\text{eventos no grupo}}{\text{eventos totais da base}}$ (mostra qual fatia da dor total da empresa está concentrada naquele recorte).
+
+#### Passo 1.2 · Medir o Valor e Projetar na Escala Real da Operação
+* Comparar os indicadores de valor do segmento (**tempo de retenção/lifetime**, **ticket líquido/gasto extra**, **tipo de contrato** e **aquisição orgânica/indicação**) contra a **média/mediana geral da base**.
+* **Projeção para a operação real:** Multiplicar o `% da base` pelo total de clientes ativos reais da operação (ex.: `14.753` pagantes ativos na Vitaliza) para dimensionar exatamente quantas pessoas terão de ser atendidas pelos canais.
+
+#### Passo 1.3 · Narrar em "Seis Caixas" com Faixa-Âncora e Contrafactual
+Todo cartão executivo deve caber em uma tela com **uma faixa-âncora no topo**:
+> **`[Nome comportamental] · [n] · [% da base] · [taxa de churn] · [% de cobertura do churn]`**
+
+Seguida pelos **6 blocos rigorosos**:
+* **As 3 caixas que CONTAM a história:**
+  1. **SETUP:** Quem é esse cliente em estado normal? (4 a 6 números extraídos exclusivamente do arquivo).
+  2. **CONFLITO:** Qual é a tensão nos dados? **Comparar sempre com um contrafactual da própria base** (ex.: *"Mesmo entrando em desafio, cancela 67% — menos que os 80% de quem não entra, mas 44 pp acima do resto"*).
+  3. **RESOLUÇÃO:** Qual é a tese de negócio que explica esse comportamento? O que essa persona ensina sobre retenção ou valor?
+* **As 3 caixas que DEFENDEM diante do Conselho:**
+  4. **EVIDÊNCIA:** O número central do Passo 1.1 que blinda a narrativa contra opiniões subjetivas (taxa do grupo vs. resto em `pp` + volume absoluto de perdas).
+  5. **DECISÃO:** Estrutura tripla obrigatória: **Gatilho** (marco temporal/comportamental claro) $\cdot$ **Ação** (intervenção específica) $\cdot$ **Hipótese de efeito "a testar"** (meta em `pp` validada com **grupo controle**).
+  6. **LIMITE:** Honestidade analítica — tudo o que o dado **não** mostra (viés de seleção vs. causalidade, motivo qualitativo da saída, uso semana a semana) entra explicitamente aqui para evitar decisões cegas.
+
+#### Passo 1.4 · Pré-Classificação no Quadro Coletivo (As 5 Zonas)
+Antes de alocar orçamento, posicionar cada cartão em uma das **5 zonas**:
+* **Risco alto** | **Risco médio** | **Oportunidade** | **Não acordar** *(clientes antigos, fiéis e de baixo uso, onde o contato ativo pode lembrá-los de cancelar — Sleeping Dogs)* | **A validar** *(faltam dados ou $n$ suficiente para decidir)*.
+
+### 3. Etapa 2 (Breakout 2): Da Persona à Prioridade sob Restrição Real
+Boas análises falham quando ignoram a capacidade operacional. Antes de definir canais, listar as **restrições reais da empresa** (na Vitaliza: orçamento global de `R$ 40.000/mês`, teto de `1.500 msgs/mês` de WhatsApp a `R$ 0,40` e teto de `300 atendimentos/mês` de CS humano a `R$ 18,00`).
+
+#### Passo 2.1 · Classificar os Dois Eixos e Declarar Explicitamente a Lente de Valor
+* **Eixo de Risco (Alto, Médio, Baixo):** Baseado na taxa do grupo, diferença em `pp` para o resto e cobertura total do problema.
+* **Eixo de Valor (Alto, Médio, Baixo):** Exige **declarar explicitamente a lente utilizada**, pois a escolha muda o quadrante:
+  * **Lente 1 — Valor Presente:** O que o cliente **já gerou** (tempo de casa acumulado, receita travada em contrato anual, gasto extra já realizado).
+  * **Lente 2 — Valor Potencial (ou Valor em Risco de Aquisição):** O que a empresa **perde se ele sair agora** (CAC de `R$ 118,00` já pago que ainda não fez *payback* + LTV futuro em um grupo volumoso de entrada).
+
+#### Passo 2.2 · Posicionar em Um Único Lugar da Matriz (4 Quadrantes + 2 Zonas Fora da Matriz)
+
+| Posição | Critério (`Valor × Risco`) | Diretriz de Alocação de Recursos e Canais |
+| :--- | :--- | :--- |
+| **1. PRIORIZAR** | **Valor Alto $\cdot$ Risco Alto** | Janela curta de intervenção; concentra a maior fatia do orçamento de CRM, WhatsApp e CS humano. |
+| **2. PROTEGER** | **Valor Alto $\cdot$ Risco Baixo** | Clientes que já ficam sozinhos; **não gaste desconto de retenção nem CS aqui**. Usar para programas de indicação (embaixadores), venda cruzada ou upgrade de contrato. |
+| **3. MONITORAR** | **Valor Baixo $\cdot$ Risco Alto** | Cuidado: o custo de uma ação cara de retenção pode superar o valor recuperado. Usar automação leve (Push/E-mail) ou atuar no produto/onboarding. |
+| **4. MANTER** | **Valor Baixo $\cdot$ Risco Baixo** | Canal barato institucional (Push/E-mail), sem esforço dedicado. |
+| **5. FORA DA MATRIZ — NÃO ACORDAR** | *Rentáveis de baixa frequência (Sleeping Dogs)* | A melhor ação de CRM é **bloquear réguas automáticas de cobrança de uso** para não provocar cancelamento. |
+| **6. FORA DA MATRIZ — A VALIDAR** | *Recortes com lacuna de dados / $n$ insuficiente* | Exigem descoberta ou coleta de dados antes de investir orçamento. |
+
+#### Passo 2.3 · Cruzar Frentes e Aplicar as Duas Perguntas de Teste Final
+Comparar as personas de Risco (Frente A) com as de Valor (Frente B) para garantir que os canais caros (CS e WhatsApp) não sejam desperdiçados em grupos gigantescos ou que já têm retenção natural próxima de 99%. Submeter cada decisão às **Duas Perguntas de Teste Final**:
+1. **"O contato muda o desfecho, ou essa pessoa ficaria (ou sairia) de qualquer jeito?"**
+   * *Objetivo:* Evita dar desconto para quem já ia ficar (*Garantidos*) ou incomodar quem está na zona *"Não acordar"* (*Sleeping Dogs*).
+2. **"Uma ação cara, como o CS humano, está indo para o recorte que mais separa?"**
+   * *Objetivo:* Garante que a capacidade humana limitada (ex.: 300 atendimentos/mês) atue exatamente no sub-recorte de maior diferença em `pp` e maior retorno financeiro líquido.
+
+#### Passo 2.4 · Sintetizar na "Frase de Decisão" Padronizada
+Fechar cada priorização em uma única linha executiva padronizada para o plano de ação:
+> **`[Nome comportamental da Persona]` $\cdot$ `[Quadrante / Zona]` $\cdot$ `[Ação + Canal + Gatilho, com grupo controle]`**
+
+---
+
 ## 🧭 Síntese Operacional: Como Aplicar este Guia nas Entregas
 
 1. **Na Análise Exploratória (EDA) e Hipóteses (Semana 5):**
-   - Estruturar todas as hipóteses nos **4 galhos MECE** com **Afirmação Causal + Métrica + Critério de Refutação**.
+   - Estruturar todas as hipóteses nos **4 galhos MECE** com **Afirmação Causal + Métrica + Critério de Refutação**, calculando as **5 Métricas de Separação** ($n$ e $\%$, taxa no grupo, taxa no resto, $\Delta\text{ pp}$ e $\%$ de cobertura do churn).
    - Explicitar o que cada variável **não mede** e blindar a análise contra **vazamento temporal** (corte estrito em `30/09/2026`).
-2. **No `Customer Segmentation Report` (Semana 5):**
-   - Priorizar variáveis de **comportamento e ciclo de vida** (e necessidades extraídas) sobre demografia pura.
-   - Construir **3 a 4 segmentos/personas** sem usar a variável *target* de saída na clusterização, mas validando depois o churn rate e a **receita em risco** de cada grupo.
-   - Avaliar os segmentos criados contra os **5 Critérios de Utilidade** (Mensurável, Substancial, Diferenciável, Acessível, Acionável) e resumir cada persona no formato: **"Quem são $\cdot$ O que fazem $\cdot$ Por que saem $\cdot$ Custo da perda $\cdot$ O que a Vitaliza deve fazer"**.
+2. **No `Customer Segmentation Report` e nos Cartões de Persona (Semana 5):**
+   - Priorizar variáveis de **comportamento e ciclo de vida** sobre demografia pura, olhando tanto a **Frente A (Porta de Entrada / Risco)** quanto a **Frente B (Quem Ficou / Valor)**.
+   - Construir **3 a 4 segmentos/personas** sem usar a variável *target* de saída na clusterização, trazendo ao lado do churn os **indicadores de valor** e a **projeção na escala real da base**.
+   - Avaliar os segmentos criados contra os **5 Critérios de Utilidade** (Mensurável, Substancial, Diferenciável, Acessível, Acionável).
+   - Estruturar cada **Cartão de Persona** com a **faixa-âncora no topo**, seguindo as **5 Regras** e as **6 Caixas Executivas**:
+     * **Contar a história:** *Setup (4–6 números)* $\cdot$ *Conflito (com contrafactual da base)* $\cdot$ *Resolução (tese de negócio)*
+     * **Defender no Conselho:** *Evidência ($\Delta\text{ pp}$ + perdas)* $\cdot$ *Decisão (Gatilho + Ação + Hipótese a testar com grupo controle)* $\cdot$ *Limite (honestidade analítica)*
+   - Declarar explicitamente o critério de valor (**Valor Presente vs. Valor Potencial**), posicionar cada persona na **Matriz Valor $\times$ Risco** (*Priorizar, Proteger, Monitorar, Manter* ou zonas fora da matriz: *Não Acordar* e *A Validar*), validar com as **Duas Perguntas de Teste Final** e fechar com a **Frase de Decisão padronizada**.
 3. **No Plano de Intervenção e App Preditivo-Generativo (Semana 10):**
    - Resolver o dilema **Caminho A vs. Caminho B** mostrando como a arquitetura preditiva-generativa contorna o ponto cego dos cancelamentos em loja e evita acordar *Sleeping Dogs* (via análise de *uplift* da campanha de agosto).
    - Traduzir os achados para a linguagem de cada executivo do Board (CFO, Produto, CS e CTO) com cálculo rigoroso de ROI dentro do orçamento de `R$ 40.000/mês`.
+
+---
+
+## 🎯 Aula 6 — Da Predição à Ação: Como um Líder Lê a Saída de um Modelo de Risco
+**Fontes:** `materiais-aulas/Negócio_M2_MBA_IA_Dados_Aula8.pdf` (págs. 1–54) e `Negócio_M2_MBA_IA_Dados_Aula7.pdf` (págs. 24–44), Prof. Fábio Cássio-de-Souza. *(Nota: `Negócio_M2_MBA_IA_Dados_Aula6.pdf` é uma cópia do deck da Aula 5 de Tecnologia).*
+
+### 1. O Que é um Score e Por Que Predição Barateia, Julgamento Não
+* **Score entre `0` e `1`:** O classificador devolve uma probabilidade estimada com base em padrão histórico (ex.: `0,10` aposta na permanência; `0,50` zona de incerteza; `0,90` aposta na saída). **Não é diagnóstico nem certeza** (*"Pedro tem 73% de chance de cancelar se nada mudar"*, nunca *"Pedro vai cancelar"*).
+* **Três leituras possíveis para a mesma probabilidade (73%):** Os 3 cenários ao vivo (médico, aeroporto, investimento) provam que **a mesma probabilidade gera decisões opostas conforme o contexto, o custo do erro e o apetite de risco**.
+* **Economia da IA (*Prediction Machines* — Agrawal, Gans & Goldfarb, HBR 2016):**
+  * Quando o custo da **predição** cai (o modelo gera scores em segundos), o valor dos seus complementos **sobe**: **julgamento humano** (threshold, riscos, objetivos explícitos), **dados de qualidade** e **capacidade de agir**.
+  * *"Threshold é escolha do Conselho, não do modelo."*
+
+### 2. Recap Executivo das Métricas do Modelo (Para Defender no Board Deck)
+1. **Matriz de Confusão (2×2):** Separa **Falso Positivo (FP / alarme falso)** de **Falso Negativo (FN / churner passou batido)**.
+2. **Precision vs. Recall:**
+   * *Precision:* Dos que o modelo alertou, quantos cancelaram mesmo? (Minimiza ações desperdiçadas).
+   * *Recall (Revocação):* Dos que realmente cancelaram, quantos o modelo pegou? (Minimiza perda de LTV).
+   * Trade-off inevitável: mover o threshold para a direita aumenta Precision e derruba Recall.
+3. **ROC-AUC e PR-AUC (`0,5` a `1,0`):** Medem se o modelo separa bem quem cancela de quem fica, **independentemente do threshold escolhido**.
+
+### 3. Os Três Riscos Estruturais de Gestão de Algoritmos (O Modelo é Literal e Míope)
+* **Algoritmos otimizam exatamente o que você pediu — e ignoram objetivos implícitos:**
+  1. **Literal (Netflix Prize, 2006–2009):** BellKor venceu com `+10,06%` de precisão para recomendar **DVDs**, mas a empresa migrou para **streaming**. O algoritmo campeão nunca foi implementado porque ninguém parou para perguntar se o problema ainda existia.
+  2. **Míope (Google, 2018–2019):** Instruído a maximizar **cliques**, o modelo aprendeu que raiva/medo/clickbait geram cliques e degradou a qualidade. *Objetivo implícito (conteúdo confiável) não é objetivo real.*
+  3. **Sem Contexto (Boston / Yelp, 2013):** Reduziu inspeções sanitárias em `40%`, mas sub-inspecionou bairros periféricos com poucos usuários no Yelp. *Eficiência e equidade não são a mesma função — só aparecem no resultado quando entram como restrição explícita.*
+* **Ruído vs. Viés (*Noise: A Flaw in Human Judgment* — Kahneman, Sibony & Sunstein, 2021):**
+  * Viés é erro sistemático; **ruído** é inconsistência aleatória humana (`55%` de variação em prêmios de seguradoras, `44%` em valuations de analistas, `40%` de discordância entre radiologistas e `20%` do mesmo médico consigo mesmo).
+  * Gap de execução (Forrester, 2024): `74%` das lideranças querem ser *data-driven*, mas só `29%` conseguem. O algoritmo traz consistência; o humano traz julgamento.
+
+### 4. Critérios de Decisão sob Incerteza Aplicados ao Threshold
+Quando não se conhece a probabilidade exata dos cenários futuros, a escolha do corte de score (ex.: `0,40` vs. `0,55` vs. `0,70`) expressa uma postura estratégica formal (Wald, 1945; Laplace, 1814; Luce & Raiffa, 1957):
+* **Maximin (Pessimista — Threshold Alto, ex.: `0,70`):** Minimiza a pior perda possível (evita desperdiçar orçamento em falsos positivos). *Nota:* Quando o custo do Falso Negativo (`LTV R$ 287`) supera muito o do Falso Positivo (`< R$ 142`), proteger contra a pior perda pode justificar priorizar **Recall** (com filtro para *sleeping dogs*).
+* **Laplace / Mínimo Arrependimento (Equilíbrio — Threshold Médio, ex.: `0,55`):** Trata cenários como igualmente prováveis e busca o equilíbrio entre custo e cobertura.
+* **Maximax (Otimista — Threshold Baixo, ex.: `0,40`):** Busca o maior *upside* de receita salva, assumindo risco de saturar a operação/orçamento.
+
+### 5. Score Sem Contexto Engana, Degradação e "Rocky Last Mile"
+* **Mesmo score, decisões opostas:** No exemplo da aula, **Pedro (`0,73`)** é recém-entrante com queda brusca em cluster de `R$ 2,5M` em risco (prioridade máxima), enquanto **Júlia (`0,71`)** está num cluster 3× menor (`R$ 720k`). **Diego (`0,52`)** é o caso limítrofe a `0,03` abaixo do corte `0,55` (*"ficou de fora porque o Conselho aceitou o risco, não porque o modelo errou"*). **Cláudia (`0,38`)** é *sleeping dog* (falso negativo oculto). **Marina (`0,12`)** é engajada no plano anual.
+* **Modelo é Foto, Não é Filme (Degradação):** O modelo captura o padrão histórico até a data de corte; se cliente, app ou concorrência mudam, o modelo envelhece (*drift*) e precisa de recalibração.
+* **The Rocky Last Mile (Davenport, HBR 2013):** Predição correta sem ponte de comunicação para a diretoria resulta em relatório ignorado e bilhões perdidos. O **Board Deck** é essa ponte.
+
+---
+
+## 🧭 Aula 7 — Encontro de Orientação: Do Artefato 1 ao Threshold no Board Deck (`24/11/2026`)
+**Fonte:** `materiais-aulas/Negócio_M2_MBA_IA_Dados_Aula7.pdf` (págs. 1–23), Profa. Natália Kloekner e Prof. Fábio Cássio-de-Souza.
+
+* **Autoavaliação do Artefato 1 (Régua para virar o Slide 2):**
+  1. Toda persona com número auditável vindo do arquivo (`n`, `%`, churn);
+  2. Critério de valor declarado (**Presente** vs. **Potencial**);
+  3. Campo **Limite** preenchido (ausência de logs granulares do Mixpanel e série temporal semanal de uso);
+  4. Decisão *"a testar"* com gatilho, ação e grupo controle;
+  5. Condensar 3 a 4 personas em uma única tela executiva (Slide 2).
+* **Assimetria Financeira do Erro (Referência Case v2 da aula):**
+  * **Falso Negativo (FN):** Churner não detectado = perda de **`R$ 287`** de LTV médio (caiu de R$ 412 no Q1 por alta do churn) + novo CAC de **`R$ 142`** para repor.
+  * **Falso Positivo (FP):** Intervenção desnecessária = custo da ação (`< R$ 142`), **com alerta crítico para os `~8%` de *sleeping dogs*** (onde intervir pode despertar o cancelamento).
+* **Entregável da Clínica (Ponte Negócios $\leftrightarrow$ Tecnologia em `26/11`):**
+  * Formular a frase de compromisso: *"Para o segmento [X], acreditamos que [precisão / revocação] tem mais peso porque [razão]. Na quinta (26/11), queremos verificar [hipótese específica]."* — levando essa hipótese para calibrar o threshold no modelo da Tecnologia.
+
+---
+
+## 📋 Aula 8 — Clínica do Board Deck e Alinhamento de Números (`01/12/2026`)
+**Fonte:** `materiais-aulas/Negócio_M2_MBA_IA_Dados_Aula9.pdf` (intitulado *Aula 8 · Trilha de Negócios · 01/12/2026*), Prof. Fábio Cássio-de-Souza.
+
+* **Alinhamento de Referência das Aulas vs. Data Room:**
+  * Nos materiais da Sprint 2 da Trilha de Negócios, os exemplos e contas de referência executiva adotam o **Case v2** (`~27.901` assinantes, churn `10,2%/mês` com meta de `6,0%`, ticket `R$ 39,90`, MRR perdido `~R$ 113,5 mil/mês`, LTV `R$ 287`, CAC `R$ 142`, LTV/CAC `2,02` vs. piso `3,0` da Série B, orçamento pedido ao Conselho de `R$ 600 mil`).
+  * **Atenção para o nosso projeto (`AGENTS.md`):** Nossas análises empíricas e modelo preditivo usam os **dados reais do Data Room (`dados/brutos/` — `14.753` pagantes ativos, CAC `R$ 118`, teto CRM `R$ 40 mil/mês`)**; ao apresentar no Board Deck, declarar explicitamente a fonte de cada número (Data Room oficial / modelo do grupo vs. premissas do case) para manter consistência total.
+* **Regra de Produção Desbloqueada:** Nenhum grupo deve ficar travado esperando o modelo final da Tecnologia — os **Slides 1, 2, 6** e a estrutura comparativa do **Slide 3** (prazo, risco, Strava) podem ser produzidos imediatamente, deixando marcadores para o *threshold*, métricas do modelo e ROI.
+* **Checklist de Qualidade Executiva ("Vitrine"):** O Conselho entende o slide em **30 segundos**? Há **um número que salta**, **pouco texto**, **título que responde à pergunta (conclusão, não tema)** e **incerteza dita com todas as letras**?
+
+---
+
+## 🛠️ Aula 9 & Glossário — Design de Intervenção, Economia da Retenção e Personalização com GenAI
+**Fonte:** `materiais-aulas/Negócio_M2_MBA_IA_Dados_Aula9_Glossário.pdf` (Glossário da Aula 8 *Design de Intervenção* + termos adiantados da Aula 9 *Personalização com GenAI*, `08/12/2026`).
+
+### 1. Design de Intervenção e Playbook de Retenção
+* **Três Níveis de Decisão:** **Estratégico** (Conselho escolhe Caminho A vs. B), **Tático** (CX escolhe o degrau da escada) e **Operacional** (Marketing executa o briefing).
+* **Escada de Intervenção:**
+  1. **Low-touch:** Automático e escalável, sem humano (push, e-mail por gatilho).
+  2. **Mid-touch:** Assistido por pessoa seguindo processo (oferta, chat proativo, ligação estruturada).
+  3. **High-touch:** Atenção individual de alto custo (contato humano dedicado para **LTV alto + Risco alto**).
+* **Gatilho Observável:** Deve ser um sinal objetivo no dado (ex.: *"3 dias sem login + queda de frequência na semana"*), nunca um termo vago (*"desengajou"*).
+* **Playbook de Retenção (Slide 5):** Tabela ligando `Segmento → Sinal/Gatilho → Canal → Oferta → Prazo de resposta`, respeitando as restrições de orçamento e capacidade.
+* **Guardrails, Métrica de Sucesso e Gatilho de Escalonamento:** O que nunca fazer (ex.: não contatar *sleeping dogs*), o que conta como sucesso e quando pausar/escalar ao Conselho (ex.: se cancelamentos subirem após o disparo).
+
+### 2. Economia da Retenção e Frameworks Estratégicos
+* **Retenção como Linha de Resultado (P&L e Valuation):**
+  * **Reichheld:** `+5 pp` de retenção podem elevar o lucro de `25%` a `95%`.
+  * **CBCV (*Customer-Based Corporate Valuation* — McCarthy & Fader):** O valor da empresa é função de aquisição, retenção e receita por cliente; logo, plano de retenção é plano de *valuation* para a Série B.
+  * **Receita Preservada:** Cliente retido aparece no financeiro como receita recorrente mantida, não apenas custo evitado.
+  * **Custo Composto do Churn:** `10,2%/mês` acumula `~73%` da base substituída em 12 meses. **Early churn:** cancelamento antes da primeira renovação (`32,9%` dos cancelamentos na amostra didática tinham até 1 mês).
+* **Laços de Berry (Berry, 1995):** Três vínculos que geram custo positivo de saída:
+  1. **Financeiro:** Desconto/preço (fácil de criar e de copiar — onde a Vitaliza hoje depende).
+  2. **Social:** Pertencimento, comunidade, grupos de treino, ranking entre amigos.
+  3. **Estrutural:** Dados acumulados, histórico de rotas, *streaks* (caso **Duolingo**) que não migram para o concorrente (**fosso de dados** do Strava).
+* **Motivação e Valor:**
+  * **SDT (*Self-Determination Theory* — Deci & Ryan):** Autonomia, competência e pertencimento geram motivação **intrínseca** (durável), superior à motivação **extrínseca** (desconto).
+  * **Elements of Value (Almquist, Senior & Bloch, 2016):** 30 elementos em 4 camadas (funcional, emocional, transformacional, impacto social) — o assinante compra uma versão melhor de si.
+  * **Win-back sem desconto:** Reativar por relevância/conteúdo para proteger margem (ex.: e-mail da Netflix avisando nova temporada).
+  * **North Star Metric:** Métrica de uso precoce que melhor antecipa retenção (ex.: Slack `2.000` msgs no 1º mês; Vitaliza: treinos/semana nas primeiras semanas).
+  * **Anticase Peloton:** Laço preso ao objeto físico (bike) e não ao serviço/comunidade recorrente.
+  * **People Analytics:** Mesma lógica preditiva e escada de intervenção aplicada à retenção de colaboradores (prevenção, não vigilância).
+
+### 3. Personalização em Escala com GenAI e Governança
+* **Personalização Cosmética vs. Real:** Trocar apenas o nome (*"Camila, sentimos sua falta!"*) é cosmético. Personalização real usa o **Tripé do Contexto**: **Quem é (persona) + O que fez (comportamento) + O que prediz (score)**. Se faltar um dos três, falha.
+* **Mensagem Informativa vs. Prescritiva:** Informativa fala da empresa (*"Confira os treinos da semana"*); prescritiva diz **o que fazer, por que agora e o que a pessoa ganha**.
+* **Explicabilidade Local (SHAP — Lundberg & Lee, 2017):** Importância **global** explica o modelo inteiro; importância **local** (SHAP) explica **aquele cliente específico**, fornecendo o motivo comportamental para a mensagem — **mas como o modelo mede associação e não causalidade, a mensagem sugere em vez de afirmar**.
+* **Inversão do Gargalo e Economia de Tokens:**
+  * Com GenAI, gerar texto custa quase zero; o recurso escasso vira **dado limpo, contexto e especificação** (evitando **Dívida de Dados** e **GIGO** — *"A IA personaliza o erro em escala se o dado estiver ruim"*).
+  * **Paradoxo de Jevons (1865) e Efeito Rebote:** Token barato leva a disparar mais mensagens, saturando o recurso verdadeiramente escasso: **a atenção do cliente**.
+  * **Moat de Dados & 5 Promessas (BCG, 2025):** *Empower me, Know me, Reach me, Show me, Delight me* (elo mais fraco costuma ser *Know me* por silos de dados). O modelo de IA é *commodity*; o *moat* é o dado proprietário + qualidade da especificação.
+* **O Briefing de Personalização em 7 Campos (Contrato Negócio $\leftrightarrow$ Máquina):**
+  Diferente do *prompt* técnico (CREATE, CO-STAR, RACE, RTF), o **briefing** é a especificação de negócio escrita antes pela área de Negócios (1 por persona prioritária):
+  1. **Persona-alvo** (tamanho na base);
+  2. **Dados de entrada** (comportamento, score, segmento);
+  3. **Objetivo** (ação observável com prazo, ex.: *"voltar a uma aula esta semana"*, não *"engajar"*);
+  4. **Tom / estilo** (amigável, sem culpa ou alarme);
+  5. **Formato / canal** (alinhado ao playbook);
+  6. **Comprimento** (ex.: até 150 palavras);
+  7. **Restrições (*guardrails*)** (o que nunca dizer/prometer).
+* **Governança, Privacidade e Risco Reputacional:**
+  * **Tripé Business · Tech · Legal:** Business define *o quê*; Tech, *o como*; Legal/DPO, *até onde*.
+  * **Responsabilidade Legal (*Moffatt v. Air Canada*, 2024):** A empresa responde por toda informação ou promessa falsa (**alucinação**) gerada pelo seu bot/GenAI. Quem assina o briefing é o **Editor-chefe da IA**, exigindo **curadoria humana (*human-in-the-loop*)** e teste ao vivo antes do disparo em massa.
+  * **Personalização $\times$ Invasão (John, Kim & Barasz, HBR 2018):** O cliente aceita relevância, mas rejeita sensação de vigilância. Evitar dois gatilhos: (1) usar **dado de outro contexto** (parceiro externo) e (2) **inferir o não declarado** (caso Target/gravidez; na Vitaliza, nunca revelar que o modelo *"previu que você vai cancelar"*).
+  * **LGPD Art. 11:** Hábito de exercício pode ser interpretado como **dado pessoal sensível (saúde)**, exigindo proteção reforçada e revisão na **Matriz de Risco Reputacional** (*estratégico, zona de teste, vigilância, não vale o risco*).
+
+---
+
+## 📑 Guia Oficial — Passo a Passo do Board Deck (Artefato 2)
+**Fonte:** `materiais-aulas/Passo a passo · Board Deck Vitaliza (Artefato 2)v2.docx` (`24/11/2026`, Prof. Fábio Cássio-de-Souza).
+
+* **Entregável:** Deck executivo de **6 slides** (HTML ou PPT), simulando a apresentação de Camila Ferraz ao Conselho (entrega em `18/12`), com peso na rubrica: **40% Segmentação e Intervenção**, **40% Racional Financeiro (ROI)**, **20% Alinhamento Ambidestro** (segmento do Slide 2, corte do Slide 4, playbook do Slide 5 e prompt do App da Tecnologia contando a mesma história).
+* **Estrutura dos 6 Slides:**
+  1. **Diagnóstico:** O que está acontecendo e por que agir agora?
+  2. **Quem cancela:** 3–4 segmentos/personas com tamanho, churn, valor, quadrante e marcação de *sleeping dogs* (incluindo o que mudou desde o Artefato 1).
+  3. **As duas apostas:** Tabela justa comparando Caminho A $\times$ Caminho B em impacto financeiro, prazo, risco e posicionamento frente ao Strava.
+  4. **A recomendação:** Caminho escolhido, *threshold* calibrado, justificativa, quem fica de fora (por aceitação de risco) e marcos das primeiras 10 semanas.
+  5. **Plano e métricas:** Playbook por segmento, fórmula aberta de ROI em **3 cenários (pessimista, realista, otimista)** variando a taxa de reversão (nunca 100%, incluindo **custos de IA: tokens + infra**), KPIs (*uplift* contra grupo controle) e ponto de reavaliação.
+  6. **Riscos e contingências:** Os 3–4 riscos principais escolhidos com impacto em R$, sinal de alerta precoce e Plano B explícito.
+* **8 Itens Obrigatórios de Autoria (Diferenciação de Grupo vs. Genérico):**
+  1. Números do modelo do grupo (Slides 2, 4 e 5) com referência exata ao notebook (célula/gráfico);
+  2. **3 clientes reais do arquivo** classificados pelo modelo (score, segmento, dentro/fora do corte e decisão);
+  3. **Antes e depois do Artefato 1** no Slide 2 (pelo menos 1 mudança pós-devolutiva);
+  4. **Frase de 24/11 e calibração de 26/11** no Slide 4 (threshold defendido antes vs. depois);
+  5. **Captura de tela de mensagem gerada pelo App** do grupo para um dos 3 clientes (com segmento e score no prompt);
+  6. **Planilha de ROI com fórmulas abertas** em anexo;
+  7. **Diário de Decisões (Anexo A):** 5 a 8 entradas datadas, com alternativas descartadas e evidência;
+  8. **Registro de Uso de IA (Anexo B):** ferramenta, finalidade, trecho proposto e o que o grupo manteve/mudou/descartou.
+* **Diferencial Nota 9–10 (Excepcional):** Tese própria descoberta nos dados; melhor objeção do caminho descartado respondida com número; coerência ponta a ponta; análise de sensibilidade sobre a premissa mais frágil; escolhas explícitas (priorizar e descartar).
+
 

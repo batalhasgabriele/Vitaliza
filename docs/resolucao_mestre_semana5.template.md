@@ -304,8 +304,8 @@ As bases conceituais são o guia oficial de artefatos, o enunciado e o dicionár
 Para recalcular com acesso autorizado à Bronze, executar da raiz:
 
 ```powershell
-uv run --with-requirements requirements-notebooks.txt python src/executar_semana5.py
-uv run --with-requirements requirements-notebooks.txt python src/revisar_notebooks_semana5.py
+uv run --with-requirements requirements.txt python src/executar_semana5.py
+uv run --with-requirements requirements.txt python src/revisar_notebooks_semana5.py
 ```
 
 Para editar somente esta leitura consolidada, alterar `docs/resolucao_mestre_semana5.template.md` e executar `python src/atualizar_documentacao_semana5.py`. Depois, montar novamente o pacote com `python src/montar_pacote_semana5.py`. Se houver mudança numérica ou metodológica, revisar este texto e as demais entregas antes de distribuir uma nova versão.
