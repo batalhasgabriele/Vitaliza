@@ -783,11 +783,11 @@ def exportar_html(titulo, sections, path, slides=False):
     if slides:
         css += (
             "section{min-height:640px;padding:24px 34px;box-sizing:border-box}"
-            "h1{font-size:24px;margin:4px 0 10px}"
-            "p{font-size:14.5px;margin:5px 0 8px}"
-            "img{max-height:290px;display:block;margin:10px auto}"
-            "table{font-size:11.5px;margin:8px 0}td,th{padding:5px 7px}"
-            "@media print{@page{size:13.333in 7.5in;margin:8mm}section{min-height:0;padding:10px 18px}img{max-height:285px}}"
+            "h1{font-size:22px;margin:3px 0 8px}"
+            "p{font-size:13.5px;margin:4px 0 6px;line-height:1.35}"
+            "img{max-height:235px;display:block;margin:8px auto}"
+            "table{font-size:11px;margin:6px 0}td,th{padding:3.5px 6px}"
+            "@media print{@page{size:13.333in 7.5in;margin:6mm}section{min-height:0;padding:8px 16px}img{max-height:230px}}"
         )
     body = []
     for i, (heading, paragraphs, frame, figure) in enumerate(sections, 1):

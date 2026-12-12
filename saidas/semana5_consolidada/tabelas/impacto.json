@@ -5,7 +5,7 @@
   "comparacao_individual": "executada",
   "motivo_mudanca": "ADR 020 + ADR 027: janela comum 84 dias, modelo parcimonioso de 2 variáveis ortogonais com imputação neutra para os 916 inativos, estados por eventos.",
   "fontes_codigo": {
-    "consolidar_semana5.py": "aad66651532cae4eb4b0370d540e7245e13c1f299cad5f82ae0b6dcb91bb2a27",
+    "consolidar_semana5.py": "3756c5553bfdc9e5b83cea67dc8f8a48f00a1a5b73c0487f45220bdc94939c27",
     "metricas_semana5.py": "6f86f672009f80595f1a0d434bdaa616daf4932567e3c350040f3e228a50d317"
   }
 }
