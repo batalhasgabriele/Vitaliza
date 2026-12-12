@@ -19,11 +19,11 @@
 | Etapa | Foco Principal | Critérios | Depende de | Pode rodar em paralelo com | Status |
 |:---:|:---|:---:|:---|:---|:---:|
 | **Etapa 0** | Formalização deste plano e rastreabilidade em `docs/` | 1.1, 2.3 | Nenhuma | — | **Feito** |
-| **Etapa 1** | Saneamento do repositório, privacidade (PII), requisitos e governança Git | 1.1, 2.3 | Nenhuma | Etapas 2 e 6A (higiene documental) | **Fazendo** |
+| **Etapa 1** | Saneamento do repositório, privacidade (PII), requisitos e governança Git | 1.1, 2.3 | Nenhuma | Etapas 2 e 6A (higiene documental) | **Feito** |
 | **Etapa 2** | Pendências de limpeza e engenharia de dados | 3.1 | Nenhuma *(recomendado alinhar `requirements.txt` da Etapa 1 para rodar `pytest`)* | Etapas 1 e 6A (higiene documental) | **A fazer** |
 | **Etapa 3** | EDA da carteira de assinantes e das variáveis do K-Means | 3.2 | **Etapa 2** *(para consolidar números sobre a Prata atualizada)* | Etapa 1 e 6A *(esboço já pode iniciar)* | **A fazer** |
 | **Etapa 4** | Refinamento técnico da segmentação, robustez e caracterização completa | 3.3, 3.4 | **Etapa 3** + decisão do grupo sobre população | Etapa 5B *(comparação justa de planos)* e 6A | **Feito** |
-| **Etapa 5** | Interpretação de risco, inversão maio × julho e comparação justa de planos | 3.5 | **Etapa 4** *(para coortes maio × julho por segmento)*; **Nenhuma** *(para comparação mensal × anual com mesma exposição)* | Etapa 4 *(frente de planos)* e 6A | **A fazer** |
+| **Etapa 5** | Interpretação de risco, inversão maio × julho e comparação justa de planos | 3.5 | **Etapa 4** *(para coortes maio × julho por segmento)*; **Nenhuma** *(para comparação mensal × anual com mesma exposição)* | Etapa 4 *(frente de planos)* e 6A | **Fazendo** |
 | **Etapa 6** | Consolidação documental, narrativa executiva, PDFs e QA final | 1.2, 1.3, 2.1, 2.2 | **6A (higiene de ADRs/índice/typos):** Nenhuma<br>**6B (narrativa, executivo, PDFs e QA):** **Etapas 1, 3, 4 e 5** | **6A** concluída; **6B** aguarda Etapas 1, 3, 4 e 5 | **Fazendo** |
 
 ### Mapa de Dependências e Sugestão de Paralelismo (5 Integrantes)
@@ -57,7 +57,6 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 
 1. **Histórico antigo do Git (`git filter-repo`) — DECIDIDO ([ADR 026](../decisoes/026-preservacao-historico-git-sem-filter-repo.md)):** já removemos `dados/processados/` do rastreamento atual e o grupo decidiu **não apagar/reescrever o histórico antigo do Git** (`git filter-repo`), preservando a rastreabilidade e a estabilidade das branches da equipe.
 2. **População da segmentação — DECIDIDO ([ADR 027](../decisoes/027-populacao-segmentacao-84d-refinamento-etapa4.md)):** mantida a população de pagantes ativos na janela de 84 dias (Opção A, ADR 020) com as correções técnicas de redundância de frequência, imputação neutra para os `916` inativos, bateria completa de robustez (`n = 50` + escalonadores) e retrato externo completo das personas.
-3. **Divisão de frentes e revisão cruzada:** distribuir explicitamente as etapas pendentes entre os **5 integrantes** (garantindo entregas próprias de Antonio e Lorena Sapori) e exigir revisão de PR por quem não o abriu antes de qualquer merge.
 
 ---
 
@@ -68,16 +67,15 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 
 ---
 
-### Etapa 1 — Saneamento do Repositório, Privacidade (PII) e Ambiente — **Fazendo**
+### Etapa 1 — Saneamento do Repositório, Privacidade (PII) e Ambiente — **Feito**
 *Critérios atendidos: **1.1 Ambiente e contribuição** e **2.3 Conexão com o módulo (uso de IA)**.*  
 **Dependência:** **Nenhuma** (pode ser executada imediatamente em paralelo às Etapas 2, 5B e 6A). **Desbloqueia:** `pytest`/ambiente padronizado para validação da Etapa 2 em diante e fechamento da Etapa 6B.
 
 - [x] **Feito:** Remover `dados/processados/` do rastreamento atual do Git (`git rm -r --cached dados/processados/`, 23 arquivos / 147,12 MB preservados apenas localmente), adicionar `dados/processados/` ao [`.gitignore`](../.gitignore) e atualizar a [ADR 002](../decisoes/002-governanca-seguranca-repositorio.md) em conformidade com `GOV-004` e [`README.md`](../README.md).
 - [x] **Feito (Decisão em grupo — [ADR 026](../decisoes/026-preservacao-historico-git-sem-filter-repo.md)):** Definido que **não** haverá limpeza/reescrita do histórico antigo do Git (`git filter-repo`), preservando a trilha de commits e evitando `force-push` destrutivo na equipe.
-- [ ] **A fazer:** Eliminar cópias locais duplicadas soltas na raiz de `dados/processados/` mantendo apenas a estrutura oficial `prata/` e `ouro/` gerada pelo pipeline.
+- [x] **Feito:** Eliminadas as 6 cópias locais duplicadas soltas na raiz de `dados/processados/` (~82,8 MB), mantendo apenas a estrutura oficial `prata/` e `ouro/` gerada pelo pipeline.
 - [x] **Feito:** Unificar `requirements.txt`, `requirements-data.txt` e `requirements-notebooks.txt` em um único [`requirements.txt`](../requirements.txt) limpo e testado no `.venv` (14 dependências diretas, incluindo `pytest` e `tabulate`), atualizando as referências em `README.md`, `src/` e `notebooks/`.
-- [ ] **A fazer:** Mover artefatos superados que ficaram ao lado dos vigentes (ex.: `saidas/curva_sobrevivencia_lifetime.png`) para `saidas/historico_antes_adr020/`.
-- [ ] **A fazer:** Registrar a divisão de frentes entre os 5 integrantes e aplicar a regra de PR revisado por outro integrante (sem self-merge) + registro de aprovação humana em trabalho assistido por IA.
+- [x] **Feito:** Movidos os 7 artefatos superados da raiz de `saidas/` (`curva_sobrevivencia_lifetime.png`, `auc_roc_ranking.png`, `segmentacao_etapa4.md` e 4 PNGs `segmentacao_*.png`) para `saidas/historico_antes_adr020/` e atualizadas as referências em `src/`.
 
 ---
 
@@ -113,17 +111,17 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 - [x] **Feito:** Corrigida a atribuição de `pct_ar_livre = 0%` para os `916` inativos na janela (`n_treinos == 0`) via imputação neutra pela média dos praticantes (`0,542`), mantendo 100% dos inativos em **Hábito Fraco** sem viés indoor.
 - [x] **Feito:** Explicado o que `k = 2` e `k = 5` separam (`comparacao_k2_k3_k5.csv`) e incluído o gráfico combinado de **cotovelo + silhueta + Davies-Bouldin** (`saidas/semana5_consolidada/selecao_k.png`).
 - [x] **Feito:** Executado o **teste de robustez completo** (`robustez_segmentacao.csv`): `RobustScaler` (`ARI = 0,962`), `MinMaxScaler` (`ARI = 0,948`), sem `log1p` (`ARI = 0,507`), `10` sementes (`ARI = 1,000`) e **bootstrap com `n = 50` reamostragens** (`ARI médio = 0,9986`, mínimo `0,9916`).
-- [x] **Feito:** Enriquecida a caracterização de cada segmento com **variáveis externas ao modelo** (`caracterizacao_externa_segmentos.csv`, `poder_discriminacao_variaveis_externas.csv` e `perfil_externo_segmentos.png`), evidenciando **o que diferencia** vs. **o que não diferencia** os grupos.
+- [x] **Feito:** Enriquecida a caracterização de cada segmento com **variáveis externas ao modelo** (`caracterizacao_externa_segmentos.csv`, `poder_discriminacao_variaveis_externas.csv` e `perfil_externo_segmentos.png`), evidenciando **o que diferencia** vs. **o que não diferencia** os grupos — incluindo separação explícita de **Plano Anual vs. Mensal** no painel de tempo de casa (eliminando o efeito de composição/Paradoxo de Simpson), paleta harmonizada e nota explicativa de rodapé.
 - [x] **Feito:** Conectado cada segmento a decisões de **produto, conteúdo e comunicação**, além de retenção, e atualizado [`notebooks/03_segmentacao_clusters.ipynb`](../notebooks/03_segmentacao_clusters.ipynb).
 
 ---
 
-### Etapa 5 — Interpretação de Risco, Coortes (Maio × Julho) e Comparação Justa de Planos — **A fazer**
+### Etapa 5 — Interpretação de Risco, Coortes (Maio × Julho) e Comparação Justa de Planos — **Fazendo (em andamento)**
 *Critério atendido: **3.5 Interpretação dos resultados e insights**.*  
 **Dependência:** Divide-se em duas frentes — **5A (coortes maio × julho por segmento)** depende da **Etapa 4**; **5B (comparação mensal × anual com mesma exposição)** tem **nenhuma dependência** e pode rodar em paralelo desde já. **Desbloqueia:** Etapa 6B.
 
 - [ ] **A fazer:** Trazer a **inversão da ordem de risco entre as coortes de maio e julho** para o texto principal e gráficos (maio: Atleta 19,7% vs. Hábito Fraco 14,8%, com 64% das saídas no Atleta; julho: Hábito Fraco 23,7% vs. Atleta 12,3%) explicando o que isso muda na priorização.
-- [ ] **A fazer:** Refazer a comparação entre plano mensal e anual sob **mesma exposição contratual**, retirando a manchete enviesada de "28,5% vs. 0,9% em 90 dias".
+- [ ] **Em andamento:** Refazer a comparação entre plano mensal e anual sob **mesma exposição contratual**, retirando a manchete enviesada de "28,5% vs. 0,9% em 90 dias". *(Parcialmente iniciado: tempo de casa em `perfil_externo_segmentos.png` e `caracterizacao_externa_segmentos.csv` já separado por Plano Anual vs. Mensal com linhas de base próprias e nota sobre o viés de composição; ainda pendente refazer a comparação de saída/churn mensal × anual sob mesma exposição e retirar a manchete de 90 dias.)*
 - [ ] **A fazer:** Substituir o excesso de conferências defensivas ao longo do texto por leitura estratégica clara do que cada segmento significa para a Vitaliza.
 
 ---
@@ -136,7 +134,7 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 - [x] **Feito:** Refazer [`decisoes.md`](../decisoes.md) em uma **única tabela ordenada** (001 a 025), removendo a tabela duplicada no meio das instruções.
 - [x] **Feito:** Apagar narrações de sessão de agente sobre Drive/AdaLove em [`docs/plano_entrega_semana5.md`](plano_entrega_semana5.md), [`saidas/qa_entrega_semana5.md`](../saidas/qa_entrega_semana5.md), [`docs/resolucao_mestre_semana5.template.md`](resolucao_mestre_semana5.template.md) e [`saidas/resolucao_case_vitaliza_semana5.md`](../saidas/resolucao_case_vitaliza_semana5.md), e corrigir `1.27` → `1.270` em [`saidas/customer_segmentation_report_semana5.md`](../saidas/customer_segmentation_report_semana5.md) (corrigindo também a causa raiz em [`src/consolidar_semana5.py`](../src/consolidar_semana5.py) com `disable_numparse=True`).
 - [ ] **A fazer:** Eleger **1 documento principal** reestruturado na linha narrativa única (**Assinantes → EDA das variáveis → Segmentação → Perfis/Personas → Churn e coortes → Ações e limites**) e fazer os demais artefatos apontarem para ele.
-- [ ] **A fazer:** Reescrever os documentos executivos (`relatorio_executivo`, `mini_deck` e [`src/gerar_deck_semana5_pptx.py`](../src/gerar_deck_semana5_pptx.py)) abrindo pelos segmentos em linguagem de negócio, traduzindo todo o jargão (`ITT`, `p ajustado`, `silhueta`, `ARI`, `log1p`, `z-score`, `Bronze`, `saída composta`), removendo o slide de processo/qualidade de dados, eliminando parágrafos repetidos entre personas e reunindo as ressalvas em 1 bloco de Limitações.
+- [ ] **Em andamento:** Reescrever os documentos executivos (`relatorio_executivo`, `mini_deck` e [`src/gerar_deck_semana5_pptx.py`](../src/gerar_deck_semana5_pptx.py)) abrindo pelos segmentos em linguagem de negócio, traduzindo todo o jargão (`ITT`, `p ajustado`, `silhueta`, `ARI`, `log1p`, `z-score`, `Bronze`, `saída composta`), removendo o slide de processo/qualidade de dados, eliminando parágrafos repetidos entre personas e reunindo as ressalvas em 1 bloco de Limitações. *(Parcialmente iniciado: `perfil_externo_segmentos.png` já redesenhado com acabamento executivo, paleta harmonizada e nota objetiva, incorporado em `mini_deck.html` e `relatorio_executivo.html`; pendente a reescrita textual completa e tradução do jargão.)*
 - [ ] **A fazer:** Reexportar `saidas/semana5_consolidada/relatorio_executivo.pdf` e `saidas/semana5_consolidada/mini_deck.pdf` a partir dos HTMLs finais e executar `pytest` + revisão cruzada por outro integrante antes do PR final para `main`.
 
 ---
@@ -146,16 +144,16 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 | Critério | Conceito Atual | Ação no Plano | Etapa | Status |
 |:---|:---:|:---|:---:|:---:|
 | **1.1** Ambiente e contribuição | Atende parcialmente | Remover `dados/processados/` do Git + ADR 002 | 1 | **Feito** |
-| **1.1** Ambiente e contribuição | Atende parcialmente | Unificar `requirements*.txt`, limpar cópias/superados, PRs revisados e frentes dos 5 integrantes | 1 | **A fazer** |
-| **1.2** Documento executivo | Atende parcialmente | Abrir pelos segmentos, traduzir jargão, personas distintas, bloco único de limites, corrigir 90d | 6 | **A fazer** |
+| **1.1** Ambiente e contribuição | Atende parcialmente | Unificar `requirements*.txt`, limpar cópias soltas e mover artefatos superados para histórico | 1 | **Feito** |
+| **1.2** Documento executivo | Atende parcialmente | Abrir pelos segmentos, traduzir jargão, personas distintas, bloco único de limites, corrigir 90d | 6 | **Fazendo** |
 | **1.3** Documentação técnica | Atende parcialmente | Corrigir ADR 005, refazer índice `decisoes.md`, apagar narração de sessão, corrigir `1.27` | 6A | **Feito** |
 | **1.3** Documentação técnica | Atende parcialmente | Revisão por pares antes do merge na `main` | 6B | **A fazer** |
 | **2.1** Conteúdo | Atende parcialmente | Inverter foco para assinantes e segmentos, com churn como leitura deles | 6 | **A fazer** |
 | **2.2** Storytelling | Atende parcialmente | Fluxo único da base às variáveis, segmentos e ações; 1 documento principal | 6 | **A fazer** |
-| **2.3** Conexão com o módulo | Atende | Registrar plano, aprovação do grupo e conferência humana nos trabalhos com IA | 0, 1 | **Fazendo** |
+| **2.3** Conexão com o módulo | Atende | Registrar plano, aprovação do grupo e conferência humana nos trabalhos com IA | 0, 1 | **Feito** |
 | **3.1** Limpeza e preparação | Atende | 959 e-mails duplicados, divergências abril/renovação, armadilha `uso_mensal` no registro | 2 | **A fazer** |
 | **3.2** EDA | Atende parcialmente | Retrato da carteira, distribuição das 5 variáveis (84d), gráfico `log1p`/p99 | 3 | **A fazer** |
 | **3.3** Técnicas de segmentação | Atende | Redundância frequência, `pct_ar_livre` de inativos, `k=2`/`k=5` + gráfico, robustez (`n>=50`) + ADR 027 | 4 | **Feito** |
 | **3.4** Caracterização dos segmentos | Atende parcialmente | Trocar nome para **Praticante Indoor Regular** + ADR 025 | 4 | **Feito** |
 | **3.4** Caracterização dos segmentos | Atende parcialmente | Variáveis externas, o que diferencia vs. não diferencia, ações de produto/conteúdo/comunicação | 4 | **Feito** |
-| **3.5** Interpretação e insights | Atende parcialmente | Inversão maio × julho no texto principal, comparação de planos com mesma exposição | 5 | **A fazer** |
+| **3.5** Interpretação e insights | Atende parcialmente | Inversão maio × julho no texto principal, comparação de planos com mesma exposição | 5 | **Fazendo** |

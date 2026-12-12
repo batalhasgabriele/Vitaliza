@@ -387,6 +387,8 @@ def caracterizacao_externa(atual, onb, usuarios=None):
             pct_aquisicao_organica=g.canal_aquisicao.eq("organico").mean() * 100,
             pct_usa_relogio=g.usa_relogio.mean() * 100,
             tempo_casa_meses_mediana=float(g.tempo_casa_meses.median()),
+            tempo_casa_anual_mediana=float(g.loc[g.plano.eq("anual"), "tempo_casa_meses"].median()) if g.plano.eq("anual").any() else np.nan,
+            tempo_casa_mensal_mediana=float(g.loc[g.plano.eq("mensal"), "tempo_casa_meses"].median()) if g.plano.eq("mensal").any() else np.nan,
             idade_mediana=float(g.idade.median()),
             regiao_top=_top_label(g.regiao),
             objetivo_top=_top_label(g.objetivo_motivacao),
@@ -553,7 +555,7 @@ def graficos(p, h, c, sobrevida, k_df=None, ext_df=None):
 
     fig, ax = plt.subplots(figsize=(8, 4)); ax.bar(sobrevida.plano, sobrevida.taxa*100, color=["#d67b32", "#375fa0"])
     ax.set(ylabel="Saída em até 90 dias (%)", title="Coorte de entrada com 90 dias completos de acompanhamento")
-    fig.tight_layout(); fig.savefig(OUT/"saida_90d.png"); fig.savefig(ROOT/"saidas/curva_sobrevivencia_lifetime.png"); plt.close(fig)
+    fig.tight_layout(); fig.savefig(OUT/"saida_90d.png"); plt.close(fig)
 
     if k_df is not None and len(k_df):
         fig, axes = plt.subplots(1, 3, figsize=(12, 3.8))
@@ -576,7 +578,10 @@ def graficos(p, h, c, sobrevida, k_df=None, ext_df=None):
     if ext_df is not None and len(ext_df):
         seg = ext_df[ext_df.persona.ne("Base Total")].set_index("persona").reindex(NOMES).reset_index()
         base = ext_df[ext_df.persona.eq("Base Total")].iloc[0]
-        fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.2))
+        fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.0), gridspec_kw={"width_ratios": [1.08, 1.0]})
+        fig.patch.set_facecolor("white")
+
+        # --- Painel esquerdo: o que diferencia vs. o que não diferencia ---
         metricas_pct = [
             ("Plano anual (%)", "pct_anual"),
             ("Renovação desligada (%)", "pct_renovacao_desligada"),
@@ -585,24 +590,78 @@ def graficos(p, h, c, sobrevida, k_df=None, ext_df=None):
         ]
         y = np.arange(len(metricas_pct))
         h_bar = 0.24
-        cores = ["#157a6e", "#375fa0", "#d67b32"]
-        for idx, (nome, cor) in enumerate(zip(NOMES, cores)):
+        cores_seg = ["#157a6e", "#375fa0", "#d67b32"]
+        for idx, (nome, cor) in enumerate(zip(NOMES, cores_seg)):
             vals = [float(seg.loc[seg.persona.eq(nome), col].iloc[0]) for _, col in metricas_pct]
-            axes[0].barh(y + (idx - 1) * h_bar, vals, height=h_bar, color=cor, label=nome)
-        axes[0].set_yticks(y); axes[0].set_yticklabels([lbl for lbl, _ in metricas_pct])
-        axes[0].set(xlabel="% do segmento", title="O que diferencia (plano, renovação) vs. o que não diferencia (relógio, aquisição)")
-        axes[0].legend(frameon=False, fontsize=8, loc="lower right")
-        axes[0].grid(axis="x", alpha=0.25)
+            bars = axes[0].barh(y + (idx - 1) * h_bar, vals, height=h_bar, color=cor, label=nome, edgecolor="none")
+            for b_i, val in enumerate(vals):
+                if b_i < 2:  # Destaca valores nas métricas que diferenciam
+                    axes[0].text(val + 1.2, y[b_i] + (idx - 1) * h_bar, f"{val:.1f}%".replace(".", ","),
+                                 va="center", fontsize=8, color="#263845")
+        axes[0].set_yticks(y)
+        axes[0].set_yticklabels([lbl for lbl, _ in metricas_pct], fontsize=9.5, color="#172e3e")
+        axes[0].set_xlim(0, 108)
+        axes[0].set_xlabel("% do segmento", fontsize=9.5, color="#334e5e")
+        axes[0].set_title("O que diferencia vs. o que não diferencia", fontsize=11, fontweight="bold", color="#172e3e", pad=34, loc="left")
+        axes[0].legend(frameon=False, fontsize=8.5, loc="upper left", bbox_to_anchor=(-0.02, 1.09), ncol=3, handlelength=1.2, columnspacing=1.0)
+        axes[0].grid(axis="x", color="#e5eaee", lw=0.8)
+        axes[0].set_axisbelow(True)
+        for sp in ["top", "right"]:
+            axes[0].spines[sp].set_visible(False)
+        for sp in ["left", "bottom"]:
+            axes[0].spines[sp].set_color("#b8c4cc")
 
-        axes[1].barh(seg.persona, seg.tempo_casa_meses_mediana, color=cores)
-        axes[1].axvline(base["tempo_casa_meses_mediana"], color="black", ls="--", lw=1.2, label=f"Base total ({base['tempo_casa_meses_mediana']:.1f} m)")
-        for i, val in enumerate(seg.tempo_casa_meses_mediana):
-            axes[1].text(val + 0.2, i, f"{val:.1f} m", va="center")
-        axes[1].set(xlabel="Tempo de casa mediano (meses)", xlim=(0, seg.tempo_casa_meses_mediana.max() * 1.25),
-                    title="Tempo de casa por segmento vs. carteira total")
-        axes[1].legend(frameon=False, fontsize=8)
-        axes[1].grid(axis="x", alpha=0.25)
-        fig.tight_layout(); fig.savefig(OUT/"perfil_externo_segmentos.png", bbox_inches="tight"); plt.close(fig)
+        # --- Painel direito: tempo de casa por segmento quebrado por plano ---
+        y_s = np.arange(len(NOMES))
+        h_p = 0.32
+        cor_anual, cor_mensal = "#1f4e5f", "#8eb8c7"
+        cor_mensal_txt = "#3b6978"
+        anual_vals = seg["tempo_casa_anual_mediana"].to_numpy(dtype=float) if "tempo_casa_anual_mediana" in seg else seg["tempo_casa_meses_mediana"].to_numpy(dtype=float)
+        mensal_vals = seg["tempo_casa_mensal_mediana"].to_numpy(dtype=float) if "tempo_casa_mensal_mediana" in seg else seg["tempo_casa_meses_mediana"].to_numpy(dtype=float)
+
+        axes[1].barh(y_s + h_p / 2, anual_vals, height=h_p, color=cor_anual, label="Plano Anual")
+        axes[1].barh(y_s - h_p / 2, mensal_vals, height=h_p, color=cor_mensal, label="Plano Mensal")
+
+        base_anual = float(base["tempo_casa_anual_mediana"]) if "tempo_casa_anual_mediana" in base else float(base["tempo_casa_meses_mediana"])
+        base_mensal = float(base["tempo_casa_mensal_mediana"]) if "tempo_casa_mensal_mediana" in base else float(base["tempo_casa_meses_mediana"])
+        axes[1].axvline(base_anual, color=cor_anual, ls="--", lw=1.2, alpha=0.75, label=f"Base anual ({base_anual:.1f} m)".replace(".", ","))
+        axes[1].axvline(base_mensal, color=cor_mensal_txt, ls=":", lw=1.4, alpha=0.85, label=f"Base mensal ({base_mensal:.1f} m)".replace(".", ","))
+
+        for i in range(len(NOMES)):
+            axes[1].text(anual_vals[i] + 0.22, y_s[i] + h_p / 2, f"{anual_vals[i]:.1f} m".replace(".", ","),
+                         va="center", fontsize=8.8, fontweight="bold", color=cor_anual,
+                         bbox=dict(facecolor="white", edgecolor="none", pad=1.0, alpha=0.85))
+            extra = f"  ({seg.loc[i, 'pct_mensal']:.1f}% do grupo)".replace(".", ",") if NOMES[i] == "Hábito Fraco" else ""
+            axes[1].text(mensal_vals[i] + 0.22, y_s[i] - h_p / 2, f"{mensal_vals[i]:.1f} m{extra}".replace(".", ","),
+                         va="center", fontsize=8.8, fontweight="bold" if extra else "normal", color=cor_mensal_txt,
+                         bbox=dict(facecolor="white", edgecolor="none", pad=1.0, alpha=0.85))
+
+        axes[1].set_yticks(y_s)
+        axes[1].set_yticklabels(seg.persona, fontsize=9.5, color="#172e3e")
+        axes[1].set_xlim(0, max(anual_vals.max(), base_anual) * 1.28)
+        axes[1].set_xlabel("Tempo de casa mediano (meses)", fontsize=9.5, color="#334e5e")
+        axes[1].set_title("Tempo de casa por segmento e plano (sem viés de composição)", fontsize=11, fontweight="bold", color="#172e3e", pad=34, loc="left")
+        axes[1].legend(frameon=False, fontsize=8.2, loc="upper left", bbox_to_anchor=(-0.02, 1.11), ncol=2, handlelength=1.4, columnspacing=1.2)
+        axes[1].grid(axis="x", color="#e5eaee", lw=0.8)
+        axes[1].set_axisbelow(True)
+        for sp in ["top", "right"]:
+            axes[1].spines[sp].set_visible(False)
+        for sp in ["left", "bottom"]:
+            axes[1].spines[sp].set_color("#b8c4cc")
+
+        fig.tight_layout(w_pad=3.2)
+        fig.text(
+            0.5,
+            -0.02,
+            "Nota: no agregado, o Hábito Fraco parece ter mais tempo de casa (10,8 m) por ser 95,2% composto por anuais que seguem ativos até o fim do ciclo; "
+            "ao separar por plano, o efeito desaparece (anuais empatam em 9,9–11,1 m; mensalistas do Hábito Fraco caem para 0,5 m).",
+            ha="center",
+            va="top",
+            fontsize=8.5,
+            color="#4a5d6a",
+            style="italic",
+        )
+        fig.savefig(OUT/"perfil_externo_segmentos.png", bbox_inches="tight", pad_inches=0.22); plt.close(fig)
 
 
 def apresentacao(df):
