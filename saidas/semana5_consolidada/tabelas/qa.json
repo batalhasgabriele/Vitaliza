@@ -11,17 +11,17 @@
   "renovacao_desligada_snapshot": 2250,
   "divergencias_renovacao": 5,
   "inputs": {
-    "amizades_limpas.parquet": "e2e800d4cfa66d02df2f3b725ec35a2384f93f5b03c148bf8c3a1ab68a1b9c65",
-    "assinaturas_limpas.parquet": "2e2958121c77eaa2a39f531efe4d42064a02e0abf4669bfe74750f6bc27ec42d",
-    "atividades_limpas.parquet": "6f80bb6d08a6b1ab3ef03fae5d549106bc479bdef27869fa8d2f2d853facb809",
-    "campanha_ago26_limpa.parquet": "50f5ff5a5b067197d69710a6febf9a88126bfaf29b7e6295166a66ed8a2ccbbb",
-    "eventos_assinatura_limpos.parquet": "643d15b44d5bf9ded351554efbdf314d4b7173805b45e8bf5035a5ac4c6a2641",
-    "feed_posts_limpos.parquet": "2fb0c820ceba0b17140b4e34de85459c59e5e6a0ca0fda27e6145981e06831ea",
-    "onboarding_limpo.parquet": "2260708e69c1cbf822abd0eb87ae6eab928fb0c903300e3634df71819a6fd3ac",
-    "pagamentos_limpos.parquet": "12e64d7d71ea8d1bf6dc83b72a8cb871290927fdb86c661a04db6651c69a3367",
-    "pesquisa_saida_limpa.parquet": "d92fea116be185f7fe0a2a0323dd6154a193894a5a86b89e66f16d826939b8d3",
-    "tickets_suporte_limpos.parquet": "144d842f4e6e1990fda3f5d1f1ee3b4cc419e4a7946adca06dfcdadd481428be",
-    "uso_mensal_limpo.parquet": "990d33429972b809584d88ce8803d5379f6c0cc2ea128391e5a55beea04a0b3c",
-    "usuarios_limpo.parquet": "7ba00e27ae60862a8dfe9fc185ac7f4180fe39198fc1cd0f85ad28a447caa966"
+    "amizades_limpas.parquet": "be548833d7666c8a4bc33ef0d67f0e862ad588d8aef9d34e08f2bbf36a849078",
+    "assinaturas_limpas.parquet": "2e968c62376a52cb279a87512e74b5d1ce8b7f025df874100402753a70a94f29",
+    "atividades_limpas.parquet": "41a97f80501a5dd95647dca4f47b4e711507bd467913955c099d6de20ac7ef78",
+    "campanha_ago26_limpa.parquet": "bf148cf047b27b64064c184a27640d5aee4b5ffd25615ffe8d9851d5b117e69b",
+    "eventos_assinatura_limpos.parquet": "4fff58e04e03c0273514cd2cc28dfd528fd5f4c129d6f71f0977760c0f587d4b",
+    "feed_posts_limpos.parquet": "aaca87ae8ba892cfb469db36aafadb71d08c861ba37ce8762bece1d4bed9b0e4",
+    "onboarding_limpo.parquet": "0d65d46f9c97d55950af0d0526ff81a3ffa8d221a0db568bb1609adab3bf2781",
+    "pagamentos_limpos.parquet": "7831dd7566402e4347e276e07ec22ea7fcd318e3569a1e13f17ee53f9c91d40f",
+    "pesquisa_saida_limpa.parquet": "b144443384d59bfb879b070e6b819ff287b729fd415076b4eb37527561265a7a",
+    "tickets_suporte_limpos.parquet": "7f7af90a880987fa37bb0403549a0cda4f585d8aae7eebb7d7b448c460d9a98a",
+    "uso_mensal_limpo.parquet": "05b329b5b8e241cd8e3a658ac8a83749a7b02cc091d83a4781d76e6d10e1d00e",
+    "usuarios_limpo.parquet": "12b794169d225c46783ecc558f8486eb32e9f8e17b015807c4478388b0058290"
   }
 }

@@ -23,7 +23,7 @@
 | **Etapa 2** | Pendências de limpeza e engenharia de dados | 3.1 | Nenhuma *(recomendado alinhar `requirements.txt` da Etapa 1 para rodar `pytest`)* | Etapas 1 e 6A (higiene documental) | **Feito** |
 | **Etapa 3** | EDA da carteira de assinantes e das variáveis do K-Means | 3.2 | **Etapa 2** *(para consolidar números sobre a Prata atualizada)* | Etapa 1 e 6A *(esboço já pode iniciar)* | **Feito** |
 | **Etapa 4** | Refinamento técnico da segmentação, robustez e caracterização completa | 3.3, 3.4 | **Etapa 3** + decisão do grupo sobre população | Etapa 5B *(comparação justa de planos)* e 6A | **Feito** |
-| **Etapa 5** | Interpretação de risco, inversão maio × julho e comparação justa de planos | 3.5 | **Etapa 4** *(para coortes maio × julho por segmento)*; **Nenhuma** *(para comparação mensal × anual com mesma exposição)* | Etapa 4 *(frente de planos)* e 6A | **Fazendo** |
+| **Etapa 5** | Interpretação de risco, inversão maio × julho e comparação justa de planos | 3.5 | **Etapa 4** *(para coortes maio × julho por segmento)*; **Nenhuma** *(para comparação mensal × anual com mesma exposição)* | Etapa 4 *(frente de planos)* e 6A | **Feito** |
 | **Etapa 6** | Consolidação documental, narrativa executiva, PDFs e QA final | 1.2, 1.3, 2.1, 2.2 | **6A (higiene de ADRs/índice/typos):** Nenhuma<br>**6B (narrativa, executivo, PDFs e QA):** **Etapas 1, 3, 4 e 5** | **6A** concluída; **6B** aguarda Etapas 1, 3, 4 e 5 | **Fazendo** |
 
 ### Mapa de Dependências e Sugestão de Paralelismo (5 Integrantes)
@@ -116,13 +116,13 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 
 ---
 
-### Etapa 5 — Interpretação de Risco, Coortes (Maio × Julho) e Comparação Justa de Planos — **Fazendo (em andamento)**
+### Etapa 5 — Interpretação de Risco, Coortes (Maio × Julho) e Comparação Justa de Planos — **Feito**
 *Critério atendido: **3.5 Interpretação dos resultados e insights**.*  
 **Dependência:** Divide-se em duas frentes — **5A (coortes maio × julho por segmento)** depende da **Etapa 4**; **5B (comparação mensal × anual com mesma exposição)** tem **nenhuma dependência** e pode rodar em paralelo desde já. **Desbloqueia:** Etapa 6B.
 
-- [ ] **A fazer:** Trazer a **inversão da ordem de risco entre as coortes de maio e julho** para o texto principal e gráficos (maio: Atleta 19,7% vs. Hábito Fraco 14,8%, com 64% das saídas no Atleta; julho: Hábito Fraco 23,7% vs. Atleta 12,3%) explicando o que isso muda na priorização.
-- [ ] **Em andamento:** Refazer a comparação entre plano mensal e anual sob **mesma exposição contratual**, retirando a manchete enviesada de "28,5% vs. 0,9% em 90 dias". *(Parcialmente iniciado: tempo de casa em `perfil_externo_segmentos.png` e `caracterizacao_externa_segmentos.csv` já separado por Plano Anual vs. Mensal com linhas de base próprias e nota sobre o viés de composição; ainda pendente refazer a comparação de saída/churn mensal × anual sob mesma exposição e retirar a manchete de 90 dias.)*
-- [ ] **A fazer:** Substituir o excesso de conferências defensivas ao longo do texto por leitura estratégica clara do que cada segmento significa para a Vitaliza.
+- [x] **Feito:** Trazida a **inversão da ordem de risco entre as coortes de maio e julho** (sob ADR 027) para o texto principal e gráfico comparativo (`coorte_60d.png`): em maio, Atleta `19,6%` (`64,8%` do volume) > Hábito Fraco `14,4%`; em julho, Hábito Fraco `24,8%` > Atleta `12,4%` (mas Atleta ainda concentra `51,1%` do volume), fundamentando a estratégia em duas frentes.
+- [x] **Feito:** Refeita a comparação entre plano mensal e anual sob **mesma exposição contratual** em [`src/metricas_semana5.py`](../src/metricas_semana5.py) (`comparar_planos_mesma_exposicao()`), gerando `comparacao_planos_justa.csv` e `comparacao_planos_justa.png` (375d: `57,0%` vs. `35,6%`; por vencimento/ciclo em 2026: `45,1%` anual vs. `10,9%` mensal; decisão de saída opt-out+exp. em 90d: `23,4%` vs. `12,4%`), complementando o tempo de casa por plano em `perfil_externo_segmentos.png` e retirando a manchete enviesada de 90 dias.
+- [x] **Feito:** Substituído o excesso de conferências defensivas em [`src/consolidar_semana5.py`](../src/consolidar_semana5.py) por leitura estratégica direta e adicionado teste unitário em [`tests/test_consolidacao_semana5.py`](../tests/test_consolidacao_semana5.py).
 
 ---
 
@@ -156,4 +156,4 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 | **3.3** Técnicas de segmentação | Atende | Redundância frequência, `pct_ar_livre` de inativos, `k=2`/`k=5` + gráfico, robustez (`n>=50`) + ADR 027 | 4 | **Feito** |
 | **3.4** Caracterização dos segmentos | Atende parcialmente | Trocar nome para **Praticante Indoor Regular** + ADR 025 | 4 | **Feito** |
 | **3.4** Caracterização dos segmentos | Atende parcialmente | Variáveis externas, o que diferencia vs. não diferencia, ações de produto/conteúdo/comunicação | 4 | **Feito** |
-| **3.5** Interpretação e insights | Atende parcialmente | Inversão maio × julho no texto principal, comparação de planos com mesma exposição | 5 | **Fazendo** |
+| **3.5** Interpretação e insights | Atende parcialmente | Inversão maio × julho no texto/gráfico e comparação justa mensal × anual em 3 lentes (`comparacao_planos_justa.png`) | 5 | **Feito** |

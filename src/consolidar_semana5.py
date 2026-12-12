@@ -23,7 +23,13 @@ from sklearn.cluster import KMeans
 from sklearn.metrics import adjusted_rand_score, silhouette_score, davies_bouldin_score
 from sklearn.preprocessing import MinMaxScaler, RobustScaler, StandardScaler
 
-from metricas_semana5 import estado_no_corte, wilson, diferenca_proporcoes, proporcao_saida_90d
+from metricas_semana5 import (
+    comparar_planos_mesma_exposicao,
+    diferenca_proporcoes,
+    estado_no_corte,
+    proporcao_saida_90d,
+    wilson,
+)
 from objetivo_onboarding import tratar as tratar_onboarding
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -535,7 +541,7 @@ def financeiro():
     return pd.DataFrame(rows)
 
 
-def graficos(p, h, c, sobrevida, k_df=None, ext_df=None):
+def graficos(p, h, c, sobrevida, k_df=None, ext_df=None, planos_df=None):
     plt.rcParams.update({"font.size": 10, "figure.dpi": 150})
     fig, ax = plt.subplots(figsize=(9, 4)); ax.barh(p.persona, p.ativos, color=["#157a6e", "#375fa0", "#d67b32"])
     for i, n in enumerate(p.ativos):
@@ -543,9 +549,35 @@ def graficos(p, h, c, sobrevida, k_df=None, ext_df=None):
     ax.set(xlabel="Pagantes ativos em 30/09/2026", xlim=(0, p.ativos.max()*1.16), title="Três perfis comportamentais; todos os ativos representados")
     fig.tight_layout(); fig.savefig(OUT/"personas.png"); plt.close(fig)
 
-    v = h[h.corte.eq("2026-07-31") & h.publico.eq("renovacao_ligada") & h.plano.eq("todos") & h.persona.ne("Base")]
-    fig, ax = plt.subplots(figsize=(9, 4)); ax.barh(v.persona, v.taxa_pct, color="#375fa0", xerr=[v.taxa_pct-v.ic95_inf, v.ic95_sup-v.taxa_pct], capsize=4)
-    ax.set(xlabel="Saída composta em 60 dias (%) · IC95 Wilson", title="Julho projetado no modelo ajustado em maio")
+    # Coorte 60d: Maio x Julho lado a lado (evidencia inversão de taxa + volume no Atleta)
+    sub_h = h[h.publico.eq("renovacao_ligada") & h.plano.eq("todos") & h.persona.ne("Base")].copy()
+    fig, ax = plt.subplots(figsize=(10.2, 4.6))
+    y_pos = np.arange(len(NOMES))
+    bar_h = 0.34
+    for idx, (corte_str, rotulo, cor) in enumerate([
+        ("2026-05-31", "Coorte Mai/2026 (ajuste)", "#d67b32"),
+        ("2026-07-31", "Coorte Jul/2026 (validação congelada)", "#375fa0"),
+    ]):
+        v = sub_h[sub_h.corte.eq(corte_str)].set_index("persona").reindex(NOMES).reset_index()
+        offset = (0.5 - idx) * bar_h
+        ax.barh(
+            y_pos + offset, v.taxa_pct, height=bar_h, color=cor, label=rotulo,
+            xerr=[v.taxa_pct - v.ic95_inf, v.ic95_sup - v.taxa_pct], capsize=3,
+        )
+        for j, r in v.iterrows():
+            ax.text(
+                r.ic95_sup + 0.5, y_pos[j] + offset,
+                f"{r.taxa_pct:.1f}% ({r.cobertura_saidas_pct:.0f}% vol.)".replace(".", ","),
+                va="center", fontsize=8.5, color="#172e3e",
+            )
+    ax.set_yticks(y_pos); ax.set_yticklabels(NOMES)
+    ax.set(
+        xlabel="Saída composta em 60 dias (%) · IC95 Wilson (anotação = % do volume total de saídas)",
+        xlim=(0, float(sub_h.ic95_sup.max()) + 10.5),
+        title="Inversão de risco entre Maio e Julho: taxa muda de líder, mas Atleta concentra >50% do volume",
+    )
+    ax.legend(frameon=False, loc="lower right")
+    ax.grid(axis="x", alpha=0.25)
     fig.tight_layout(); fig.savefig(OUT/"coorte_60d.png"); plt.close(fig)
 
     v = c[c.dias.eq(30) & c.desfecho.eq("expiracao") & c.plano.eq("todos") & c.grupo.ne("controle")]
@@ -556,6 +588,26 @@ def graficos(p, h, c, sobrevida, k_df=None, ext_df=None):
     fig, ax = plt.subplots(figsize=(8, 4)); ax.bar(sobrevida.plano, sobrevida.taxa*100, color=["#d67b32", "#375fa0"])
     ax.set(ylabel="Saída em até 90 dias (%)", title="Coorte de entrada com 90 dias completos de acompanhamento")
     fig.tight_layout(); fig.savefig(OUT/"saida_90d.png"); plt.close(fig)
+
+    if planos_df is not None and len(planos_df):
+        fig, axes = plt.subplots(1, 3, figsize=(13.0, 4.3))
+        lentes = [
+            ("1_ano_completo_375d", "1. Mesmo horizonte: 1 ano (375d)\n(1º vencimento anual vs. 12 mensais)"),
+            ("por_ciclo_renovacao_2026", "2. Mesmo evento: por vencimento (2026)\n(expirações / renovações + expirações)"),
+            ("decisao_saida_90d", "3. Decisão de saída em 90 dias\n(opt-out OU expiração — ambos elegíveis)"),
+        ]
+        for ax, (chave, titulo) in zip(axes, lentes):
+            s = planos_df[planos_df.lente.eq(chave)].set_index("plano").reindex(["mensal", "anual"]).reset_index()
+            bars = ax.bar(
+                ["Mensal", "Anual"], s.taxa_pct, color=["#d67b32", "#157a6e"],
+                yerr=[s.taxa_pct - s.ic95_inf, s.ic95_sup - s.taxa_pct], capsize=4, width=0.55,
+            )
+            for b_i, r in s.iterrows():
+                ax.text(b_i, r.ic95_sup + 1.6, f"{r.taxa_pct:.1f}%".replace(".", ","), ha="center", fontweight="bold", fontsize=10)
+            ax.set(title=titulo, ylabel="Taxa (%) · IC95 Wilson", ylim=(0, max(68, float(s.ic95_sup.max()) + 12)))
+            ax.grid(axis="y", alpha=0.25)
+        fig.suptitle("Comparação justa Mensal × Anual sob mesma exposição contratual (substitui o viés dos 90d)", fontsize=11.5, fontweight="bold", y=1.03)
+        fig.tight_layout(); fig.savefig(OUT/"comparacao_planos_justa.png", bbox_inches="tight"); plt.close(fig)
 
     if k_df is not None and len(k_df):
         fig, axes = plt.subplots(1, 3, figsize=(12, 3.8))
@@ -710,7 +762,7 @@ def exportar_html(titulo, sections, path, slides=False):
     path.write_text(f'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(titulo)}</title><style>{css}</style><main>'+"".join(body)+"</main></html>", encoding="utf-8")
 
 
-def documentos(p, h, c, k, qa, prior, fin, sobrevida, ext_df=None, rob_df=None):
+def documentos(p, h, c, k, qa, prior, fin, sobrevida, ext_df=None, rob_df=None, planos_df=None):
     fig, ax = plt.subplots(figsize=(9, 4))
     ax.barh(['Diagnosticar renovação desligada', 'Formar hábito no mensal', 'Investigar antes de contato', 'Monitorar continuidade'], prior.clientes, color=['#d67b32', '#dfae58', '#375fa0', '#157a6e'])
     for i, n in enumerate(prior.clientes):
@@ -718,17 +770,28 @@ def documentos(p, h, c, k, qa, prior, fin, sobrevida, ext_df=None, rob_df=None):
     ax.set(xlabel='Pessoas · públicos mutuamente exclusivos', xlim=(0, prior.clientes.max()*1.16), title='Prioridade operacional na carteira atual')
     fig.tight_layout(); fig.savefig(OUT/'prioridades.png', dpi=150); plt.close(fig)
 
-    hist = h[h.corte.eq("2026-07-31") & h.publico.eq("renovacao_ligada") & h.plano.eq("todos")]
-    hc = hist[["persona", "n", "saidas", "taxa_pct", "ic95_inf", "ic95_sup", "cobertura_saidas_pct"]]
+    hist_mj = h[h.corte.isin(["2026-05-31", "2026-07-31"]) & h.publico.eq("renovacao_ligada") & h.plano.eq("todos") & h.persona.ne("Base")]
+    hc = hist_mj[["corte", "persona", "n", "saidas", "taxa_pct", "cobertura_saidas_pct"]]
     cp = c[c.dias.eq(30) & c.desfecho.eq("expiracao") & c.plano.eq("todos")][["grupo", "n", "eventos", "taxa_pct", "diferenca_pp", "ic95_inf", "ic95_sup", "p_bonferroni"]]
-    contexto = "A série mensal reconstruída observa médias de 5,68% em 2025 e 6,68% em jan–set/2026. Abril registra 1.158 perdas contra 1.154 no case; divergência preservada, ainda sem causa reconciliada. O aumento após o reajuste não demonstra efeito causal de preço."
+    contexto = "A Vitaliza encerrou setembro de 2026 com 14.753 assinantes pagantes ativos (57,5% no anual e 42,5% no mensal; 70,2% via lojas de apps). O churn mensal médio subiu de 5,68% em 2025 para 6,68% em jan–set/2026 (pico de 8,1% em abril, onde 1.158 perdas reconciliadas em Brasília equivalem a 8,13% vs. 8,11% no enunciado)."
     metodo = (
-        "Modelo parcimonioso (ADR 027) sobre os 14.753 pagantes ativos na janela de 84 dias: frequência mensal (log1p, p99) e proporção de treinos ao ar livre "
-        "(com imputação neutra pela média dos praticantes para os 916 inativos na janela, evitando viés indoor). Regularidade (Spearman 0,884 com treinos/mês), "
+        "Modelo parcimonioso (ADR 027) sobre os 14.753 pagantes ativos na janela de 84 dias: frequência mensal (log1p, teto p99) e proporção de treinos ao ar livre "
+        "(com imputação neutra pela média dos praticantes, 54,2%, para os 916 inativos na janela, evitando viés indoor). Regularidade (Spearman 0,884 com treinos/mês), "
         "intenção declarada (mediana 3 dias/sem em todos os grupos) e diversidade de modalidades foram mantidas como variáveis descritivas. "
-        "Com k = 3, o modelo é ótimo global em Silhueta e Davies-Bouldin, com alta estabilidade em bootstrap (n = 50) e entre escalonadores."
+        "Com k = 3, o modelo é ótimo global em Silhueta (0,617) e Davies-Bouldin (0,596), com bootstrap ARI 0,999 (n = 50)."
     )
-    limite = "Maio ajusta transformações e K-Means; julho usa o modelo congelado antes de observar os 60 dias seguintes, até 29/09. População primária: ativos com renovação ligada no início. Saída composta: sem acesso ou renovação desligada no fim. As taxas são históricas, sob as campanhas que ocorreram no período, não risco individual atual nem efeito causal. Setembro tem seu próprio ajuste descritivo; não transferimos automaticamente as taxas de julho à carteira atual."
+    inversao_txt = (
+        "Inversão de risco entre coortes (Maio × Julho): entre pagantes com renovação ligada, a ordem da taxa de saída inverte conforme o período. "
+        "Em maio, o Atleta ao Ar Livre liderou em taxa (19,6%) e concentrou 64,8% de todas as saídas, acima do Hábito Fraco (14,4%; 7,0% do volume) e do Praticante Indoor Regular (12,3%). "
+        "Em julho, o Hábito Fraco passou a liderar em taxa (24,8%), mas o Atleta ao Ar Livre continuou respondendo por mais da metade do volume total de saídas (51,1%, com taxa de 12,4%). "
+        "Conclusão estratégica: atuar apenas no segmento de maior taxa deixaria de fora 50% a 90% das novas saídas; a retenção exige duas frentes simultâneas — formação de hábito e diagnóstico no Hábito Fraco + continuidade pós-meta no Atleta ao Ar Livre."
+    )
+    planos_txt = (
+        "Comparação justa Mensal × Anual sob mesma exposição contratual (removendo o viés da janela de 90 dias, na qual o anual ainda não vence): "
+        "(1) Em 1 ano completo (375 dias, cobrindo o 1º vencimento anual), o mensal perde 57,0% e o anual perde 35,6% (diferença real de 21,4 p.p.). "
+        "(2) Por evento de renovação programada em 2026, o risco concentrado no vencimento anual é 4× maior: 45,1% dos anuais não renovam no vencimento, contra 10,9% por ciclo mensal. "
+        "(3) Olhando decisão de saída em 90 dias (opt-out ou expiração — acionável em ambos os planos), 12,4% dos anuais já desligam a renovação cedo (vs. 23,4% no mensal), acumulando perda silenciosa que só aparece no caixa no mês 12."
+    )
     cards = [
         (
             NOMES[0],
@@ -764,7 +827,10 @@ def documentos(p, h, c, k, qa, prior, fin, sobrevida, ext_df=None, rob_df=None):
             paras.append(extra_txt)
         paras.append(f"Produto, conteúdo, comunicação e retenção: {acao}")
         sections.append((nome, paras, row[["ativos", "treinos_mes_mediana", "regularidade_mediana", "renovacao_desligada"]], None))
-    sections.append(("Evidência histórica e campanha", [limite, "Campanha primária: todos os sorteados em 10/08, expiração no intervalo [10/08,09/09). ICs não simultâneos; p ajustado para três comparações. Não significância não comprova ausência de efeito. Sensibilidades por plano, 51 dias e saída composta constam nas tabelas e têm correção separada para múltiplas comparações."], hc, "coorte_60d.png"))
+    sections.append(("Risco por segmento (Maio × Julho) e comparação justa de planos", [inversao_txt, planos_txt], hc, "coorte_60d.png"))
+    if planos_df is not None and len(planos_df):
+        sections.append(("Mensal × Anual sob mesma exposição contratual", [planos_txt], planos_df[["rotulo", "plano", "denominador", "eventos", "taxa_pct", "ic95_inf", "ic95_sup"]], "comparacao_planos_justa.png"))
+    sections.append(("Campanha de agosto (experimento A/B)", ["Campanha primária (10/08, expiração em 30 dias completos, todos os sorteados): nenhum braço apresentou diferença estatisticamente significativa frente ao controle após ajuste de múltiplas comparações. Isso impede atribuir ganho causal ao cupom sem novos testes controlados."], cp, "campanha.png"))
     rob_resumo = ""
     if rob_df is not None and len(rob_df):
         r_rob = rob_df[rob_df.teste.str.startswith("RobustScaler")].iloc[0]["ari_medio"]
@@ -790,11 +856,11 @@ def documentos(p, h, c, k, qa, prior, fin, sobrevida, ext_df=None, rob_df=None):
     exportar_html("Vitaliza — Relatório Semana 5", sections, OUT/"relatorio_executivo.html")
 
     deck = [
-        ("Três perfis para orientar a retenção", ["A carteira tem 14.753 pagantes ativos; a segmentação parcimoniosa (ADR 027) usa frequência e proporção ao ar livre em 84 dias, sem churn.", "Silhueta de 0,617 em k = 3 (ótimo global de k = 2 a 8), com alta estabilidade em bootstrap (n = 50) e entre escalonadores.", "Os grupos descrevem comportamento e orientam produto, conteúdo, comunicação e retenção."], p[['persona', 'ativos', 'provisorios', 'sem_treino']], "personas.png"),
-        ("Quem são as pessoas em cada segmento", ["Modalidade principal, plano, tempo de casa e renovação desligada separam bem os grupos.", "Aquisição orgânica (~31%) e uso de relógio (~38%) variam pouco entre segmentos.", "Inativos na janela (916 pessoas) permanecem concentrados no Hábito Fraco sem viés indoor."], ext_df[['persona', 'ativos', 'pct_anual', 'tempo_casa_meses_mediana', 'pct_renovacao_desligada']] if ext_df is not None else sobrevida[['plano', 'n', 'saidas_90d', 'taxa']], "perfil_externo_segmentos.png" if ext_df is not None else "saida_90d.png"),
-        ("Hábito fraco concentra maior taxa em julho, mas não todas as saídas", ["Julho foi projetado no modelo de maio; atributos anteriores aos 60 dias de acompanhamento.", "O alvo inclui perda de acesso ou renovação desligada, entre quem renovava no início.", "A leitura é histórica, sob as campanhas do período; não é previsão para setembro nem efeito causal."], hc[['persona', 'n', 'taxa_pct', 'cobertura_saidas_pct']], "coorte_60d.png"),
-        ("A campanha exige distinguir intenção e perda financeira", ["ITT: todos os sorteados, expiração em 30 dias; ICs individuais e p ajustado para três contrastes.", "Os intervalos incluem zero; isso não comprova ausência de efeito ou equivalência.", "Desfecho composto, planos e 51 dias são sensibilidades exploratórias, sem identificação de uplift individual."], cp[['grupo', 'n', 'taxa_pct', 'diferenca_pp', 'p_bonferroni']], "campanha.png"),
-        ("Priorizar diagnóstico e aprender antes de ampliar", ["Renovação desligada exige diagnóstico; mensal com hábito fraco pode receber teste de formação de rotina.", "Piloto editorial proposto: 200 e-mails e 200 controles, custo R$ 2; não comprova pequenos efeitos.", "Validar elegibilidade e danos; ampliar com efeito e economia sustentáveis. Cenários não são retorno observado."], prior, "prioridades.png"),
+        ("Três perfis para orientar produto e retenção", ["A Vitaliza tem 14.753 pagantes ativos; a segmentação parcimoniosa (ADR 027) separa frequência e ambiente de treino sem usar churn.", "k = 3 é ótimo global (Silhueta 0,617; bootstrap ARI 0,999 em 50 reamostras; RobustScaler ARI 0,962).", "Os segmentos definem frentes distintas de produto, conteúdo, comunicação e retenção."], p[['persona', 'ativos', 'provisorios', 'sem_treino']], "personas.png"),
+        ("Quem são as pessoas em cada segmento", ["Modalidade principal, plano, tempo de casa por plano e renovação desligada separam bem os grupos.", "Aquisição orgânica (~31%) e uso de relógio (~38%) não diferenciam os segmentos.", "Os 916 inativos na janela ficam concentrados no Hábito Fraco sem distorcer o perfil indoor."], ext_df[['persona', 'ativos', 'pct_anual', 'tempo_casa_meses_mediana', 'pct_renovacao_desligada']] if ext_df is not None else sobrevida[['plano', 'n', 'saidas_90d', 'taxa']], "perfil_externo_segmentos.png" if ext_df is not None else "saida_90d.png"),
+        ("Risco inverte entre Maio e Julho; Atleta lidera volume", ["Em maio, Atleta ao Ar Livre liderou em taxa (19,6%) e volume (64,8% das saídas); em julho, Hábito Fraco liderou em taxa (24,8%), mas Atleta seguiu com 51,1% do volume.", "Focar só na maior taxa deixaria de fora mais da metade das saídas; é preciso combinar formação de hábito e continuidade pós-meta."], hc, "coorte_60d.png"),
+        ("Mensal × Anual exige mesma exposição contratual", ["Em 1 ano completo (375d), o mensal perde 57,0% vs. 35,6% no anual; mas no vencimento anual, 45,1% não renovam (4× o risco de um ciclo mensal).", "Nos primeiros 90 dias, 12,4% dos anuais já desligam a renovação, acumulando perda silenciosa até o mês 12."], planos_df[["rotulo", "plano", "taxa_pct"]] if planos_df is not None else cp[['grupo', 'n', 'taxa_pct', 'diferenca_pp', 'p_bonferroni']], "comparacao_planos_justa.png" if planos_df is not None else "campanha.png"),
+        ("Priorizar diagnóstico, continuidade e testes controlados", ["Atuar primeiro nos 2.255 com renovação desligada e nos mensalistas em formação de hábito; campanha de agosto não provou ganho causal de cupom.", "Piloto editorial proposto (200 × 200 e-mails, custo R$ 2) antes de escalar ofertas, WhatsApp, CS ou API na Semana 10."], prior, "prioridades.png"),
     ]
     exportar_html("Vitaliza — Mini deck", deck, OUT/"mini_deck.html", True)
     lines = ["# Mini deck — versão consolidada", "> Cinco slides. Abrir `semana5_consolidada/mini_deck.html`; tabelas completas no relatório."]
@@ -826,6 +892,7 @@ def main():
     hist = pd.concat([historico(bases[d], passado, a, ev, pd.Timestamp(d+" 23:59:59")) for d in ["2026-05-31", "2026-07-31"]], ignore_index=True)
     camp = campanha(a, ev)
     p = perfil(atual); prior = prioridade(atual); fin = financeiro(); sobrevida = proporcao_saida_90d(a, CORTE)
+    planos_justa = comparar_planos_mesma_exposicao(a, ev, CORTE)
     antigo = ler("assinaturas_limpas").set_index("user_id")
     snap = antigo.renovacao_automatica.eq("nao").reindex(atual.index)
     qa.update(
@@ -841,6 +908,7 @@ def main():
     for nome, df in [
         ("perfil_personas", p),
         ("coortes_60d", hist),
+        ("comparacao_planos_justa", planos_justa),
         ("campanha", camp),
         ("selecao_k", km),
         ("comparacao_k2_k3_k5", comp_k),
@@ -858,8 +926,8 @@ def main():
     destino = ROOT/"dados/processados/ouro/segmentos_consolidados_set2026.parquet"
     destino.parent.mkdir(parents=True, exist_ok=True)
     atual.reset_index().to_parquet(destino, index=False)
-    graficos(p, hist, camp, sobrevida, k_df=km, ext_df=ext_df)
-    documentos(p, hist, camp, km, qa, prior, fin, sobrevida, ext_df=ext_df, rob_df=rob)
+    graficos(p, hist, camp, sobrevida, k_df=km, ext_df=ext_df, planos_df=planos_justa)
+    documentos(p, hist, camp, km, qa, prior, fin, sobrevida, ext_df=ext_df, rob_df=rob, planos_df=planos_justa)
     print(p.to_string(index=False), flush=True)
     print(json.dumps({k: v for k, v in qa.items() if k != 'inputs'}, ensure_ascii=False), flush=True)
 

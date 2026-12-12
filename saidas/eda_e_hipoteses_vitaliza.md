@@ -2,10 +2,10 @@
 
 O relatório antigo foi arquivado em historico_antes_adr020. As alegações de sobrevivência, "comprovação" de causalidade e efeitos protetores foram retiradas.
 
-## Coorte de entrada
-`semana5_consolidada/tabelas/coorte_90d.csv` inclui entradas desde 2025 com 90 dias completos até setembro. Saída precoce permanece no denominador. Não é uma curva Kaplan–Meier nem o churn mensal da empresa.
+## Comparação justa de planos (mesma exposição contratual)
+`semana5_consolidada/tabelas/comparacao_planos_justa.csv` substitui a comparação enviesada de expiração em 90 dias por três lentes comparáveis: horizonte de 1 ano completo (375 dias), perda por vencimento/ciclo em 2026 e decisão de saída (opt-out ou expiração) em 90 dias.
 
-![Saída em 90 dias](semana5_consolidada/saida_90d.png)
+![Comparação justa Mensal × Anual](semana5_consolidada/comparacao_planos_justa.png)
 
 ## Pesquisa
 As categorias de canal/resposta são mutuamente exclusivas. Cancelamento involuntário é outra dimensão, não uma fatia adicional da mesma pizza. A janela junho–setembro corresponde ao período de existência da pesquisa.

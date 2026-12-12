@@ -4,7 +4,14 @@ import pandas as pd
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
-from metricas_semana5 import estado_no_corte, exposicao_meses, fase_evento, proporcao_saida_90d, wilson
+from metricas_semana5 import (
+    comparar_planos_mesma_exposicao,
+    estado_no_corte,
+    exposicao_meses,
+    fase_evento,
+    proporcao_saida_90d,
+    wilson,
+)
 from consolidar_semana5 import (
     atributos,
     ajustar,
@@ -182,3 +189,27 @@ def test_caracterizacao_externa_sem_pii_e_com_base_total():
     assert set(ext["persona"]) == {"Atleta ao Ar Livre", "Praticante Indoor Regular", "Hábito Fraco", "Base Total"}
     assert not ({"email", "user_id", "data_nascimento"} & set(ext.columns))
     assert {"variavel", "metrica", "efeito", "leitura"}.issubset(disc.columns)
+
+
+def test_comparacao_planos_mesma_exposicao_retorna_tres_lentes():
+    a = pd.DataFrame(dict(
+        user_id=["m1", "m2", "a1", "a2"],
+        inicio=["2025-05-01", "2025-05-01", "2025-05-01", "2025-05-01"],
+        data_fim=["2025-07-01", None, "2026-05-02", None],
+        plano_atual=["mensal", "mensal", "anual", "anual"],
+    ))
+    ev = pd.DataFrame(dict(
+        user_id=["m1", "m2", "a1", "a1", "a2"],
+        data_hora_br=["2025-07-01", "2026-02-01", "2025-06-15", "2026-05-02", "2026-05-01"],
+        evento=["assinatura_expirada", "renovacao", "renovacao_automatica_desligada", "assinatura_expirada", "renovacao"],
+        plano=["mensal", "mensal", "anual", "anual", "anual"],
+    ))
+    r = comparar_planos_mesma_exposicao(a, ev, pd.Timestamp("2026-09-30 23:59:59"))
+    assert set(r["lente"]) == {"1_ano_completo_375d", "por_ciclo_renovacao_2026", "decisao_saida_90d"}
+    assert len(r) == 6
+    # a1 desligou a renovação em 45 dias (dentro dos 90d) -> 50% de decisão de saída em 90d no anual
+    dec_anual = r[(r.lente == "decisao_saida_90d") & (r.plano == "anual")].iloc[0]
+    assert np.isclose(dec_anual["taxa_pct"], 50.0)
+    # Em 375 dias, a1 expirou no dia 366 (dentro dos 375d) -> 50% no anual
+    ano_anual = r[(r.lente == "1_ano_completo_375d") & (r.plano == "anual")].iloc[0]
+    assert np.isclose(ano_anual["taxa_pct"], 50.0)

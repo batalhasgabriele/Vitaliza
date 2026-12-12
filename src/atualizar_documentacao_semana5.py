@@ -43,8 +43,8 @@ def notebook(nome,titulo,tabela,imagem):
              'display(pd.read_csv(ROOT / "saidas/tabelas/pesquisa_saida_cobertura.csv"))\ndisplay(Image(filename=str(ROOT / "saidas/marcos_2026.png")))'),
             ('### Campanha de agosto (ITT 30 dias)\nTodos os sorteados em 10/08; expiração em 30 dias completos com p ajustado.',
              f'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/{tabela}"))\ndisplay(Image(filename=str(ROOT / "saidas/semana5_consolidada/{imagem}")))'),
-            ('### Coortes históricas (60d e 90d) e cenários do piloto\nModelo de maio aplicado a julho (atributos anteriores ao desfecho) e cenários hipotéticos sem previsão de ROI.',
-             'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/coortes_60d.csv"))\ndisplay(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/coorte_90d.csv"))\ndisplay(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/cenarios_financeiros.csv"))'),
+            ('### Coortes históricas (Maio × Julho), comparação justa de planos e cenários do piloto\nInversão de risco maio × julho, comparação mensal × anual sob mesma exposição contratual (375d, por ciclo e decisão 90d) e cenários hipotéticos.',
+             'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/coortes_60d.csv"))\ndisplay(Image(filename=str(ROOT / "saidas/semana5_consolidada/coorte_60d.png")))\ndisplay(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/comparacao_planos_justa.csv"))\ndisplay(Image(filename=str(ROOT / "saidas/semana5_consolidada/comparacao_planos_justa.png")))\ndisplay(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/cenarios_financeiros.csv"))'),
         ]
         for idx, (md_txt, code_txt) in enumerate(blocos_02, 1):
             cells.append(dict(cell_type='markdown', metadata={}, id=f'eda-md-{idx}', source=[md_txt]))
@@ -94,10 +94,10 @@ def main():
 
 O relatório antigo foi arquivado em historico_antes_adr020. As alegações de sobrevivência, "comprovação" de causalidade e efeitos protetores foram retiradas.
 
-## Coorte de entrada
-`semana5_consolidada/tabelas/coorte_90d.csv` inclui entradas desde 2025 com 90 dias completos até setembro. Saída precoce permanece no denominador. Não é uma curva Kaplan–Meier nem o churn mensal da empresa.
+## Comparação justa de planos (mesma exposição contratual)
+`semana5_consolidada/tabelas/comparacao_planos_justa.csv` substitui a comparação enviesada de expiração em 90 dias por três lentes comparáveis: horizonte de 1 ano completo (375 dias), perda por vencimento/ciclo em 2026 e decisão de saída (opt-out ou expiração) em 90 dias.
 
-![Saída em 90 dias](semana5_consolidada/saida_90d.png)
+![Comparação justa Mensal × Anual](semana5_consolidada/comparacao_planos_justa.png)
 
 ## Pesquisa
 As categorias de canal/resposta são mutuamente exclusivas. Cancelamento involuntário é outra dimensão, não uma fatia adicional da mesma pizza. A janela junho–setembro corresponde ao período de existência da pesquisa.

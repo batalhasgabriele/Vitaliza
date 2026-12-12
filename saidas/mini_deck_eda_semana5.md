@@ -4,13 +4,13 @@
 
 ---
 
-## Três perfis para orientar a retenção
+## Três perfis para orientar produto e retenção
 
-A carteira tem 14.753 pagantes ativos; a segmentação parcimoniosa (ADR 027) usa frequência e proporção ao ar livre em 84 dias, sem churn.
+A Vitaliza tem 14.753 pagantes ativos; a segmentação parcimoniosa (ADR 027) separa frequência e ambiente de treino sem usar churn.
 
-Silhueta de 0,617 em k = 3 (ótimo global de k = 2 a 8), com alta estabilidade em bootstrap (n = 50) e entre escalonadores.
+k = 3 é ótimo global (Silhueta 0,617; bootstrap ARI 0,999 em 50 reamostras; RobustScaler ARI 0,962).
 
-Os grupos descrevem comportamento e orientam produto, conteúdo, comunicação e retenção.
+Os segmentos definem frentes distintas de produto, conteúdo, comunicação e retenção.
 
 | Perfil                    | Ativos   | Provisórios   | Sem treino (84d)   |
 |:--------------------------|:---------|:--------------|:-------------------|
@@ -18,17 +18,17 @@ Os grupos descrevem comportamento e orientam produto, conteúdo, comunicação e
 | Praticante Indoor Regular | 5.253    | 410           | 0                  |
 | Hábito Fraco              | 2.572    | 118           | 916                |
 
-![Três perfis para orientar a retenção](semana5_consolidada/personas.png)
+![Três perfis para orientar produto e retenção](semana5_consolidada/personas.png)
 
 ---
 
 ## Quem são as pessoas em cada segmento
 
-Modalidade principal, plano, tempo de casa e renovação desligada separam bem os grupos.
+Modalidade principal, plano, tempo de casa por plano e renovação desligada separam bem os grupos.
 
-Aquisição orgânica (~31%) e uso de relógio (~38%) variam pouco entre segmentos.
+Aquisição orgânica (~31%) e uso de relógio (~38%) não diferenciam os segmentos.
 
-Inativos na janela (916 pessoas) permanecem concentrados no Hábito Fraco sem viés indoor.
+Os 916 inativos na janela ficam concentrados no Hábito Fraco sem distorcer o perfil indoor.
 
 | Perfil                    | Ativos   | pct_anual   | tempo_casa_meses_mediana   | pct_renovacao_desligada   |
 |:--------------------------|:---------|:------------|:---------------------------|:--------------------------|
@@ -41,51 +41,49 @@ Inativos na janela (916 pessoas) permanecem concentrados no Hábito Fraco sem vi
 
 ---
 
-## Hábito fraco concentra maior taxa em julho, mas não todas as saídas
+## Risco inverte entre Maio e Julho; Atleta lidera volume
 
-Julho foi projetado no modelo de maio; atributos anteriores aos 60 dias de acompanhamento.
+Em maio, Atleta ao Ar Livre liderou em taxa (19,6%) e volume (64,8% das saídas); em julho, Hábito Fraco liderou em taxa (24,8%), mas Atleta seguiu com 51,1% do volume.
 
-O alvo inclui perda de acesso ou renovação desligada, entre quem renovava no início.
+Focar só na maior taxa deixaria de fora mais da metade das saídas; é preciso combinar formação de hábito e continuidade pós-meta.
 
-A leitura é histórica, sob as campanhas do período; não é previsão para setembro nem efeito causal.
+| corte      | Perfil                    | Pessoas   | Saídas   | Taxa (%)   | Cobertura das saídas (%)   |
+|:-----------|:--------------------------|:----------|:---------|:-----------|:---------------------------|
+| 2026-05-31 | Atleta ao Ar Livre        | 6.498     | 1.272    | 19,58      | 64,77                      |
+| 2026-05-31 | Praticante Indoor Regular | 4.507     | 554      | 12,29      | 28,21                      |
+| 2026-05-31 | Hábito Fraco              | 958       | 138      | 14,41      | 7,03                       |
+| 2026-07-31 | Atleta ao Ar Livre        | 6.075     | 750      | 12,35      | 51,09                      |
+| 2026-07-31 | Praticante Indoor Regular | 4.547     | 454      | 9,98       | 30,93                      |
+| 2026-07-31 | Hábito Fraco              | 1.063     | 264      | 24,84      | 17,98                      |
 
-| Perfil                    | Pessoas   | Taxa (%)   | Cobertura das saídas (%)   |
-|:--------------------------|:----------|:-----------|:---------------------------|
-| Atleta ao Ar Livre        | 6.075     | 12,35      | 51,09                      |
-| Praticante Indoor Regular | 4.547     | 9,98       | 30,93                      |
-| Hábito Fraco              | 1.063     | 24,84      | 17,98                      |
-| Base                      | 11.685    | 12,56      | 100,00                     |
-
-![Hábito fraco concentra maior taxa em julho, mas não todas as saídas](semana5_consolidada/coorte_60d.png)
-
----
-
-## A campanha exige distinguir intenção e perda financeira
-
-ITT: todos os sorteados, expiração em 30 dias; ICs individuais e p ajustado para três contrastes.
-
-Os intervalos incluem zero; isso não comprova ausência de efeito ou equivalência.
-
-Desfecho composto, planos e 51 dias são sensibilidades exploratórias, sem identificação de uplift individual.
-
-| Braço    | Pessoas   | Taxa (%)   | Diferença (p.p.)   | p ajustado   |
-|:---------|:----------|:-----------|:-------------------|:-------------|
-| controle | 3.579     | 5,48       | 0,00               | —            |
-| cupom    | 3.472     | 4,64       | -0,84              | 0,32         |
-| desafio  | 3.515     | 5,18       | -0,30              | 1,00         |
-| conteudo | 3.554     | 6,13       | 0,66               | 0,71         |
-
-![A campanha exige distinguir intenção e perda financeira](semana5_consolidada/campanha.png)
+![Risco inverte entre Maio e Julho; Atleta lidera volume](semana5_consolidada/coorte_60d.png)
 
 ---
 
-## Priorizar diagnóstico e aprender antes de ampliar
+## Mensal × Anual exige mesma exposição contratual
 
-Renovação desligada exige diagnóstico; mensal com hábito fraco pode receber teste de formação de rotina.
+Em 1 ano completo (375d), o mensal perde 57,0% vs. 35,6% no anual; mas no vencimento anual, 45,1% não renovam (4× o risco de um ciclo mensal).
 
-Piloto editorial proposto: 200 e-mails e 200 controles, custo R$ 2; não comprova pequenos efeitos.
+Nos primeiros 90 dias, 12,4% dos anuais já desligam a renovação, acumulando perda silenciosa até o mês 12.
 
-Validar elegibilidade e danos; ampliar com efeito e economia sustentáveis. Cenários não são retorno observado.
+| rotulo                                 | Plano   | Taxa (%)   |
+|:---------------------------------------|:--------|:-----------|
+| Expiração em 1 ano (375d)              | mensal  | 57,01      |
+| Expiração em 1 ano (375d)              | anual   | 35,61      |
+| Perda por vencimento/ciclo (2026)      | mensal  | 10,88      |
+| Perda por vencimento/ciclo (2026)      | anual   | 45,08      |
+| Decisão de saída em 90d (opt-out/exp.) | mensal  | 23,38      |
+| Decisão de saída em 90d (opt-out/exp.) | anual   | 12,37      |
+
+![Mensal × Anual exige mesma exposição contratual](semana5_consolidada/comparacao_planos_justa.png)
+
+---
+
+## Priorizar diagnóstico, continuidade e testes controlados
+
+Atuar primeiro nos 2.255 com renovação desligada e nos mensalistas em formação de hábito; campanha de agosto não provou ganho causal de cupom.
+
+Piloto editorial proposto (200 × 200 e-mails, custo R$ 2) antes de escalar ofertas, WhatsApp, CS ou API na Semana 10.
 
 | Prioridade operacional               | Clientes   | Receita equivalente (R$/mês)   |
 |:-------------------------------------|:-----------|:-------------------------------|
@@ -94,4 +92,4 @@ Validar elegibilidade e danos; ampliar com efeito e economia sustentáveis. Cen�
 | 3 Investigar antes de contato        | 846        | 18.345,62                      |
 | 4 Monitorar continuidade             | 11.532     | 331.914,82                     |
 
-![Priorizar diagnóstico e aprender antes de ampliar](semana5_consolidada/prioridades.png)
+![Priorizar diagnóstico, continuidade e testes controlados](semana5_consolidada/prioridades.png)
