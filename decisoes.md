@@ -35,6 +35,8 @@ Como o projeto é desenvolvido de forma concorrente por **5 integrantes e múlti
 | **023** | Alinhamento Explícito do Mestre ao Guia da Semana 5 | 12/11/2026 | Igor / Codex | `dev` | Implementada (alteração documental) | [ADR 023](decisoes/023-alinhamento-mestre-guia-semana5.md) |
 | **024** | Auditoria e Correções do Deck Executivo | 12/11/2026 | Lorena | `dev` | Proposta (aguardando discussão com o time) | [ADR 024](decisoes/024-auditoria-deck-executivo.md) |
 | **025** | Renomeação do Segmento para Praticante Indoor Regular | 12/12/2026 | Gabriele Batalha / Antigravity AI | `dev` | Aprovada / Implementada | [ADR 025](decisoes/025-renomeacao-segmento-praticante-indoor-regular.md) |
+| **026** | Preservação do Histórico Antigo do Git (Sem `git filter-repo`) | 12/12/2026 | Gabriele Batalha / Equipe | `dev` | Aprovada / Implementada | [ADR 026](decisoes/026-preservacao-historico-git-sem-filter-repo.md) |
+| **027** | Manutenção da População em 84 Dias (Opção A) e Refinamento da Etapa 4 | 12/12/2026 | Gabriele Batalha / Equipe | `dev` | Aprovada / Implementada | [ADR 027](decisoes/027-populacao-segmentacao-84d-refinamento-etapa4.md) |
 
 ---
 

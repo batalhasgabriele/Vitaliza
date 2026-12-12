@@ -10,7 +10,7 @@ import pandas as pd
 from montar_pacote_semana5 import fontes_codigo, sha
 
 ROOT=Path(__file__).resolve().parents[1]
-ANALITICAS=['perfil_personas','coortes_60d','campanha','selecao_k','prioridades','cenarios_financeiros','coorte_90d']
+ANALITICAS=['perfil_personas','coortes_60d','campanha','selecao_k','comparacao_k2_k3_k5','diagnostico_variaveis_kmeans','robustez_segmentacao','caracterizacao_externa_segmentos','poder_discriminacao_variaveis_externas','prioridades','cenarios_financeiros','coorte_90d']
 
 
 def main():

@@ -5,7 +5,15 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 from metricas_semana5 import estado_no_corte, exposicao_meses, fase_evento, proporcao_saida_90d, wilson
-from consolidar_semana5 import atributos, ajustar, atribuir, transformar
+from consolidar_semana5 import (
+    atributos,
+    ajustar,
+    atribuir,
+    avaliar_robustez,
+    caracterizacao_externa,
+    estabilidade,
+    transformar,
+)
 from gerar_graficos_eda import cobertura_pesquisa
 
 
@@ -88,3 +96,89 @@ def test_cobertura_pesquisa_nao_duplica_motivos_financeiros():
     q=pd.DataFrame(dict(user_id=['c']))
     r=cobertura_pesquisa(a,e,q)
     assert sum(r.values())==3 and r['Web com resposta']==1
+
+
+def _base_sintetica_segmentacao(n=120):
+    rng = np.random.default_rng(7)
+    n_g = n // 3
+    ids = [f"u{i}" for i in range(n)]
+    treinos = np.concatenate([
+        rng.uniform(8, 15, n_g),
+        rng.uniform(7, 14, n_g),
+        np.concatenate([np.zeros(10), rng.uniform(0.2, 1.5, n_g - 10)]),
+    ])
+    ar_livre = np.concatenate([
+        rng.uniform(0.75, 1.0, n_g),
+        rng.uniform(0.0, 0.25, n_g),
+        np.concatenate([np.full(10, np.nan), rng.uniform(0.3, 0.9, n_g - 10)]),
+    ])
+    n_treinos = np.round(treinos * 2.7).astype(int)
+    n_treinos[2 * n_g : 2 * n_g + 10] = 0
+    return pd.DataFrame(dict(
+        inicio=pd.Timestamp("2025-10-01"),
+        plano=np.where(np.arange(n) >= 2 * n_g, "anual", "mensal"),
+        canal_cobranca="app_store",
+        renovacao_ligada=np.arange(n) < 2 * n_g,
+        renovacao_desligada=np.arange(n) >= 2 * n_g,
+        provisorio=False,
+        n_treinos=n_treinos,
+        tem_treino_janela=n_treinos > 0,
+        treinos_mes=treinos,
+        regularidade=np.clip(treinos / 12.0, 0, 1),
+        n_modalidades=np.where(n_treinos > 0, 3, 0),
+        n_modalidades_unif=np.where(n_treinos > 0, 3, 0),
+        pct_ar_livre=ar_livre,
+        dias_semana_pretendidos=3.0,
+        modalidade_principal=np.where(n_treinos == 0, "sem_treino", np.where(np.arange(n) < n_g, "corrida", "hiit")),
+    ), index=pd.Index(ids, name="user_id"))
+
+
+def test_inativos_nao_recebem_zero_em_pct_ar_livre():
+    b = _base_sintetica_segmentacao(90)
+    par, _, _, _ = ajustar(b)
+    x = transformar(b, par)
+    inativos = b.n_treinos == 0
+    assert inativos.sum() == 10
+    assert np.allclose(x.loc[inativos, "pct_ar_livre"], par["pct_ar_livre_neutro"])
+    assert par["pct_ar_livre_neutro"] > 0.2
+
+
+def test_estabilidade_usa_pelo_menos_50_reamostras():
+    b = _base_sintetica_segmentacao(90)
+    modelo = ajustar(b)
+    res = estabilidade(b, modelo)
+    assert res["reamostras"] >= 50
+    assert 0.0 <= res["bootstrap_ari_min"] <= res["bootstrap_ari_medio"] <= 1.0
+
+
+def test_robustez_compara_escalonadores_e_log():
+    b = _base_sintetica_segmentacao(90)
+    modelo = ajustar(b)
+    rob, boot = avaliar_robustez(b, modelo, n_boot=10)
+    nomes = set(rob["teste"])
+    assert any(t.startswith("RobustScaler") for t in nomes)
+    assert any(t.startswith("MinMaxScaler") for t in nomes)
+    assert any("sem log1p" in t for t in nomes)
+    assert any("Múltiplas sementes" in t for t in nomes)
+    assert boot["reamostras"] == 10
+
+
+def test_caracterizacao_externa_sem_pii_e_com_base_total():
+    b = _base_sintetica_segmentacao(90)
+    b["persona"] = atribuir(b, ajustar(b))
+    usuarios = pd.DataFrame(dict(
+        user_id=b.index,
+        idade=40.0,
+        uf="SP",
+        canal_aquisicao="organico",
+        relogio_conectado="garmin",
+    ))
+    onb = pd.DataFrame(dict(
+        user_id=b.index,
+        respondido_em=pd.Timestamp("2025-10-02"),
+        objetivo_texto="correr 10k em dezembro",
+    ))
+    ext, disc = caracterizacao_externa(b, onb, usuarios=usuarios)
+    assert set(ext["persona"]) == {"Atleta ao Ar Livre", "Praticante Indoor Regular", "Hábito Fraco", "Base Total"}
+    assert not ({"email", "user_id", "data_nascimento"} & set(ext.columns))
+    assert {"variavel", "metrica", "efeito", "leitura"}.issubset(disc.columns)

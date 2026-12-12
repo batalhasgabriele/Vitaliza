@@ -22,7 +22,7 @@
 | **Etapa 1** | Saneamento do repositório, privacidade (PII), requisitos e governança Git | 1.1, 2.3 | Nenhuma | Etapas 2 e 6A (higiene documental) | **Fazendo** |
 | **Etapa 2** | Pendências de limpeza e engenharia de dados | 3.1 | Nenhuma *(recomendado alinhar `requirements.txt` da Etapa 1 para rodar `pytest`)* | Etapas 1 e 6A (higiene documental) | **A fazer** |
 | **Etapa 3** | EDA da carteira de assinantes e das variáveis do K-Means | 3.2 | **Etapa 2** *(para consolidar números sobre a Prata atualizada)* | Etapa 1 e 6A *(esboço já pode iniciar)* | **A fazer** |
-| **Etapa 4** | Refinamento técnico da segmentação, robustez e caracterização completa | 3.3, 3.4 | **Etapa 3** + decisão do grupo sobre população | Etapa 5B *(comparação justa de planos)* e 6A | **Fazendo** |
+| **Etapa 4** | Refinamento técnico da segmentação, robustez e caracterização completa | 3.3, 3.4 | **Etapa 3** + decisão do grupo sobre população | Etapa 5B *(comparação justa de planos)* e 6A | **Feito** |
 | **Etapa 5** | Interpretação de risco, inversão maio × julho e comparação justa de planos | 3.5 | **Etapa 4** *(para coortes maio × julho por segmento)*; **Nenhuma** *(para comparação mensal × anual com mesma exposição)* | Etapa 4 *(frente de planos)* e 6A | **A fazer** |
 | **Etapa 6** | Consolidação documental, narrativa executiva, PDFs e QA final | 1.2, 1.3, 2.1, 2.2 | **6A (higiene de ADRs/índice/typos):** Nenhuma<br>**6B (narrativa, executivo, PDFs e QA):** **Etapas 1, 3, 4 e 5** | **6A** concluída; **6B** aguarda Etapas 1, 3, 4 e 5 | **Fazendo** |
 
@@ -55,8 +55,8 @@ flowchart TD
 
 Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões unilaterais sem registro de discussão do time):
 
-1. **Histórico antigo do Git (`git filter-repo`):** já removemos `dados/processados/` do rastreamento atual, mas a decisão de reescrever o histórico antigo (ou alterar a visibilidade do repositório) será tomada **em conjunto com o grupo**.
-2. **População da segmentação (precisa ser discutido com o grupo):** decidir em conjunto se mantemos a população de pagantes ativos na janela de 84 dias (ADR 020) com as correções técnicas de redundância e zeros, ou se adotamos/reabrimos a proposta da base inteira (ponto 1 da revisão da Lorena), registrando a decisão em ADR antes de executar o refinamento da Etapa 4.
+1. **Histórico antigo do Git (`git filter-repo`) — DECIDIDO ([ADR 026](../decisoes/026-preservacao-historico-git-sem-filter-repo.md)):** já removemos `dados/processados/` do rastreamento atual e o grupo decidiu **não apagar/reescrever o histórico antigo do Git** (`git filter-repo`), preservando a rastreabilidade e a estabilidade das branches da equipe.
+2. **População da segmentação — DECIDIDO ([ADR 027](../decisoes/027-populacao-segmentacao-84d-refinamento-etapa4.md)):** mantida a população de pagantes ativos na janela de 84 dias (Opção A, ADR 020) com as correções técnicas de redundância de frequência, imputação neutra para os `916` inativos, bateria completa de robustez (`n = 50` + escalonadores) e retrato externo completo das personas.
 3. **Divisão de frentes e revisão cruzada:** distribuir explicitamente as etapas pendentes entre os **5 integrantes** (garantindo entregas próprias de Antonio e Lorena Sapori) e exigir revisão de PR por quem não o abriu antes de qualquer merge.
 
 ---
@@ -73,9 +73,9 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 **Dependência:** **Nenhuma** (pode ser executada imediatamente em paralelo às Etapas 2, 5B e 6A). **Desbloqueia:** `pytest`/ambiente padronizado para validação da Etapa 2 em diante e fechamento da Etapa 6B.
 
 - [x] **Feito:** Remover `dados/processados/` do rastreamento atual do Git (`git rm -r --cached dados/processados/`, 23 arquivos / 147,12 MB preservados apenas localmente), adicionar `dados/processados/` ao [`.gitignore`](../.gitignore) e atualizar a [ADR 002](../decisoes/002-governanca-seguranca-repositorio.md) em conformidade com `GOV-004` e [`README.md`](../README.md).
-- [ ] **A fazer (Decisão em grupo):** Decidir com o time se haverá limpeza do histórico antigo do Git (`git filter-repo`) e/ou mudança de visibilidade do repositório.
+- [x] **Feito (Decisão em grupo — [ADR 026](../decisoes/026-preservacao-historico-git-sem-filter-repo.md)):** Definido que **não** haverá limpeza/reescrita do histórico antigo do Git (`git filter-repo`), preservando a trilha de commits e evitando `force-push` destrutivo na equipe.
 - [ ] **A fazer:** Eliminar cópias locais duplicadas soltas na raiz de `dados/processados/` mantendo apenas a estrutura oficial `prata/` e `ouro/` gerada pelo pipeline.
-- [ ] **A fazer:** Unificar `requirements.txt`, `requirements-data.txt` e `requirements-notebooks.txt` em um único `requirements.txt` limpo e testado no `.venv` (incluindo `pytest`, `tabulate`, `scikit-learn`, `jupyterlab`, etc.) e atualizar referências no `README.md` e em `src/validar_portabilidade_semana5.py`.
+- [x] **Feito:** Unificar `requirements.txt`, `requirements-data.txt` e `requirements-notebooks.txt` em um único [`requirements.txt`](../requirements.txt) limpo e testado no `.venv` (14 dependências diretas, incluindo `pytest` e `tabulate`), atualizando as referências em `README.md`, `src/` e `notebooks/`.
 - [ ] **A fazer:** Mover artefatos superados que ficaram ao lado dos vigentes (ex.: `saidas/curva_sobrevivencia_lifetime.png`) para `saidas/historico_antes_adr020/`.
 - [ ] **A fazer:** Registrar a divisão de frentes entre os 5 integrantes e aplicar a regra de PR revisado por outro integrante (sem self-merge) + registro de aprovação humana em trabalho assistido por IA.
 
@@ -103,18 +103,18 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 
 ---
 
-### Etapa 4 — Refinamento Técnico da Segmentação e Caracterização Completa — **Fazendo**
+### Etapa 4 — Refinamento Técnico da Segmentação e Caracterização Completa — **Feito**
 *Critérios atendidos: **3.3 Aplicação das técnicas de segmentação** e **3.4 Caracterização dos segmentos e contexto de negócio**.*  
 **Dependência:** **Etapa 3** (exploração das variáveis e transformações) + **decisão em grupo sobre população** (84 dias ativos vs. base inteira). **Desbloqueia:** Etapa 5A (coortes maio × julho por segmento) e Etapa 6B (personas, documento principal e executivo).
 
 - [x] **Feito:** Substituir o nome **"Treino em Casa Guiado"** por **"Praticante Indoor Regular"** em [`src/consolidar_semana5.py`](../src/consolidar_semana5.py), [`src/personas_k3_deck.py`](../src/personas_k3_deck.py), saídas consolidadas (CSVs, PNGs, HTMLs e relatórios Markdown vigentes), templates e guias, com registro formal na [ADR 025](../decisoes/025-renomeacao-segmento-praticante-indoor-regular.md) e em [`decisoes.md`](../decisoes.md).
-- [ ] **A fazer (Decisão em grupo):** Discutir e definir em conjunto se mantemos a população de pagantes ativos na janela de 84 dias (ADR 020) com as correções técnicas abaixo ou se adotamos a base inteira (proposta da revisão anterior), registrando a decisão em ADR antes de refazer o modelo.
-- [ ] **A fazer:** Rever a redundância entre `treinos_mes` e `regularidade` (peso duplo da frequência) e quantificar o que `dias_semana_pretendidos` e `n_modalidades` acrescentam (avaliando também unificação `hiit`+`funcional`).
-- [ ] **A fazer:** Corrigir a atribuição de `pct_ar_livre = 0%` para quem não treinou na janela (marcando ausência de treino ou retirando inativos do cálculo da proporção ao ar livre).
-- [ ] **A fazer:** Explicar explicitamente o que `k = 2` e `k = 5` separam e incluir o **gráfico de cotovelo + silhueta + Davies-Bouldin** na entrega.
-- [ ] **A fazer:** Refazer o **teste de robustez completo** comparando escalonadores (`StandardScaler`, `RobustScaler`, `MinMaxScaler`), com/sem `log1p`, múltiplas sementes e **aumentando o número de reamostragens (bootstrap)** de 5 para `>= 50`.
-- [ ] **A fazer:** Enriquecer a caracterização de cada segmento com **variáveis externas ao modelo** (plano, canal, aquisição, tempo de casa, objetivo do onboarding, idade, região, uso de relógio, modalidade principal), evidenciando **o que diferencia e o que não diferencia** os grupos.
-- [ ] **A fazer:** Conectar cada segmento a decisões de **produto, conteúdo e comunicação**, além de retenção, e atualizar [`notebooks/03_segmentacao_clusters.ipynb`](../notebooks/03_segmentacao_clusters.ipynb).
+- [x] **Feito (Decisão em grupo — [ADR 027](../decisoes/027-populacao-segmentacao-84d-refinamento-etapa4.md)):** Mantida a população de pagantes ativos na janela de 84 dias (Opção A) com as correções técnicas da Etapa 4.
+- [x] **Feito:** Revista a redundância entre `treinos_mes` e `regularidade` (`ρ = 0,884`) e avaliado o ganho marginal de `dias_semana_pretendidos`, `n_modalidades` e unificação `hiit`+`funcional` (`diagnostico_variaveis_kmeans.csv`), adotando o modelo parcimonioso de 2 variáveis ortogonais (`sil = 0,617`, `DB = 0,596`).
+- [x] **Feito:** Corrigida a atribuição de `pct_ar_livre = 0%` para os `916` inativos na janela (`n_treinos == 0`) via imputação neutra pela média dos praticantes (`0,542`), mantendo 100% dos inativos em **Hábito Fraco** sem viés indoor.
+- [x] **Feito:** Explicado o que `k = 2` e `k = 5` separam (`comparacao_k2_k3_k5.csv`) e incluído o gráfico combinado de **cotovelo + silhueta + Davies-Bouldin** (`saidas/semana5_consolidada/selecao_k.png`).
+- [x] **Feito:** Executado o **teste de robustez completo** (`robustez_segmentacao.csv`): `RobustScaler` (`ARI = 0,962`), `MinMaxScaler` (`ARI = 0,948`), sem `log1p` (`ARI = 0,507`), `10` sementes (`ARI = 1,000`) e **bootstrap com `n = 50` reamostragens** (`ARI médio = 0,9986`, mínimo `0,9916`).
+- [x] **Feito:** Enriquecida a caracterização de cada segmento com **variáveis externas ao modelo** (`caracterizacao_externa_segmentos.csv`, `poder_discriminacao_variaveis_externas.csv` e `perfil_externo_segmentos.png`), evidenciando **o que diferencia** vs. **o que não diferencia** os grupos.
+- [x] **Feito:** Conectado cada segmento a decisões de **produto, conteúdo e comunicação**, além de retenção, e atualizado [`notebooks/03_segmentacao_clusters.ipynb`](../notebooks/03_segmentacao_clusters.ipynb).
 
 ---
 
@@ -155,7 +155,7 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 | **2.3** Conexão com o módulo | Atende | Registrar plano, aprovação do grupo e conferência humana nos trabalhos com IA | 0, 1 | **Fazendo** |
 | **3.1** Limpeza e preparação | Atende | 959 e-mails duplicados, divergências abril/renovação, armadilha `uso_mensal` no registro | 2 | **A fazer** |
 | **3.2** EDA | Atende parcialmente | Retrato da carteira, distribuição das 5 variáveis (84d), gráfico `log1p`/p99 | 3 | **A fazer** |
-| **3.3** Técnicas de segmentação | Atende | Redundância frequência, `pct_ar_livre` de inativos, `k=2`/`k=5` + gráfico, robustez (`n>=50`) | 4 | **A fazer** |
+| **3.3** Técnicas de segmentação | Atende | Redundância frequência, `pct_ar_livre` de inativos, `k=2`/`k=5` + gráfico, robustez (`n>=50`) + ADR 027 | 4 | **Feito** |
 | **3.4** Caracterização dos segmentos | Atende parcialmente | Trocar nome para **Praticante Indoor Regular** + ADR 025 | 4 | **Feito** |
-| **3.4** Caracterização dos segmentos | Atende parcialmente | Variáveis externas, o que diferencia vs. não diferencia, ações de produto/conteúdo/comunicação | 4 | **A fazer** |
+| **3.4** Caracterização dos segmentos | Atende parcialmente | Variáveis externas, o que diferencia vs. não diferencia, ações de produto/conteúdo/comunicação | 4 | **Feito** |
 | **3.5** Interpretação e insights | Atende parcialmente | Inversão maio × julho no texto principal, comparação de planos com mesma exposição | 5 | **A fazer** |
