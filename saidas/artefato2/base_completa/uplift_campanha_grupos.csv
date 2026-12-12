@@ -1,0 +1,37 @@
+desfecho,grupo,braco,n,taxa_pct,n_controle,controle_pct,dif_pp,ic95_inf,ic95_sup,reversao_relativa_pct,p,p_holm
+perdeu_acesso,"Mensal, renovação ligada",cupom,1361,5.6576,1387,11.6799,-6.0223,-8.1112,-3.9333,51.5611,0.0,0.0
+perdeu_acesso,"Mensal, renovação ligada",desafio,1389,7.6314,1387,11.6799,-4.0485,-6.2409,-1.8561,34.6621,0.0003,0.0079
+perdeu_acesso,"Mensal, renovação ligada",conteudo,1379,8.992,1387,11.6799,-2.6879,-4.9543,-0.4214,23.0127,0.0203,0.3445
+perdeu_acesso,Anual que paga e quase não treina,cupom,288,5.2083,280,1.0714,4.1369,1.3015,6.9723,-386.1111,0.0049,0.1077
+perdeu_acesso,Anual que paga e quase não treina,desafio,249,3.2129,280,1.0714,2.1414,-0.3589,4.6418,-199.8661,0.0849,1.0
+perdeu_acesso,Anual que paga e quase não treina,conteudo,256,3.125,280,1.0714,2.0536,-0.3953,4.5025,-191.6667,0.0939,1.0
+perdeu_acesso,Anual que treina,cupom,1235,0.4858,1306,1.3017,-0.8159,-1.5427,-0.089,62.6768,0.03,0.4497
+perdeu_acesso,Anual que treina,desafio,1277,0.4699,1306,1.3017,-0.8318,-1.552,-0.1117,63.9044,0.0244,0.3912
+perdeu_acesso,Anual que treina,conteudo,1309,0.5348,1306,1.3017,-0.7669,-1.4977,-0.0362,58.9179,0.0398,0.5565
+perdeu_acesso,Já avisou (renovação desligada),cupom,574,30.8362,596,28.5235,2.3127,-2.9232,7.5487,-8.1082,0.3866,1.0
+perdeu_acesso,Já avisou (renovação desligada),desafio,590,31.3559,596,28.5235,2.8324,-2.3787,8.0436,-9.9302,0.2869,1.0
+perdeu_acesso,Já avisou (renovação desligada),conteudo,596,31.2081,596,28.5235,2.6846,-2.5096,7.8787,-9.4118,0.3113,1.0
+perdeu_acesso,Mensalista com 3+ meses,cupom,1010,4.7525,1032,10.8527,-6.1002,-8.4074,-3.793,56.2093,0.0,0.0
+perdeu_acesso,Mensalista com 3+ meses,desafio,1042,7.0058,1032,10.8527,-3.847,-6.2971,-1.3968,35.4469,0.0021,0.0529
+perdeu_acesso,Mensalista com 3+ meses,conteudo,1002,7.7844,1032,10.8527,-3.0683,-5.5889,-0.5476,28.272,0.0174,0.3139
+perdeu_acesso,Mensalista novo (até 3 meses),cupom,351,8.2621,355,14.0845,-5.8224,-10.4474,-1.1974,41.339,0.0141,0.2686
+perdeu_acesso,Mensalista novo (até 3 meses),desafio,347,9.5101,355,14.0845,-4.5744,-9.3307,0.1818,32.4784,0.0606,0.7872
+perdeu_acesso,Mensalista novo (até 3 meses),conteudo,377,12.2016,355,14.0845,-1.8829,-6.783,3.0172,13.3687,0.4507,1.0
+fora,"Mensal, renovação ligada",cupom,1361,7.421,1387,15.2127,-7.7917,-10.1394,-5.444,51.2183,0.0,0.0
+fora,"Mensal, renovação ligada",desafio,1389,9.5752,1387,15.2127,-5.6375,-8.0802,-3.1947,37.0576,0.0,0.0002
+fora,"Mensal, renovação ligada",conteudo,1379,11.3851,1387,15.2127,-3.8276,-6.3541,-1.3012,25.1608,0.003,0.0699
+fora,Anual que paga e quase não treina,cupom,288,28.8194,280,8.9286,19.8909,13.6845,26.0973,-222.7778,0.0,0.0
+fora,Anual que paga e quase não treina,desafio,249,26.1044,280,8.9286,17.1758,10.7792,23.5725,-192.3695,0.0,0.0
+fora,Anual que paga e quase não treina,conteudo,256,28.5156,280,8.9286,19.5871,13.126,26.0481,-219.375,0.0,0.0
+fora,Anual que treina,cupom,1235,8.9879,1306,8.3461,0.6418,-1.5479,2.8314,-7.6893,0.5653,1.0
+fora,Anual que treina,desafio,1277,4.7768,1306,8.3461,-3.5693,-5.4715,-1.667,42.7658,0.0003,0.0069
+fora,Anual que treina,conteudo,1309,7.7158,1306,8.3461,-0.6303,-2.7135,1.4529,7.5518,0.5532,1.0
+fora,Já avisou (renovação desligada),cupom,574,94.4251,596,94.7987,-0.3736,-2.9623,2.2151,0.3941,0.7772,1.0
+fora,Já avisou (renovação desligada),desafio,590,94.9153,596,94.7987,0.1166,-2.3975,2.6307,-0.123,0.9276,1.0
+fora,Já avisou (renovação desligada),conteudo,596,94.4631,596,94.7987,-0.3356,-2.8948,2.2236,0.354,0.7972,1.0
+fora,Mensalista com 3+ meses,cupom,1010,6.1386,1032,14.0504,-7.9118,-10.4977,-5.3259,56.31,0.0,0.0
+fora,Mensalista com 3+ meses,desafio,1042,8.8292,1032,14.0504,-5.2212,-7.9531,-2.4894,37.1606,0.0002,0.0052
+fora,Mensalista com 3+ meses,conteudo,1002,9.6806,1032,14.0504,-4.3697,-7.1711,-1.5684,31.1006,0.0023,0.0562
+fora,Mensalista novo (até 3 meses),cupom,351,11.1111,355,18.5915,-7.4804,-12.6946,-2.2662,40.2357,0.0052,0.1097
+fora,Mensalista novo (até 3 meses),desafio,347,11.8156,355,18.5915,-6.776,-12.0593,-1.4927,36.4466,0.0125,0.2503
+fora,Mensalista novo (até 3 meses),conteudo,377,15.9151,355,18.5915,-2.6764,-8.155,2.8021,14.3959,0.3377,1.0

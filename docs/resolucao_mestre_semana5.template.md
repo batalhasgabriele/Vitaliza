@@ -25,7 +25,7 @@ As hipóteses são **explicações candidatas para churn**, não causas comprova
 
 A Vitaliza precisa entender por que seus assinantes deixam de perceber valor no serviço e organizar uma estratégia de retenção que possa ser testada. A resolução da Semana 5 é dividir a carteira atual em três perfis comportamentais, verificar como perfis semelhantes se relacionaram com a saída em um período histórico e propor ações coerentes com as evidências disponíveis.
 
-Encontramos **6.797 integrantes no perfil Atleta ao Ar Livre, 5.109 no perfil Treino em Casa Guiado e 2.847 no perfil Hábito Fraco**, totalizando os **14.753 pagantes ativos** no corte. O perfil de hábito fraco apresentou a maior taxa de saída composta na avaliação histórica, mas os outros perfis responderam pela maior parte das saídas em números absolutos. Portanto, priorizar retenção exige olhar conjuntamente comportamento, estado da assinatura e tamanho do público.
+Encontramos **6.797 integrantes no perfil Atleta ao Ar Livre, 5.109 no perfil Praticante Indoor Regular e 2.847 no perfil Hábito Fraco**, totalizando os **14.753 pagantes ativos** no corte. O perfil de hábito fraco apresentou a maior taxa de saída composta na avaliação histórica, mas os outros perfis responderam pela maior parte das saídas em números absolutos. Portanto, priorizar retenção exige olhar conjuntamente comportamento, estado da assinatura e tamanho do público.
 
 A recomendação é começar pelo diagnóstico de quem desligou a renovação, distinguir assinantes mensais com dificuldade de formar hábito dos demais públicos e testar ações pequenas antes de ampliar investimentos. O estudo não comprova o motivo individual da saída nem o retorno de uma campanha futura. Essa distinção orienta toda a resolução.
 
@@ -131,7 +131,7 @@ Os **1.119 clientes com menos de 30 dias** recebem classificação provisória. 
 | Persona | Ativos | Provisórios | Treinos/mês, mediana | Semanas com treino | Renovação desligada |
 |---|---:|---:|---:|---:|---:|
 | Atleta ao Ar Livre | 6.797 | 524 | 10,54 | 91,67% | 319 |
-| Treino em Casa Guiado | 5.109 | 387 | 10,15 | 91,67% | 221 |
+| Praticante Indoor Regular | 5.109 | 387 | 10,15 | 91,67% | 221 |
 | Hábito Fraco | 2.847 | 208 | 0,36 | 8,33% | 1.715 |
 
 ![Tamanho dos segmentos atuais](semana5_consolidada/personas.png)
@@ -142,7 +142,7 @@ O perfil apresenta rotina de treino frequente e predominantemente ao ar livre. A
 
 A proposta é monitorar a continuidade de uso e investigar os casos de renovação desligada. Para elegíveis, testar uma proposta de continuidade de treino contra um grupo controle, sem desconto automático. O resultado a observar é a permanência com assinatura ativa e renovação ligada em 60 dias. O nome da persona descreve comportamento registrado; não define biografia, saúde ou motivação individual.
 
-### Treino em Casa Guiado
+### Praticante Indoor Regular
 
 O perfil reúne treinos registrados predominantemente em ambiente fechado, com frequência e regularidade elevadas. O nome é um rótulo executivo: os dados usados no agrupamento não comprovam que todo integrante treine em casa ou utilize orientação guiada.
 
@@ -161,7 +161,7 @@ Cada hipótese distingue **evidência observada**, **mecanismo possível** e **v
 | Persona | Hipótese de driver de churn | Evidência disponível | Limite da evidência | Ação e teste propostos |
 |---|---|---|---|---|
 | Atleta ao Ar Livre | **H1 — perda de valor após concluir uma meta:** continuar treinando não exige necessariamente manter a assinatura | Carteira atual: mediana de 10,54 treinos/mês e 319 renovações desligadas. Coorte de julho: 12,25% de saída composta | Não foi demonstrado que essas pessoas concluíram metas ou saíram por esse motivo | Validar motivos em amostra; para elegíveis com renovação desligada, testar continuidade de treino versus controle e medir permanência em 60 dias |
-| Treino em Casa Guiado | **H2 — conteúdo perde relevância ou deixa de caber na rotina**, reduzindo valor percebido | Carteira atual: mediana de 10,15 treinos/mês e 221 renovações desligadas. Coorte de julho: 9,80% de saída composta | Modalidade não mede fadiga de catálogo, falta de tempo ou uso guiado. Frequência elevada não prova queda individual | Confirmar consumo de conteúdo, queda de regularidade e motivos; testar seleção editorial entre elegíveis, medindo retomada, saída e descadastro |
+| Praticante Indoor Regular | **H2 — conteúdo perde relevância ou deixa de caber na rotina**, reduzindo valor percebido | Carteira atual: mediana de 10,15 treinos/mês e 221 renovações desligadas. Coorte de julho: 9,80% de saída composta | Modalidade não mede fadiga de catálogo, falta de tempo ou uso guiado. Frequência elevada não prova queda individual | Confirmar consumo de conteúdo, queda de regularidade e motivos; testar seleção editorial entre elegíveis, medindo retomada, saída e descadastro |
 | Hábito Fraco | **H3 — dificuldade de formar hábito reduz valor percebido**, favorecendo descontinuidade | Carteira atual: 0,36 treino/mês, 8,33% de semanas com treino e 1.715 renovações desligadas. Coorte de julho: 23,70% de saída composta | Há associação entre perfil e saída, mas não prova do mecanismo; exercício fora do app e cobertura dos logs podem explicar parte do baixo uso | Verificar cobertura e separar plano/estado contratual; testar rotina inicial versus controle, com retomada em 30 dias e continuidade em 60 dias |
 
 **H4 — hipótese transversal de sensibilidade a preço:** o reajuste pode reduzir a relação entre valor percebido e custo, sobretudo no mensal. O aumento observado após março justifica investigação, mas não identifica a persona afetada nem valida desconto generalizado. Comparar coortes, canal, tempo de casa e vencimento; a campanha de cupom também mantém incerteza.
@@ -177,7 +177,7 @@ O desfecho é **saída composta**: estar sem acesso ou com renovação desligada
 | Perfil na coorte de julho | Pessoas | Saídas compostas | Taxa em 60 dias | IC95% | Participação nas saídas |
 |---|---:|---:|---:|---|---:|
 | Atleta ao Ar Livre | 5.957 | 730 | 12,25% | 11,45%–13,11% | 49,73% |
-| Treino em Casa Guiado | 4.458 | 437 | 9,80% | 8,96%–10,71% | 29,77% |
+| Praticante Indoor Regular | 4.458 | 437 | 9,80% | 8,96%–10,71% | 29,77% |
 | Hábito Fraco | 1.270 | 301 | 23,70% | 21,44%–26,12% | 20,50% |
 | Total | 11.685 | 1.468 | 12,56% | 11,97%–13,18% | 100,00% |
 
@@ -212,7 +212,7 @@ Abertura e clique acontecem depois da atribuição do tratamento; selecionar som
 | Persona | Quando priorizar de imediato | Quando monitorar | Hipótese associada |
 |---|---|---|---|
 | Atleta ao Ar Livre | Renovação desligada: diagnosticar motivo, elegibilidade e preferência de contato | Renovação ligada e continuidade de uso: acompanhar sinais; não oferecer desconto automaticamente | H1 — possível perda de valor após uma meta |
-| Treino em Casa Guiado | Renovação desligada: diagnóstico; queda de regularidade confirmada pode motivar elegibilidade a teste | Renovação ligada e rotina preservada: acompanhar consumo e dificuldades | H2 — relevância de conteúdo e rotina |
+| Praticante Indoor Regular | Renovação desligada: diagnóstico; queda de regularidade confirmada pode motivar elegibilidade a teste | Renovação ligada e rotina preservada: acompanhar consumo e dificuldades | H2 — relevância de conteúdo e rotina |
 | Hábito Fraco | Renovação desligada: diagnóstico; mensal com renovação ligada: priorizar teste de formação de hábito | Anual com renovação ligada: investigar antes de contatar, pois baixo uso não prova urgência financeira | H3 — formação de hábito |
 
 **Prioridade imediata significa agir no diagnóstico e preparar um teste elegível**, não executar disparos indiscriminados. A tabela por persona traduz a decisão de negócio; os totais operacionais abaixo usam regras mutuamente exclusivas para evitar dupla contagem. A hipótese H4 de preço só justifica oferta financeira após validação adicional.
@@ -277,7 +277,7 @@ A Semana 5 entrega uma base tratada e auditável, uma descrição coerente da ca
 
 Na Semana 10, será necessário construir e avaliar o modelo supervisionado de churn, testar o ganho de variáveis de texto/imagem, desenhar a política de intervenção, aprofundar a economia e integrar a personalização por GenAI ao aplicativo. Esses passos exigem validação própria; não estão automaticamente resolvidos pela segmentação.
 
-Para continuar com colegas ou outras IAs, manter as definições de população, janela e desfecho; consultar as ADRs vigentes; regenerar tabelas e apresentações juntas quando houver alteração; e nunca editar a Bronze. Publicação no Drive e submissão individual na Adalove são etapas externas, ainda não realizadas pelos scripts.
+Para continuar com colegas ou outras IAs, manter as definições de população, janela e desfecho; consultar as ADRs vigentes; regenerar tabelas e apresentações juntas quando houver alteração; e nunca editar a Bronze.
 
 ## 15. Referências e reprodução
 
@@ -304,8 +304,8 @@ As bases conceituais são o guia oficial de artefatos, o enunciado e o dicionár
 Para recalcular com acesso autorizado à Bronze, executar da raiz:
 
 ```powershell
-uv run --with-requirements requirements-notebooks.txt python src/executar_semana5.py
-uv run --with-requirements requirements-notebooks.txt python src/revisar_notebooks_semana5.py
+uv run --with-requirements requirements.txt python src/executar_semana5.py
+uv run --with-requirements requirements.txt python src/revisar_notebooks_semana5.py
 ```
 
 Para editar somente esta leitura consolidada, alterar `docs/resolucao_mestre_semana5.template.md` e executar `python src/atualizar_documentacao_semana5.py`. Depois, montar novamente o pacote com `python src/montar_pacote_semana5.py`. Se houver mudança numérica ou metodológica, revisar este texto e as demais entregas antes de distribuir uma nova versão.

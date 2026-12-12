@@ -14,9 +14,9 @@ Na raiz do projeto, executar:
 ```powershell
 $env:UV_CACHE_DIR='.uv-cache'
 $env:OMP_NUM_THREADS='2'
-uv run --with-requirements requirements-data.txt python src/validar_entrega_semana5.py
-uv run --with-requirements requirements-data.txt pytest -q
-uv run --with-requirements requirements-notebooks.txt python src/revisar_notebooks_semana5.py
+uv run --with-requirements requirements.txt python src/validar_entrega_semana5.py
+uv run --with-requirements requirements.txt pytest -q
+uv run --with-requirements requirements.txt python src/revisar_notebooks_semana5.py
 ```
 
 O script compara três especificações em k=2…8, cinco bootstraps para k=3 e k=4, e estima IC normal não agrupado das diferenças ITT. Saídas: `saidas/validacao_semana5.md` e duas tabelas agregadas. O script não refaz a Prata: executar o pipeline existente se as entradas mudarem.

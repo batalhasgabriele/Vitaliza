@@ -1,6 +1,7 @@
 
-# Regra de governança do projeto: dados brutos e credenciais fora do repositório
+# Regra de governança do projeto: dados brutos, processados (PII/nível individual) e credenciais fora do repositório
 dados/brutos/
+dados/processados/
 
 # Regra de governança do projeto: dados e credenciais fora do repositório
 /material_estudo/
@@ -30,7 +31,6 @@ Thumbs.db
 saidas/**/_*.pkl
 saidas/**/_*.npy
 saidas/base_inteira/tabelas/personas_clientes.csv
-dados/processados/ouro/segmentos_consolidados_set2026.parquet
 saidas/entrega_semana5/
 saidas/entrega_semana5.zip
 saidas/entrega_semana5_com_resolucao_mestre.zip

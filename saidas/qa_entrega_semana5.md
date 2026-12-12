@@ -9,7 +9,7 @@ População atual: **14,753 ativos únicos**. População preservada frente à b
 | persona               |   proposta_11nov |   consolidada_84d |   diferenca |
 |:----------------------|-----------------:|------------------:|------------:|
 | Atleta ao Ar Livre    |             7514 |              6797 |        -717 |
-| Treino em Casa Guiado |             5419 |              5109 |        -310 |
+| Praticante Indoor Regular |             5419 |              5109 |        -310 |
 | Hábito Fraco          |             1820 |              2847 |        1027 |
 
 A mudança foi deliberada: janela comum de 84 dias, cinco atributos, regularidade pelos logs e exposição explícita. A proposta de 11/11 usava a vigência de janeiro até saída/corte. Não atribuir a diferença a perda de linhas por limpeza.
@@ -32,4 +32,4 @@ Campanha principal reproduz controle 5,48%, cupom 4,64%, desafio 5,18% e conteú
 Abril: eventos e cadastro concordam em 1.158 perdas, contra 1.154 do enunciado; não são duplicatas. Nos cinco estados de renovação divergentes, há renovação após o último desligamento sem religamento explícito. A causa do conflito exige confirmação da fonte. Auditoria em `semana5_consolidada/tabelas/auditoria_divergencias.json`. A regra financeira usuário/valor/dia ainda aproxima o ciclo; extração de objetivos textuais não tem amostra humana validada e permanece fora das decisões operacionais. Histórico observado sob intervenções reais não é risco natural sem tratamento. Plano/canal sem evento usam fallback cadastral. Não há target de setembro observado até novembro.
 
 ## Entrega externa
-Publicação no Drive, verificação de permissões e submissão na Adalove não foram realizadas. Não copiar dados individuais nem a pasta histórica para o pacote público. Começar por `../README.md`.
+Ao distribuir o pacote público, incluir apenas os artefatos vigentes (código, documentação e agregados), sem copiar dados individuais nem a pasta histórica. Começar por `../README.md`.

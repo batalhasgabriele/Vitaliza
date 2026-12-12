@@ -11,10 +11,11 @@
 O repositório Git do projeto será compartilhado entre 5 integrantes da equipe, agentes de IA e repositório remoto. Faz-se necessário evitar vazamento de credenciais de ambientes e prevenir o commit de arquivos de dados pesados que excederiam o limite do GitHub e degradariam a performance do Git.
 
 ## 2. Decisão Adotada
-1. A pasta de dados originais `dados/brutos/` foi mantida no `.gitignore` (permanecendo apenas localmente em cada máquina e em modo somente leitura), enquanto `dados/processados/` foi liberada para versionamento no Git (atualizado em `07/11/2026`) a fim de facilitar o compartilhamento direto das bases limpas e feature stores entre os integrantes do grupo.
+1. As pastas de dados no nível de indivíduo — tanto originais (`dados/brutos/`) quanto derivadas (`dados/processados/`, camadas Prata e Ouro) — permanecem no `.gitignore` (atualizado em `12/12/2026` após feedback da Semana 5 para conformidade estrita com a regra `GOV-004`, privacidade/LGPD e eliminação de cópias duplicadas em repositório público). Cada integrante reproduz localmente Prata e Ouro a partir da Bronze via pipeline em `src/`.
 2. Arquivos de ambiente e segredos (`.env`, chaves de API) foram adicionados ao `.gitignore`.
-3. O repositório versiona: códigos-fonte (`src/`), dados processados (`dados/processados/`), notebooks metodológicos (`notebooks/`), documentação (`docs/`), relatórios (`saidas/`) e logs de decisão (`decisoes/`).
+3. O repositório versiona apenas: códigos-fonte (`src/`), testes (`tests/`), notebooks metodológicos (`notebooks/`), documentação (`docs/`), relatórios e tabelas agregadas (`saidas/`) e logs de decisão (`decisoes/`).
 
 ## 3. Consequências e Impacto no Case
-- Compartilhamento imediato das tabelas tratadas (`dados/processados/`) entre a Dupla de Tech e o Trio de Negócios sem exigir que os dados brutos pesados (`dados/brutos/`) sejam enviados ao GitHub.
-- Cada membro da equipe mantém os arquivos de dados brutos localmente sem sobrecarregar o histórico Git com `dados/brutos/`.
+- Elimina a exposição de dados pessoais (`email`, `data_nascimento`, `cidade`, textos livres) em repositório público e alinha a governança do Git à regra `GOV-004` e ao `README.md`.
+- Reduz o peso do repositório (~147 MB de bases processadas/duplicadas removidas do rastreamento) e evita divergências entre cópias soltas e camadas Prata/Ouro.
+- Garante reprodutibilidade ponta a ponta: qualquer integrante gera `dados/processados/prata/` e `dados/processados/ouro/` localmente executando o pipeline sobre `dados/brutos/`.

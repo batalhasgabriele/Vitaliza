@@ -1,6 +1,6 @@
 """Robustez suplementar da entrega, sem substituir a segmentação publicada.
 
-Executar da raiz: uv run --with-requirements requirements-data.txt python src/validar_entrega_semana5.py
+Executar da raiz: uv run --with-requirements requirements.txt python src/validar_entrega_semana5.py
 """
 from pathlib import Path
 import numpy as np

@@ -42,12 +42,12 @@ Piloto proposto, ainda não executado: até 400 elegíveis com renovação desli
 Da raiz, com Bronze autorizada disponível:
 ```powershell
 $env:UV_CACHE_DIR='.uv-cache'
-uv run --with-requirements requirements-notebooks.txt python src/executar_semana5.py
-uv run --with-requirements requirements-notebooks.txt python src/revisar_notebooks_semana5.py
+uv run --with-requirements requirements.txt python src/executar_semana5.py
+uv run --with-requirements requirements.txt python src/revisar_notebooks_semana5.py
 ```
 Reprocessar apenas a consolidação sobre Prata existente:
 ```powershell
-uv run --with-requirements requirements-data.txt python src/consolidar_semana5.py
+uv run --with-requirements requirements.txt python src/consolidar_semana5.py
 ```
 O runner completo registra hash de entrada, logs privados e comparação de saídas. As fontes de apresentação são regeneradas das tabelas. HTML incorpora imagens e não depende de internet. Notebooks 02/03 demonstram consumo dos agregados; não substituem execução do runner.
 

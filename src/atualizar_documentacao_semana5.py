@@ -31,8 +31,13 @@ def notebook(nome,titulo,tabela,imagem):
                f'df = pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/{tabela}")\n',
                'display(df)\n',f'display(Image(filename=str(ROOT / "saidas/semana5_consolidada/{imagem}")))'])]
     for i,c in enumerate(cells):c['id']=f'adr020-{i}'
-    extras = [('perfil_personas.csv','Carteira atual: contagens, exposição e receita equivalente.'),
+    extras = [('perfil_personas.csv','Carteira atual: contagens, exposição, inativos e receita equivalente.'),
+              ('diagnostico_variaveis_kmeans.csv','Ablação não supervisionada (ADR 027): redundância de frequência, ruído de intenção e inativos.'),
               ('selecao_k.csv','Comparar k por separação, tamanho e parcimônia, sem selecionar pelo churn.'),
+              ('comparacao_k2_k3_k5.csv','O que k=2, k=3 e k=5 separam na carteira ativa.'),
+              ('robustez_segmentacao.csv','Robustez por escalonador (Standard/Robust/MinMax), sem log1p, 10 sementes e bootstrap (n=50).'),
+              ('caracterizacao_externa_segmentos.csv','Retrato externo dos segmentos (plano, canal, aquisição, tempo de casa, objetivo, idade, região, relógio e modalidade).'),
+              ('poder_discriminacao_variaveis_externas.csv','O que diferencia fortemente vs. o que não diferencia os segmentos.'),
               ('prioridades.csv','Regras operacionais; não equivalem a classes causais de uplift.')] if nome.startswith('03') else [
               ('coorte_90d.csv','Entradas com 90 dias completos: inclui saídas precoces. Não é a taxa mensal da empresa.'),
               ('coortes_60d.csv','Modelo de maio aplicado a julho: atributos observados antes do desfecho. Filtrar população e plano antes de comparar.'),
@@ -41,6 +46,13 @@ def notebook(nome,titulo,tabela,imagem):
         cells.append(dict(cell_type='markdown',metadata={},id=f'adr020-nota-{i}',source=[nota]))
         cells.append(dict(cell_type='code',metadata={},execution_count=None,outputs=[],id=f'adr020-tab-{i}',
             source=[f'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/{tab}"))']))
+    if nome.startswith('03'):
+        for i,(fig,nota) in enumerate([
+            ('selecao_k.png','Gráfico de seleção de k (2 a 8): cotovelo, silhueta e Davies-Bouldin com k=3 ótimo global.'),
+            ('perfil_externo_segmentos.png','Retrato externo dos segmentos vs. carteira total (o que diferencia e o que não diferencia).')],20):
+            cells.append(dict(cell_type='markdown',metadata={},id=f'adr027-fig-nota-{i}',source=[nota]))
+            cells.append(dict(cell_type='code',metadata={},execution_count=None,outputs=[],id=f'adr027-fig-{i}',source=[
+                f'display(Image(filename=str(ROOT / "saidas/semana5_consolidada/{fig}")))']))
     if nome.startswith('02'):
         for i,(tab,fig,nota) in enumerate([
             ('churn_mensal_2025_2026.csv','churn_mensal_2025_2026.png','Série mensal: investigar o reajuste de março sem atribuir causalidade à tendência.'),

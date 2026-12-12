@@ -6,40 +6,42 @@
 
 ## Três perfis para orientar a retenção
 
-A carteira tem 14.753 pagantes; a segmentação usa cinco atributos em 84 dias, sem churn.
+A carteira tem 14.753 pagantes ativos; a segmentação parcimoniosa (ADR 027) usa frequência e proporção ao ar livre em 84 dias, sem churn.
 
-O churn mensal subiu de 5,68% em 2025 para 6,68% em jan–set/2026; a série não isola o efeito do preço.
+Silhueta de 0,617 em k = 3 (ótimo global de k = 2 a 8), com alta estabilidade em bootstrap (n = 50) e entre escalonadores.
 
-Os grupos descrevem comportamento; não são tipos humanos fixos nem scores de risco.
+Os grupos descrevem comportamento e orientam produto, conteúdo, comunicação e retenção.
 
-| Perfil                |   Ativos |   Provisórios |
-|:----------------------|---------:|--------------:|
-| Atleta ao Ar Livre    |    6.797 |           524 |
-| Treino em Casa Guiado |    5.109 |           387 |
-| Hábito Fraco          |    2.847 |           208 |
+| Perfil                    | Ativos   | Provisórios   | Sem treino (84d)   |
+|:--------------------------|:---------|:--------------|:-------------------|
+| Atleta ao Ar Livre        | 6.928    | 591           | 0                  |
+| Praticante Indoor Regular | 5.253    | 410           | 0                  |
+| Hábito Fraco              | 2.572    | 118           | 916                |
 
 ![Três perfis para orientar a retenção](semana5_consolidada/personas.png)
 
 ---
 
-## Qualidade muda a interpretação
+## Quem são as pessoas em cada segmento
 
-Bronze preservada; exposição e ausência de cobertura são diferentes de zero uso.
+Modalidade principal, plano, tempo de casa e renovação desligada separam bem os grupos.
 
-A coorte de entrada inclui todos com 90 dias completos, mesmo quem saiu cedo; não é churn mensal.
+Aquisição orgânica (~31%) e uso de relógio (~38%) variam pouco entre segmentos.
 
-A pesquisa cobre Web: 353 respondentes entre 3.389 saídas desde junho, cerca de 10,4%.
+Inativos na janela (916 pessoas) permanecem concentrados no Hábito Fraco sem viés indoor.
 
-| Plano   |   Pessoas |   Saídas em 90 dias | Saída em 90 dias (%)   |
-|:--------|----------:|--------------------:|:-----------------------|
-| mensal  |    11.778 |               3.353 | 28,47                  |
-| anual   |     7.308 |              63     | 0,86                   |
+| Perfil                    | Ativos   | pct_anual   | tempo_casa_meses_mediana   | pct_renovacao_desligada   |
+|:--------------------------|:---------|:------------|:---------------------------|:--------------------------|
+| Atleta ao Ar Livre        | 6.928    | 50,04       | 8,08                       | 4,91                      |
+| Praticante Indoor Regular | 5.253    | 48,79       | 8,28                       | 5,88                      |
+| Hábito Fraco              | 2.572    | 95,18       | 10,84                      | 62,44                     |
+| Base Total                | 14.753   | 57,47       | 8,64                       | 15,29                     |
 
-![Qualidade muda a interpretação](semana5_consolidada/saida_90d.png)
+![Quem são as pessoas em cada segmento](semana5_consolidada/perfil_externo_segmentos.png)
 
 ---
 
-## Hábito fraco concentra maior taxa, mas não todas as saídas
+## Hábito fraco concentra maior taxa em julho, mas não todas as saídas
 
 Julho foi projetado no modelo de maio; atributos anteriores aos 60 dias de acompanhamento.
 
@@ -47,14 +49,14 @@ O alvo inclui perda de acesso ou renovação desligada, entre quem renovava no i
 
 A leitura é histórica, sob as campanhas do período; não é previsão para setembro nem efeito causal.
 
-| Perfil                |   Pessoas | Taxa (%)   | Cobertura das saídas (%)   |
-|:----------------------|----------:|:-----------|:---------------------------|
-| Atleta ao Ar Livre    |     5.957 | 12,25      | 49,73                      |
-| Treino em Casa Guiado |     4.458 | 9,80       | 29,77                      |
-| Hábito Fraco          |     1.27  | 23,70      | 20,50                      |
-| Base                  |    11.685 | 12,56      | 100,00                     |
+| Perfil                    | Pessoas   | Taxa (%)   | Cobertura das saídas (%)   |
+|:--------------------------|:----------|:-----------|:---------------------------|
+| Atleta ao Ar Livre        | 6.075     | 12,35      | 51,09                      |
+| Praticante Indoor Regular | 4.547     | 9,98       | 30,93                      |
+| Hábito Fraco              | 1.063     | 24,84      | 17,98                      |
+| Base                      | 11.685    | 12,56      | 100,00                     |
 
-![Hábito fraco concentra maior taxa, mas não todas as saídas](semana5_consolidada/coorte_60d.png)
+![Hábito fraco concentra maior taxa em julho, mas não todas as saídas](semana5_consolidada/coorte_60d.png)
 
 ---
 
@@ -66,12 +68,12 @@ Os intervalos incluem zero; isso não comprova ausência de efeito ou equivalên
 
 Desfecho composto, planos e 51 dias são sensibilidades exploratórias, sem identificação de uplift individual.
 
-| Braço    |   Pessoas | Taxa (%)   | Diferença (p.p.)   | p ajustado   |
-|:---------|----------:|:-----------|:-------------------|:-------------|
-| controle |     3.579 | 5,48       | 0,00               | —            |
-| cupom    |     3.472 | 4,64       | -0,84              | 0,32         |
-| desafio  |     3.515 | 5,18       | -0,30              | 1,00         |
-| conteudo |     3.554 | 6,13       | 0,66               | 0,71         |
+| Braço    | Pessoas   | Taxa (%)   | Diferença (p.p.)   | p ajustado   |
+|:---------|:----------|:-----------|:-------------------|:-------------|
+| controle | 3.579     | 5,48       | 0,00               | —            |
+| cupom    | 3.472     | 4,64       | -0,84              | 0,32         |
+| desafio  | 3.515     | 5,18       | -0,30              | 1,00         |
+| conteudo | 3.554     | 6,13       | 0,66               | 0,71         |
 
 ![A campanha exige distinguir intenção e perda financeira](semana5_consolidada/campanha.png)
 
@@ -85,11 +87,11 @@ Piloto editorial proposto: 200 e-mails e 200 controles, custo R$ 2; não comprov
 
 Validar elegibilidade e danos; ampliar com efeito e economia sustentáveis. Cenários não são retorno observado.
 
-| Prioridade operacional               |   Clientes | Receita equivalente (R$/mês)   |
-|:-------------------------------------|-----------:|:-------------------------------|
-| 1 Diagnóstico da renovação desligada |      2.255 | 51.065,27                      |
-| 2 Formação de hábito mensal          |    208     | 7.344,00                       |
-| 3 Investigar antes de contato        |    924     | 20.015,80                      |
-| 4 Monitorar continuidade             |     11.366 | 327.126,01                     |
+| Prioridade operacional               | Clientes   | Receita equivalente (R$/mês)   |
+|:-------------------------------------|:-----------|:-------------------------------|
+| 1 Diagnóstico da renovação desligada | 2.255      | 51.065,27                      |
+| 2 Formação de hábito mensal          | 120        | 4.225,38                       |
+| 3 Investigar antes de contato        | 846        | 18.345,62                      |
+| 4 Monitorar continuidade             | 11.532     | 331.914,82                     |
 
 ![Priorizar diagnóstico e aprender antes de ampliar](semana5_consolidada/prioridades.png)

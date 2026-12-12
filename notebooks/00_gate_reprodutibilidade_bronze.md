@@ -30,9 +30,9 @@ Os dados disponibilizados em `dados/brutos/` reproduzem as contagens, regras de 
 
 ```powershell
 $env:UV_CACHE_DIR='.uv-cache'
-uv run --system-certs --with-requirements requirements-data.txt pytest -q
-uv run --system-certs --with-requirements requirements-data.txt python src/auditar_bronze.py
-uv run --system-certs --with-requirements requirements-data.txt python src/limpeza_qualidade_dados.py
+uv run --system-certs --with-requirements requirements.txt pytest -q
+uv run --system-certs --with-requirements requirements.txt python src/auditar_bronze.py
+uv run --system-certs --with-requirements requirements.txt python src/limpeza_qualidade_dados.py
 ```
 
 ## Resultados

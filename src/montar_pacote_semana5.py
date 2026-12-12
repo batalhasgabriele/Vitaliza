@@ -28,7 +28,7 @@ def sha(path):
 
 
 def fontes_codigo(root=ROOT):
-    paths = [Path('README.md'),Path('requirements-data.txt'),Path('requirements-notebooks.txt')]
+    paths = [Path('README.md'),Path('requirements.txt')]
     paths += [Path('src')/(s+'.py') for s in SCRIPTS]
     paths += [Path('src/verificar_html_semana5.cjs')]
     paths += [p.relative_to(root) for p in sorted((root/'tests').glob('test_*.py'))]
