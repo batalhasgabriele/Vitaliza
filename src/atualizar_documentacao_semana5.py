@@ -43,7 +43,7 @@ def notebook(nome,titulo,tabela,imagem):
              'display(pd.read_csv(ROOT / "saidas/tabelas/pesquisa_saida_cobertura.csv"))\ndisplay(Image(filename=str(ROOT / "saidas/marcos_2026.png")))'),
             ('### Campanha de agosto (ITT 30 dias)\nTodos os sorteados em 10/08; expiração em 30 dias completos com p ajustado.',
              f'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/{tabela}"))\ndisplay(Image(filename=str(ROOT / "saidas/semana5_consolidada/{imagem}")))'),
-            ('### Coortes históricas (Maio × Julho), comparação justa de planos e cenários do piloto\nInversão de risco maio × julho, comparação mensal × anual sob mesma exposição contratual (375d, por ciclo e decisão 90d) e cenários hipotéticos.',
+            ('### Coortes históricas (Maio × Julho), comparação justa de planos e cenários do piloto\nInversão de risco maio × julho, comparação mensal × anual sob mesma exposição contratual (375d = 365d + 10d de carência/reembolso de 7d para capturar 92 perdas entre os dias 366–375, impacto de +0,8 p.p. no anual: 34,8% → 35,6%; por ciclo e decisão 90d) e cenários hipotéticos.',
              'display(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/coortes_60d.csv"))\ndisplay(Image(filename=str(ROOT / "saidas/semana5_consolidada/coorte_60d.png")))\ndisplay(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/comparacao_planos_justa.csv"))\ndisplay(Image(filename=str(ROOT / "saidas/semana5_consolidada/comparacao_planos_justa.png")))\ndisplay(pd.read_csv(ROOT / "saidas/semana5_consolidada/tabelas/cenarios_financeiros.csv"))'),
         ]
         for idx, (md_txt, code_txt) in enumerate(blocos_02, 1):
@@ -96,6 +96,8 @@ O relatório antigo foi arquivado em historico_antes_adr020. As alegações de s
 
 ## Comparação justa de planos (mesma exposição contratual)
 `semana5_consolidada/tabelas/comparacao_planos_justa.csv` substitui a comparação enviesada de expiração em 90 dias por três lentes comparáveis: horizonte de 1 ano completo (375 dias), perda por vencimento/ciclo em 2026 e decisão de saída (opt-out ou expiração) em 90 dias.
+
+> **Nota sobre o horizonte de 375 dias:** o plano anual vence no dia 365, mas 92 perdas ligadas ao próprio 1º vencimento (`57` falhas de pagamento após carência/retentativas e `35` reembolsos na janela de 7 dias, com pico no dia 372) só são efetivadas entre os dias 366 e 375. Adotar `375d` (`365 + 10d`) evita subestimar o churn anual em `0,8 p.p.` (`34,8%` em 365d vs. `35,6%` em 375d), sem alterar a conclusão estratégica.
 
 ![Comparação justa Mensal × Anual](semana5_consolidada/comparacao_planos_justa.png)
 

@@ -1,16 +1,12 @@
 # Vitaliza — Semana 5
 
-## Entrega atual (ADR 020)
-- [Resolução mestre — leitura consolidada do case](saidas/resolucao_case_vitaliza_semana5.md).
+## Entrega atual (ADR 020 + ADR 025 + ADR 027)
+- **Documento principal único (comece por aqui):** [Resolução mestre — leitura consolidada do case](saidas/resolucao_case_vitaliza_semana5.md) *(Assinantes → EDA 84d → Segmentação → Personas → Risco Maio × Julho & Planos → Ações e Limitações)*.
+- **Artefatos executivos (linguagem de negócio):**
+  - [Relatório executivo PDF — 6 páginas](saidas/semana5_consolidada/relatorio_executivo.pdf) · [HTML](saidas/semana5_consolidada/relatorio_executivo.html) · [Markdown](saidas/customer_segmentation_report_semana5.md)
+  - [Mini deck PDF — 5 slides](saidas/semana5_consolidada/mini_deck.pdf) · [HTML](saidas/semana5_consolidada/mini_deck.html) · [Markdown](saidas/mini_deck_eda_semana5.md)
+- **Notebooks, QA e governança:** [02_eda_e_hipoteses.ipynb](notebooks/02_eda_e_hipoteses.ipynb) · [03_segmentacao_clusters.ipynb](notebooks/03_segmentacao_clusters.ipynb) · [Matriz dos requisitos](docs/matriz_requisitos_semana5.md) · [QA e impacto](saidas/qa_entrega_semana5.md) · [Decisões (ADRs 001–027)](decisoes.md).
 - Pacote final: `saidas/entrega_semana5/` e `saidas/entrega_semana5.zip` (gerados localmente, fora do Git).
-- [Matriz dos requisitos](docs/matriz_requisitos_semana5.md) e [fechamento/reprodução independente](notebooks/13_fechamento_entrega_semana5.md).
-- [Relatório executivo PDF — seis páginas](saidas/semana5_consolidada/relatorio_executivo.pdf)
-- [Mini deck PDF — cinco slides](saidas/semana5_consolidada/mini_deck.pdf)
-- [Relatório executivo HTML](saidas/semana5_consolidada/relatorio_executivo.html)
-- [Mini deck HTML — cinco slides](saidas/semana5_consolidada/mini_deck.html)
-- [Fonte Markdown do relatório](saidas/customer_segmentation_report_semana5.md)
-- [Método e reprodução](notebooks/12_consolidacao_semana5.md)
-- [QA e impacto](saidas/qa_entrega_semana5.md)
 
 PDF permite pré-visualização no Drive; HTML é autossuficiente: baixar e abrir no navegador. Para entregar, colocar relatório, mini deck, código/decisões e índice em uma pasta pública do Drive. Cada aluno submete seu link na Adalove. Publicação não é feita pelos scripts.
 
@@ -26,7 +22,7 @@ Para validar a portabilidade: `uv run --with-requirements requirements.txt pytho
 
 Para explorar o pacote sem os dados originais, instalar `requirements.txt` e abrir os notebooks 02 e 03, que leem os agregados distribuídos. O notebook 01 e o recálculo completo precisam do data room autorizado. As bases antigas de segmentação são opcionais, usadas somente na comparação de impacto.
 
-Depois de atualizar os HTML, regenerar e revisar os PDFs: `node src/verificar_html_semana5.cjs --pdf`. Esse comando adicional requer Node, Playwright e Microsoft Edge disponíveis no ambiente; não integra as dependências Python. Conferir seis páginas de relatório e cinco de deck. O pipeline Python não atualiza PDFs sozinho.
+Depois de atualizar os HTML, regenerar e revisar os PDFs via Playwright (`node src/verificar_html_semana5.cjs --pdf`) ou diretamente via Microsoft Edge headless (`msedge --headless --no-pdf-header-footer --print-to-pdf=...`). Conferir 6 páginas A4 no relatório executivo e 5 slides paisagem no mini deck. O pipeline Python não atualiza PDFs sozinho.
 
 ## Estrutura
 Bronze é imutável. Prata contém limpeza; Ouro contém análises por cliente; `saidas/semana5_consolidada/tabelas/` contém agregados autoritativos. `src/` implementa, `notebooks/` explica e demonstra, `decisoes/` registra escolhas. Trabalhar na dev; main só mediante autorização de merge.

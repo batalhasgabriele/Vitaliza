@@ -607,7 +607,19 @@ def graficos(p, h, c, sobrevida, k_df=None, ext_df=None, planos_df=None):
             ax.set(title=titulo, ylabel="Taxa (%) · IC95 Wilson", ylim=(0, max(68, float(s.ic95_sup.max()) + 12)))
             ax.grid(axis="y", alpha=0.25)
         fig.suptitle("Comparação justa Mensal × Anual sob mesma exposição contratual (substitui o viés dos 90d)", fontsize=11.5, fontweight="bold", y=1.03)
-        fig.tight_layout(); fig.savefig(OUT/"comparacao_planos_justa.png", bbox_inches="tight"); plt.close(fig)
+        fig.tight_layout()
+        fig.text(
+            0.5,
+            -0.03,
+            "Nota (375d): o plano anual vence no dia 365, mas 92 perdas do 1º vencimento (57 falhas de pagamento em carência + 35 reembolsos em 7 dias, pico no dia 372) "
+            "só são efetivadas entre os dias 366 e 375. Adotar 375d (365 + 10d) altera a taxa anual em +0,8 p.p. (34,8% em 365d → 35,6% em 375d), sem mudar a conclusão.",
+            ha="center",
+            va="top",
+            fontsize=8.3,
+            color="#4a5d6a",
+            style="italic",
+        )
+        fig.savefig(OUT/"comparacao_planos_justa.png", bbox_inches="tight", pad_inches=0.2); plt.close(fig)
 
     if k_df is not None and len(k_df):
         fig, axes = plt.subplots(1, 3, figsize=(12, 3.8))
@@ -721,19 +733,26 @@ def apresentacao(df):
     for c in ['regularidade_mediana', 'ar_livre_mediana', 'taxa']:
         if c in d:
             d[c] = d[c]*100
-    labels = {'persona': 'Perfil', 'ativos': 'Ativos', 'provisorios': 'Provisórios', 'sem_treino': 'Sem treino (84d)',
-              'receita_equivalente': 'Receita equivalente (R$/mês)',
-              'treinos_mes_mediana': 'Treinos/mês (mediana)', 'regularidade_mediana': 'Semanas com treino (%)',
-              'renovacao_desligada': 'Renovação desligada', 'n': 'Pessoas', 'saidas': 'Saídas', 'taxa_pct': 'Taxa (%)',
-              'ic95_inf': 'IC95 inferior', 'ic95_sup': 'IC95 superior', 'cobertura_saidas_pct': 'Cobertura das saídas (%)',
-              'grupo': 'Braço', 'eventos': 'Expirações', 'diferenca_pp': 'Diferença (p.p.)', 'p_bonferroni': 'p ajustado',
-              'prioridade': 'Prioridade operacional', 'clientes': 'Clientes', 'plano': 'Plano', 'saidas_90d': 'Saídas em 90 dias', 'taxa': 'Saída em 90 dias (%)'}
+    labels = {
+        'persona': 'Segmento', 'ativos': 'Ativos', 'provisorios': 'Recentes (<30d)', 'sem_treino': 'Sem treino (3m)',
+        'pct_carteira': 'Participação (%)', 'pct_anual': 'Plano anual (%)', 'pct_renovacao_desligada': 'Renovação desligada (%)',
+        'tempo_casa_meses_mediana': 'Tempo de casa (meses)', 'modalidade_top': 'Modalidade principal',
+        'receita_equivalente': 'Receita mensal equiv. (R$)',
+        'treinos_mes_mediana': 'Treinos/mês (mediana)', 'regularidade_mediana': 'Semanas com treino (%)',
+        'renovacao_desligada': 'Renovação desligada', 'corte': 'Período', 'n': 'Base avaliada', 'saidas': 'Saídas',
+        'taxa_pct': 'Taxa (%)', 'ic95_inf': 'Mín. esperado (%)', 'ic95_sup': 'Máx. esperado (%)',
+        'cobertura_saidas_pct': 'Participação nas saídas (%)',
+        'rotulo': 'Critério de comparação', 'denominador': 'Base avaliada', 'grupo': 'Grupo',
+        'eventos': 'Cancelamentos', 'diferenca_pp': 'Diferença vs. controle (p.p.)', 'p_bonferroni': 'Significância ajustada',
+        'prioridade': 'Prioridade operacional', 'clientes': 'Assinantes', 'plano': 'Plano',
+        'saidas_90d': 'Saídas em 90 dias', 'taxa': 'Saída em 90 dias (%)',
+    }
     for c in d:
         if pd.api.types.is_numeric_dtype(d[c]):
             def fmt(v):
                 if pd.isna(v):
                     return '—'
-                if c in ['ativos', 'provisorios', 'sem_treino', 'renovacao_desligada', 'n', 'saidas', 'eventos', 'clientes', 'saidas_90d', 'k', 'execucoes']:
+                if c in ['ativos', 'provisorios', 'sem_treino', 'renovacao_desligada', 'n', 'saidas', 'eventos', 'clientes', 'saidas_90d', 'k', 'execucoes', 'denominador']:
                     return f'{int(v):,}'.replace(',', '.')
                 return f'{v:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
             d[c] = d[c].map(fmt)
@@ -745,13 +764,34 @@ def tabela(df):
 
 
 def exportar_html(titulo, sections, path, slides=False):
-    """HTML autossuficiente (sem CDN); tabelas e imagens incorporadas."""
-    css = """body{margin:0;background:#edf1f2;color:#172e3e;font:17px/1.5 Arial,sans-serif}main{max-width:1100px;margin:auto}section{background:white;padding:48px;margin:24px 0;border-top:6px solid #157a6e;break-after:page}h1{font-size:34px;line-height:1.15}h2{color:#157a6e}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}th{background:#e9f2f0}img{max-width:100%;max-height:440px;object-fit:contain}small{color:#516777}li{margin:8px 0}@media print{body{background:white}section{margin:0;padding:18px}main{max-width:none}}"""
+    """HTML autossuficiente (sem CDN); tabelas e imagens incorporadas para 6 pág. A4 ou 5 slides."""
+    css = (
+        "body{margin:0;background:#edf1f2;color:#172e3e;font:14.5px/1.45 Arial,sans-serif}"
+        "main{max-width:1040px;margin:auto}"
+        "section{background:white;padding:34px 40px;margin:20px 0;border-top:6px solid #157a6e;break-after:page;page-break-after:always;break-inside:avoid}"
+        "section:last-child{break-after:auto;page-break-after:auto}"
+        "h1{font-size:25px;line-height:1.18;margin:6px 0 12px;color:#172e3e}"
+        "h2{font-size:17px;color:#157a6e;margin:14px 0 6px}"
+        "p{margin:6px 0 9px}"
+        "table{border-collapse:collapse;width:100%;font-size:12px;margin:10px 0}"
+        "td,th{padding:6px 8px;border-bottom:1px solid #dde4e8;text-align:left}"
+        "th{background:#e9f2f0;color:#172e3e}"
+        "img{max-width:100%;max-height:330px;object-fit:contain;display:block;margin:10px auto}"
+        "small{color:#516777;letter-spacing:0.3px}"
+        "@media print{@page{size:A4 portrait;margin:10mm}body{background:white}section{margin:0;padding:12px 16px;border-top:5px solid #157a6e}main{max-width:none}img{max-height:300px}}"
+    )
     if slides:
-        css += 'section{min-height:690px;padding:30px 40px;box-sizing:border-box}h1{font-size:30px}p{font-size:16px;margin:8px 0}img{max-height:280px;display:block;margin:12px auto}table{font-size:12px}td,th{padding:6px} @media print{@page{size:landscape}section{min-height:0}}'
+        css += (
+            "section{min-height:640px;padding:24px 34px;box-sizing:border-box}"
+            "h1{font-size:24px;margin:4px 0 10px}"
+            "p{font-size:14.5px;margin:5px 0 8px}"
+            "img{max-height:290px;display:block;margin:10px auto}"
+            "table{font-size:11.5px;margin:8px 0}td,th{padding:5px 7px}"
+            "@media print{@page{size:13.333in 7.5in;margin:8mm}section{min-height:0;padding:10px 18px}img{max-height:285px}}"
+        )
     body = []
     for i, (heading, paragraphs, frame, figure) in enumerate(sections, 1):
-        content = f"<section><small>VITALIZA · SEMANA 5 · {i}/{len(sections)} · 12/12/2026</small><h1>{html.escape(heading)}</h1>"
+        content = f"<section><small>VITALIZA · RELATÓRIO EXECUTIVO SEMANA 5 · {i}/{len(sections)} · 12/12/2026</small><h1>{html.escape(heading)}</h1>"
         content += "".join(f"<p>{html.escape(x)}</p>" for x in paragraphs)
         if frame is not None:
             content += apresentacao(frame).to_html(index=False, border=0, escape=True)
@@ -763,107 +803,185 @@ def exportar_html(titulo, sections, path, slides=False):
 
 
 def documentos(p, h, c, k, qa, prior, fin, sobrevida, ext_df=None, rob_df=None, planos_df=None):
-    fig, ax = plt.subplots(figsize=(9, 4))
-    ax.barh(['Diagnosticar renovação desligada', 'Formar hábito no mensal', 'Investigar antes de contato', 'Monitorar continuidade'], prior.clientes, color=['#d67b32', '#dfae58', '#375fa0', '#157a6e'])
+    fig, ax = plt.subplots(figsize=(9, 3.8))
+    ax.barh(['Diagnosticar renovação desligada', 'Formar hábito no mensal', 'Investigar anuais silenciosos', 'Evoluir produto dos regulares'], prior.clientes, color=['#d67b32', '#dfae58', '#375fa0', '#157a6e'])
     for i, n in enumerate(prior.clientes):
         ax.text(n+60, i, f'{n:,}'.replace(',', '.'), va='center')
-    ax.set(xlabel='Pessoas · públicos mutuamente exclusivos', xlim=(0, prior.clientes.max()*1.16), title='Prioridade operacional na carteira atual')
+    ax.set(xlabel='Assinantes ativos · públicos mutuamente exclusivos', xlim=(0, prior.clientes.max()*1.18), title='Prioridades operacionais na carteira de 14.753 pagantes')
     fig.tight_layout(); fig.savefig(OUT/'prioridades.png', dpi=150); plt.close(fig)
 
-    hist_mj = h[h.corte.isin(["2026-05-31", "2026-07-31"]) & h.publico.eq("renovacao_ligada") & h.plano.eq("todos") & h.persona.ne("Base")]
-    hc = hist_mj[["corte", "persona", "n", "saidas", "taxa_pct", "cobertura_saidas_pct"]]
-    cp = c[c.dias.eq(30) & c.desfecho.eq("expiracao") & c.plano.eq("todos")][["grupo", "n", "eventos", "taxa_pct", "diferenca_pp", "ic95_inf", "ic95_sup", "p_bonferroni"]]
-    contexto = "A Vitaliza encerrou setembro de 2026 com 14.753 assinantes pagantes ativos (57,5% no anual e 42,5% no mensal; 70,2% via lojas de apps). O churn mensal médio subiu de 5,68% em 2025 para 6,68% em jan–set/2026 (pico de 8,1% em abril, onde 1.158 perdas reconciliadas em Brasília equivalem a 8,13% vs. 8,11% no enunciado)."
-    metodo = (
-        "Modelo parcimonioso (ADR 027) sobre os 14.753 pagantes ativos na janela de 84 dias: frequência mensal (log1p, teto p99) e proporção de treinos ao ar livre "
-        "(com imputação neutra pela média dos praticantes, 54,2%, para os 916 inativos na janela, evitando viés indoor). Regularidade (Spearman 0,884 com treinos/mês), "
-        "intenção declarada (mediana 3 dias/sem em todos os grupos) e diversidade de modalidades foram mantidas como variáveis descritivas. "
-        "Com k = 3, o modelo é ótimo global em Silhueta (0,617) e Davies-Bouldin (0,596), com bootstrap ARI 0,999 (n = 50)."
-    )
-    inversao_txt = (
-        "Inversão de risco entre coortes (Maio × Julho): entre pagantes com renovação ligada, a ordem da taxa de saída inverte conforme o período. "
-        "Em maio, o Atleta ao Ar Livre liderou em taxa (19,6%) e concentrou 64,8% de todas as saídas, acima do Hábito Fraco (14,4%; 7,0% do volume) e do Praticante Indoor Regular (12,3%). "
-        "Em julho, o Hábito Fraco passou a liderar em taxa (24,8%), mas o Atleta ao Ar Livre continuou respondendo por mais da metade do volume total de saídas (51,1%, com taxa de 12,4%). "
-        "Conclusão estratégica: atuar apenas no segmento de maior taxa deixaria de fora 50% a 90% das novas saídas; a retenção exige duas frentes simultâneas — formação de hábito e diagnóstico no Hábito Fraco + continuidade pós-meta no Atleta ao Ar Livre."
-    )
-    planos_txt = (
-        "Comparação justa Mensal × Anual sob mesma exposição contratual (removendo o viés da janela de 90 dias, na qual o anual ainda não vence): "
-        "(1) Em 1 ano completo (375 dias, cobrindo o 1º vencimento anual), o mensal perde 57,0% e o anual perde 35,6% (diferença real de 21,4 p.p.). "
-        "(2) Por evento de renovação programada em 2026, o risco concentrado no vencimento anual é 4× maior: 45,1% dos anuais não renovam no vencimento, contra 10,9% por ciclo mensal. "
-        "(3) Olhando decisão de saída em 90 dias (opt-out ou expiração — acionável em ambos os planos), 12,4% dos anuais já desligam a renovação cedo (vs. 23,4% no mensal), acumulando perda silenciosa que só aparece no caixa no mês 12."
-    )
-    cards = [
-        (
-            NOMES[0],
-            "Rotina frequente e predominantemente ao ar livre (corrida, caminhada e pedal)",
-            "Hipótese de churn: concluir uma meta ou evento-alvo pode reduzir o valor percebido mesmo com treino frequente. Os registros atuais não comprovam esse motivo; a extração textual ainda requer validação humana.",
-            "Produto: rotas GPS, desafios progressivos pós-meta e marcos de evolução. Conteúdo: trilhas de preparação para novas provas/distâncias. Comunicação: celebrar recordes e propor o próximo objetivo. Retenção: para elegíveis com renovação desligada, testar continuidade de treino versus controle, sem desconto automático.",
-        ),
-        (
-            NOMES[1],
-            "Treinos frequentes e regulares registrados predominantemente em ambiente fechado (força, funcional, HIIT e yoga)",
-            "Hipótese de churn: monotonia de catálogo ou dificuldade de encaixar a rotina pode reduzir a continuidade. A modalidade observada, sozinha, não comprova essas causas.",
-            "Produto: recomendação de séries indoor e ciclos semanais de progressão de carga/intensidade. Conteúdo: novos blocos de força, mobilidade e treinos curtos para dias corridos. Comunicação: curadoria editorial focada na modalidade principal. Retenção: para elegíveis com queda de regularidade, testar seleção editorial versus controle.",
-        ),
-        (
-            NOMES[2],
-            "Baixa frequência registrada ou ausência total de treino na janela de 84 dias (inclui todos os 916 inativos e concentra a maior parcela da renovação desligada e do plano anual)",
-            "Hipótese de churn: dificuldade em formar rotina reduz o valor percebido; nos anuais, a perda financeira fica adiada até a renovação. Ausência de registro não revela lesão, motivação ou treino fora do app.",
-            "Produto: fluxo de retomada guiada com metas mínimas (1–2 treinos/semana) e check-in de barreira. Conteúdo: sessões curtas de baixa fricção (10–15 min). Comunicação: separar mensal em formação de hábito, renovação já desligada e anual silencioso antes de acionar contato. Retenção: testar rotina inicial entre elegíveis versus controle.",
-        ),
+    # Tabelas executivas sem jargão
+    p_exec = p.assign(pct_carteira=p.ativos / p.ativos.sum() * 100)[
+        ["persona", "ativos", "pct_carteira", "treinos_mes_mediana", "renovacao_desligada", "receita_equivalente"]
     ]
-    sections = [("Retenção: segmentar, medir e testar", [contexto, metodo], p[["persona", "ativos", "provisorios", "sem_treino", "receita_equivalente"]], "personas.png")]
-    for nome, setup, conflito, acao in cards:
-        row = p[p.persona.eq(nome)]
-        extra_txt = ""
+    hist_mj = h[h.corte.isin(["2026-05-31", "2026-07-31"]) & h.publico.eq("renovacao_ligada") & h.plano.eq("todos") & h.persona.ne("Base")].copy()
+    hist_mj["corte"] = hist_mj["corte"].map({"2026-05-31": "Mai/2026", "2026-07-31": "Jul/2026"})
+    hc_exec = hist_mj[["corte", "persona", "n", "saidas", "taxa_pct", "cobertura_saidas_pct"]]
+    cp_exec = c[c.dias.eq(30) & c.desfecho.eq("expiracao") & c.plano.eq("todos")].copy()
+    cp_exec["grupo"] = cp_exec["grupo"].map({"controle": "Sem envio (controle)", "cupom": "Cupom de desconto", "desafio": "Desafio", "conteudo": "Conteúdo"})
+    cp_tab = cp_exec[["grupo", "n", "eventos", "taxa_pct", "diferenca_pp"]]
+
+    def _fmt_br(v, casas=1):
+        return f"{v:.{casas}f}".replace(".", ",")
+
+    def _perfil_ext(nome):
         if ext_df is not None and len(ext_df):
             er = ext_df[ext_df.persona.eq(nome)].iloc[0]
-            extra_txt = (
-                f"Retrato externo (fora do K-Means): {er['pct_anual']:.1f}% no plano anual, tempo de casa mediano de {er['tempo_casa_meses_mediana']:.1f} meses, "
-                f"modalidade principal {er['modalidade_top']}, uso de relógio {er['pct_usa_relogio']:.1f}% e aquisição orgânica {er['pct_aquisicao_organica']:.1f}%."
-            )
-        paras = [f"Contexto: {setup}.", f"Conflito e limite: {conflito}"]
-        if extra_txt:
-            paras.append(extra_txt)
-        paras.append(f"Produto, conteúdo, comunicação e retenção: {acao}")
-        sections.append((nome, paras, row[["ativos", "treinos_mes_mediana", "regularidade_mediana", "renovacao_desligada"]], None))
-    sections.append(("Risco por segmento (Maio × Julho) e comparação justa de planos", [inversao_txt, planos_txt], hc, "coorte_60d.png"))
-    if planos_df is not None and len(planos_df):
-        sections.append(("Mensal × Anual sob mesma exposição contratual", [planos_txt], planos_df[["rotulo", "plano", "denominador", "eventos", "taxa_pct", "ic95_inf", "ic95_sup"]], "comparacao_planos_justa.png"))
-    sections.append(("Campanha de agosto (experimento A/B)", ["Campanha primária (10/08, expiração em 30 dias completos, todos os sorteados): nenhum braço apresentou diferença estatisticamente significativa frente ao controle após ajuste de múltiplas comparações. Isso impede atribuir ganho causal ao cupom sem novos testes controlados."], cp, "campanha.png"))
-    rob_resumo = ""
-    if rob_df is not None and len(rob_df):
-        r_rob = rob_df[rob_df.teste.str.startswith("RobustScaler")].iloc[0]["ari_medio"]
-        r_mm = rob_df[rob_df.teste.str.startswith("MinMaxScaler")].iloc[0]["ari_medio"]
-        rob_resumo = f" RobustScaler ARI {r_rob:.3f}; MinMaxScaler ARI {r_mm:.3f}."
-    sections.append(("Prioridades, viabilidade e limites", [
-        "Prioridades são regras operacionais, não classes causais de persuadíveis ou sleeping dogs. Verificar elegibilidade e preferências de contato; atendimento necessário não é negado.",
-        "Piloto proposto: até 400 elegíveis com renovação desligada, estratificados por plano e persona; 200 e-mails editoriais e 200 controles. Custo R$ 2; sem desconto, WhatsApp, CS proativo ou API. Desfecho: ativa com renovação ligada em 60 dias; retomada em 30 dias e reclamações são secundários. Não executado. Se faltarem elegíveis, reduzir os dois braços igualmente. Dimensionar amostra antes de expandir. Cenários financeiros são hipóteses, não ROI comprovado.",
-        "Pesquisa: 353 respondentes entre 3.389 saídas de junho–setembro (~10,4%); 641 respondentes totais incluem ativos. Motivos Web não representam lojas. Datas em textos não orientam ação até validação manual. Receita equivalente não é margem nem receita em risco.",
-        f"Qualidade: silhueta {float(k.loc[k.k.eq(3), 'silhueta'].iloc[0]):.3f}; Davies-Bouldin {float(k.loc[k.k.eq(3), 'davies_bouldin'].iloc[0]):.3f}; bootstrap (n = {qa['reamostras']}) com todo pré-processamento reajustado, ARI médio {qa['bootstrap_ari_medio']:.3f}.{rob_resumo} Cortes com menos de 30 dias têm atribuição provisória.",
-    ], prior, None))
+            return er
+        return None
 
-    md = ["# Customer Segmentation Report — Semana 5", "> Versão consolidada autoritativa, ADR 020 + ADR 027. Corte: 30/09/2026. Gerado por src/consolidar_semana5.py."]
+    er_atl = _perfil_ext(NOMES[0])
+    er_ind = _perfil_ext(NOMES[1])
+    er_hab = _perfil_ext(NOMES[2])
+
+    # Relatório Executivo: exatamente 6 páginas A4 em linguagem 100% de negócio
+    sections = [
+        (
+            "Quem são os 14.753 assinantes da Vitaliza",
+            [
+                "A Vitaliza encerrou setembro de 2026 com 14.753 assinantes pagantes ativos (R$ 405,6 mil/mês em receita mensal equivalente). A carteira é majoritariamente anual (57,5%) e concentrada em lojas de aplicativos (70,2% entre App Store e Google Play), com idade mediana de 47 anos e 8,6 meses de assinatura.",
+                "Agrupando os clientes exclusivamente pelo ritmo e pelo ambiente de treino nos últimos três meses — sem usar informação de cancelamento — emergem três segmentos claros e altamente estáveis: Atleta ao Ar Livre (47,0%), Praticante Indoor Regular (35,6%) e Hábito Fraco (17,4%).",
+            ],
+            p_exec,
+            "personas.png",
+        ),
+        (
+            "O que diferencia — e o que não diferencia — os três segmentos",
+            [
+                "Os segmentos refletem rotina e escolha de modalidade, não perfil demográfico ou canal de entrada. Modalidade principal, tipo de plano e status da renovação automática separam fortemente os três grupos.",
+                "Por outro lado, aquisição orgânica (~31%), uso de relógio conectado (~38%), pagamento via lojas (~70%), distribuição regional (~68% Sudeste) e idade (~47 anos) praticamente não mudam de um grupo para outro.",
+                "Atenção ao tempo de casa: no agregado, o Hábito Fraco parece mais antigo (10,8 meses) apenas por ser 95,2% composto por planos anuais que seguem ativos até o vencimento. Separando por plano, anuais empatam entre os três grupos (9,9 a 11,1 meses) e mensalistas do Hábito Fraco têm apenas 0,5 mês de casa.",
+            ],
+            ext_df[["persona", "ativos", "pct_anual", "modalidade_top", "pct_renovacao_desligada"]] if ext_df is not None else p_exec,
+            "perfil_externo_segmentos.png",
+        ),
+        (
+            "Perfis engajados: Atleta ao Ar Livre e Praticante Indoor Regular",
+            [
+                (
+                    f"1. Atleta ao Ar Livre ({int(p.loc[p.persona.eq(NOMES[0]), 'ativos'].iloc[0]):,} ativos · 47,0% · R$ 197,5 mil/mês): "
+                    f"treina com alta frequência (10,5 treinos/mês; 92% das semanas ativas), com foco em corrida ({er_atl['modalidade_top'] if er_atl is not None else 'corrida'}), caminhada e pedal. "
+                    "Divide-se meio a meio entre plano anual e mensal e tem baixa renovação desligada hoje (4,9%, 340 pessoas). "
+                    "Hipótese de saída: concluir uma prova ou meta pessoal reduz o valor percebido mesmo em quem treina muito. "
+                    "Ações — Produto: rotas GPS e metas progressivas pós-prova; Conteúdo: trilhas para o próximo desafio; Comunicação: celebrar marcos e sugerir nova meta; Retenção: testar continuidade de treino nos 340 com renovação desligada, sem desconto automático."
+                ).replace(",", "."),
+                (
+                    f"2. Praticante Indoor Regular ({int(p.loc[p.persona.eq(NOMES[1]), 'ativos'].iloc[0]):,} ativos · 35,6% · R$ 150,7 mil/mês): "
+                    f"mantém a mesma disciplina semanal (9,8 treinos/mês; 92% das semanas ativas), mas em ambiente fechado ({er_ind['modalidade_top'] if er_ind is not None else 'hiit'}, força, funcional e yoga). "
+                    "Tem 48,8% no plano anual, 5,9% com renovação desligada (309 pessoas) e menor proporção de objetivos ligados a datas ou eventos (13,6%). "
+                    "Hipótese de saída: monotonia do catálogo ou dificuldade de encaixar sessões na semana corrida. "
+                    "Ações — Produto: séries indoor com progressão semanal; Conteúdo: novos blocos de força, mobilidade e treinos curtos de 15 minutos; Comunicação: curadoria focada na modalidade preferida; Retenção: testar seleção editorial nos 309 com renovação desligada."
+                ).replace(",", "."),
+            ],
+            p[p.persona.isin(NOMES[:2])][["persona", "ativos", "treinos_mes_mediana", "regularidade_mediana", "renovacao_desligada"]],
+            None,
+        ),
+        (
+            "Hábito Fraco e a inversão de risco entre Maio e Julho",
+            [
+                (
+                    f"3. Hábito Fraco ({int(p.loc[p.persona.eq(NOMES[2]), 'ativos'].iloc[0]):,} ativos · 17,4% · R$ 57,3 mil/mês): "
+                    "baixa frequência (0,4 treino/mês) e concentra 100% dos 916 assinantes sem treino nos últimos três meses. "
+                    "É 95,2% anual, reúne 71% de todas as renovações desligadas da empresa (1.606 de 2.255) e tem a maior parcela de metas com prazo (25,2%). "
+                    "Ações — Produto: plano de retomada de baixa fricção (1–2 treinos/semana); Conteúdo: sessões rápidas de 10–15 minutos; Comunicação: separar mensalistas em formação de hábito, anuais com renovação desligada e anuais silenciosos antes de acionar contato."
+                ).replace(",", "."),
+                "Inversão de risco entre períodos: acompanhando clientes ativos com renovação ligada por 60 dias em dois cortes históricos, a liderança em taxa de saída muda conforme o mês. Em maio, o Atleta ao Ar Livre liderou em taxa (19,6%) e respondeu por 64,8% das saídas; em julho, o Hábito Fraco liderou em taxa (24,8%), mas o Atleta seguiu respondendo por 51,1% do volume total. Atuar só no grupo de maior taxa deixaria de fora mais da metade das perdas.",
+            ],
+            hc_exec,
+            "coorte_60d.png",
+        ),
+        (
+            "Mensal × Anual sob a mesma régua e lições da campanha de agosto",
+            [
+                "Comparar cancelamentos em 90 dias favorece artificialmente o plano anual, pois o contrato anual ainda não venceu nesse prazo. Usando três comparações justas com exposição equivalente, o quadro muda:",
+                "• Em 1 ano completo (incluindo os 10 dias de carência/reembolso do primeiro vencimento): o mensal perde 57,0% e o anual perde 35,6% — diferença real de 21,4 pontos percentuais. "
+                "• Por vencimento em 2026: 45,1% dos contratos anuais que chegam à renovação não renovam, risco 4 vezes maior do que um ciclo mensal (10,9%). "
+                "• Decisão de saída nos primeiros 90 dias (desligar renovação ou cancelar): 12,4% dos anuais já decidem sair cedo (contra 23,4% no mensal), criando perda silenciosa até o mês 12.",
+                "Campanha de agosto (14.120 clientes sorteados em 10/08): acompanhando cancelamentos nos 30 dias seguintes, nenhum envio (cupom 4,6%, desafio 5,2% ou conteúdo 6,1%) superou o grupo sem envio (5,5%) com segurança estatística. Não recomendamos escalar descontos automáticos antes de novos testes controlados.",
+            ],
+            planos_df[["rotulo", "plano", "denominador", "eventos", "taxa_pct"]] if planos_df is not None else cp_tab,
+            "comparacao_planos_justa.png" if planos_df is not None else "campanha.png",
+        ),
+        (
+            "Prioridades imediatas, piloto de aprendizado e limitações",
+            [
+                "Ordem de ação recomendada na carteira atual: (1) diagnosticar os 2.255 assinantes que já desligaram a renovação (R$ 51,1 mil/mês; exatos R$ 51.065,27); (2) apoiar a formação de rotina dos 120 mensalistas em Hábito Fraco antes da próxima cobrança; (3) avaliar o risco de despertar cancelamentos nos 846 anuais silenciosos de Hábito Fraco antes de contatá-los; e (4) evoluir produto e conteúdo para os 11.532 praticantes regulares.",
+                "Piloto sugerido antes de escalar verba: sortear 400 clientes elegíveis com renovação desligada (200 recebem e-mail editorial sob medida e 200 permanecem como controle, custo direto de R$ 2, sem desconto, WhatsApp ou ligação ativa) e medir a continuidade em 60 dias. Na próxima etapa (Semana 10), entrará o modelo preditivo individual, o uso de IA generativa e o plano financeiro dentro do orçamento mensal de R$ 40 mil.",
+                "Limitações da análise (bloco único): (1) A pesquisa de saída cobre apenas 10,4% das saídas recentes e exclusivamente clientes Web, não representando os 70% que pagam via lojas de apps. (2) A ausência de treino no app ou relógio não distingue abandono de lesão, férias ou treino fora da plataforma. (3) As taxas históricas mostram comportamento de períodos passados e não são previsão individual nem comprovam efeito causal de preço ou campanha. (4) Assinantes com menos de 30 dias (1.119 pessoas) ainda têm histórico curto e recebem classificação inicial provisória. (5) Os dados detalhados de auditoria técnica, robustez dos grupos e reprodutibilidade constam no documento principal consolidado (saidas/resolucao_case_vitaliza_semana5.md).",
+            ],
+            prior,
+            None,
+        ),
+    ]
+
+    md = [
+        "# Customer Segmentation Report — Semana 5",
+        "> Resumo executivo em linguagem de negócio (corte `30/09/2026`). Documento principal consolidado e apêndice técnico completo em [`resolucao_case_vitaliza_semana5.md`](resolucao_case_vitaliza_semana5.md).",
+    ]
     for title, paras, df, img in sections:
         md.extend([f"## {title}", *paras, tabela(df) if df is not None else "", f"![{title}](semana5_consolidada/{img})" if img else ""])
-    if ext_df is not None:
-        md.extend(["## Caracterização externa dos segmentos (variáveis fora do K-Means)", tabela(ext_df), "![Perfil externo dos segmentos](semana5_consolidada/perfil_externo_segmentos.png)"])
-    md.extend(["## Seleção de k e robustez", "![Seleção de k](semana5_consolidada/selecao_k.png)"])
-    if rob_df is not None:
-        md.append(tabela(rob_df))
-    md.extend(["## Campanha primária", tabela(cp), "## Cenários de contribuição — hipóteses, não previsão", tabela(fin), "Receita líquida mensal assumida R$ 27,49; custo de servir R$ 4,20; permanência incremental assumida de três meses. Não somar CAC evitado sem demonstrar redução real de aquisição. API e ofertas são zero porque este piloto é editorial. Uma expansão exige custo oficial de API e contabilização dos compromissos futuros.", "## Rastreabilidade", "Tabelas completas e QA em `semana5_consolidada/tabelas/`. Método e reprodução em `../notebooks/12_consolidacao_semana5.md`. Gráficos, modelos e números anteriores são históricos, não devem ser misturados com esta versão."])
+    md.extend([
+        "## Referência técnica e rastreabilidade",
+        "- **Documento principal único (Negócios + Tecnologia):** [`resolucao_case_vitaliza_semana5.md`](resolucao_case_vitaliza_semana5.md)",
+        "- **Notebooks demonstrativos:** [`../notebooks/02_eda_e_hipoteses.ipynb`](../notebooks/02_eda_e_hipoteses.ipynb) e [`../notebooks/03_segmentacao_clusters.ipynb`](../notebooks/03_segmentacao_clusters.ipynb)",
+        "- **Tabelas agregadas:** `semana5_consolidada/tabelas/`",
+    ])
     (ROOT/"saidas/customer_segmentation_report_semana5.md").write_text("\n\n".join(md), encoding="utf-8")
-    exportar_html("Vitaliza — Relatório Semana 5", sections, OUT/"relatorio_executivo.html")
+    exportar_html("Vitaliza — Relatório Executivo Semana 5", sections, OUT/"relatorio_executivo.html")
 
+    # Mini Deck: exatamente 5 slides paisagem, 100% linguagem de negócio, sem slide de processo
     deck = [
-        ("Três perfis para orientar produto e retenção", ["A Vitaliza tem 14.753 pagantes ativos; a segmentação parcimoniosa (ADR 027) separa frequência e ambiente de treino sem usar churn.", "k = 3 é ótimo global (Silhueta 0,617; bootstrap ARI 0,999 em 50 reamostras; RobustScaler ARI 0,962).", "Os segmentos definem frentes distintas de produto, conteúdo, comunicação e retenção."], p[['persona', 'ativos', 'provisorios', 'sem_treino']], "personas.png"),
-        ("Quem são as pessoas em cada segmento", ["Modalidade principal, plano, tempo de casa por plano e renovação desligada separam bem os grupos.", "Aquisição orgânica (~31%) e uso de relógio (~38%) não diferenciam os segmentos.", "Os 916 inativos na janela ficam concentrados no Hábito Fraco sem distorcer o perfil indoor."], ext_df[['persona', 'ativos', 'pct_anual', 'tempo_casa_meses_mediana', 'pct_renovacao_desligada']] if ext_df is not None else sobrevida[['plano', 'n', 'saidas_90d', 'taxa']], "perfil_externo_segmentos.png" if ext_df is not None else "saida_90d.png"),
-        ("Risco inverte entre Maio e Julho; Atleta lidera volume", ["Em maio, Atleta ao Ar Livre liderou em taxa (19,6%) e volume (64,8% das saídas); em julho, Hábito Fraco liderou em taxa (24,8%), mas Atleta seguiu com 51,1% do volume.", "Focar só na maior taxa deixaria de fora mais da metade das saídas; é preciso combinar formação de hábito e continuidade pós-meta."], hc, "coorte_60d.png"),
-        ("Mensal × Anual exige mesma exposição contratual", ["Em 1 ano completo (375d), o mensal perde 57,0% vs. 35,6% no anual; mas no vencimento anual, 45,1% não renovam (4× o risco de um ciclo mensal).", "Nos primeiros 90 dias, 12,4% dos anuais já desligam a renovação, acumulando perda silenciosa até o mês 12."], planos_df[["rotulo", "plano", "taxa_pct"]] if planos_df is not None else cp[['grupo', 'n', 'taxa_pct', 'diferenca_pp', 'p_bonferroni']], "comparacao_planos_justa.png" if planos_df is not None else "campanha.png"),
-        ("Priorizar diagnóstico, continuidade e testes controlados", ["Atuar primeiro nos 2.255 com renovação desligada e nos mensalistas em formação de hábito; campanha de agosto não provou ganho causal de cupom.", "Piloto editorial proposto (200 × 200 e-mails, custo R$ 2) antes de escalar ofertas, WhatsApp, CS ou API na Semana 10."], prior, "prioridades.png"),
+        (
+            "Carteira de 14.753 assinantes divide-se em 3 perfis claros",
+            [
+                "A Vitaliza tem 57,5% de planos anuais e 70,2% de pagamentos via lojas de aplicativos (idade mediana 47 anos; 8,6 meses de casa).",
+                "Agrupando apenas por rotina e ambiente de treino nos últimos 3 meses — sem usar cancelamentos — os três grupos são estáveis e orientam produto, conteúdo e retenção.",
+            ],
+            p_exec[["persona", "ativos", "pct_carteira", "renovacao_desligada"]],
+            "personas.png",
+        ),
+        (
+            "Quem são as pessoas em cada segmento",
+            [
+                "Modalidade principal (corrida vs. HIIT/força vs. sem treino), plano e renovação desligada diferenciam fortemente os segmentos.",
+                "Aquisição orgânica (~31%), uso de relógio (~38%), canal de cobrança e idade praticamente não mudam entre eles.",
+            ],
+            ext_df[["persona", "pct_anual", "modalidade_top", "pct_renovacao_desligada"]] if ext_df is not None else p_exec,
+            "perfil_externo_segmentos.png",
+        ),
+        (
+            "Risco muda entre Maio e Julho, mas Atleta concentra >50% das saídas",
+            [
+                "Em maio, o Atleta ao Ar Livre liderou em taxa (19,6%) e volume (64,8% das saídas); em julho, o Hábito Fraco liderou em taxa (24,8%), mas o Atleta seguiu com 51,1% do volume.",
+                "Focar só na maior taxa deixaria de fora mais da metade das perdas: precisamos unir formação de hábito e continuidade pós-meta.",
+            ],
+            hc_exec,
+            "coorte_60d.png",
+        ),
+        (
+            "Mensal × Anual sob a mesma régua revela risco oculto no anual",
+            [
+                "Em 1 ano completo (375 dias), o mensal perde 57,0% contra 35,6% no anual; porém, no vencimento anual, 45,1% não renovam (4× o risco de um ciclo mensal). Nos primeiros 90 dias, 12,4% dos anuais já desligam a renovação — perda silenciosa até o mês 12.",
+                "Por que 375 dias no 1º ano: os 10 dias extras após o dia 365 capturam 92 perdas daquele mesmo 1º vencimento (57 falhas de pagamento após carência/retentativas e 35 reembolsos na janela de 7 dias), evitando subestimar a perda anual em 0,8 p.p. (34,8% em 365d vs. 35,6% em 375d).",
+            ],
+            planos_df[["rotulo", "plano", "taxa_pct"]] if planos_df is not None else cp_tab,
+            "comparacao_planos_justa.png" if planos_df is not None else "campanha.png",
+        ),
+        (
+            "Plano imediato: produto, conteúdo e piloto de retenção",
+            [
+                "Prioridade 1: diagnosticar os 2.255 com renovação desligada (R$ 51,1 mil/mês) com piloto controlado de 400 e-mails editoriais (custo R$ 2), pois a campanha de agosto não comprovou ganho de cupom.",
+                "Em paralelo: apoiar os 120 mensalistas em Hábito Fraco, investigar os 846 anuais silenciosos antes de acionar e evoluir produto/conteúdo para os 11.532 regulares. Limites: pesquisa cobre só 10,4% (Web) e taxas históricas não são risco individual.",
+            ],
+            prior,
+            "prioridades.png",
+        ),
     ]
-    exportar_html("Vitaliza — Mini deck", deck, OUT/"mini_deck.html", True)
-    lines = ["# Mini deck — versão consolidada", "> Cinco slides. Abrir `semana5_consolidada/mini_deck.html`; tabelas completas no relatório."]
+    exportar_html("Vitaliza — Mini Deck Executivo", deck, OUT/"mini_deck.html", True)
+    lines = [
+        "# Mini Deck Executivo — Semana 5",
+        "> Cinco slides em linguagem de negócio. Abrir `semana5_consolidada/mini_deck.html` ou `mini_deck.pdf`. Documento principal único em [`resolucao_case_vitaliza_semana5.md`](resolucao_case_vitaliza_semana5.md).",
+    ]
     for title, paras, df, img in deck:
         lines += ["---", f"## {title}", *paras, tabela(df) if df is not None else "", f"![{title}](semana5_consolidada/{img})" if img else ""]
     (ROOT/"saidas/mini_deck_eda_semana5.md").write_text("\n\n".join(lines), encoding="utf-8")

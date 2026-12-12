@@ -83,7 +83,9 @@ def comparar_planos_mesma_exposicao(a, ev, corte):
     """Compara mensal vs. anual sob três lentes justas de exposição contratual.
 
     Substitui a comparação enviesada de expiração em 90 dias (onde o anual ainda não vence):
-    1) Horizonte completo de 375 dias (cobre o 1º vencimento anual vs. 12 ciclos mensais);
+    1) Horizonte completo de 375 dias (365d + 10d de carência/retentativas e janela de reembolso
+       de 7 dias após o 1º vencimento anual: captura 92 perdas entre os dias 366 e 375, pico no
+       dia 372, elevando a taxa anual em +0,8 p.p. — de 34,82% em 365d para 35,61% em 375d);
     2) Churn por ciclo de renovação programada em jan–set/2026: expirações / (renovações + expirações);
     3) Decisão de saída em até 90 dias (desligamento de renovação OU expiração, acionável nos dois planos).
     """

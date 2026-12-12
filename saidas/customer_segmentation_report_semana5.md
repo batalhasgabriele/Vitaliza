@@ -1,177 +1,108 @@
 # Customer Segmentation Report — Semana 5
 
-> Versão consolidada autoritativa, ADR 020 + ADR 027. Corte: 30/09/2026. Gerado por src/consolidar_semana5.py.
+> Resumo executivo em linguagem de negócio (corte `30/09/2026`). Documento principal consolidado e apêndice técnico completo em [`resolucao_case_vitaliza_semana5.md`](resolucao_case_vitaliza_semana5.md).
 
-## Retenção: segmentar, medir e testar
+## Quem são os 14.753 assinantes da Vitaliza
 
-A Vitaliza encerrou setembro de 2026 com 14.753 assinantes pagantes ativos (57,5% no anual e 42,5% no mensal; 70,2% via lojas de apps). O churn mensal médio subiu de 5,68% em 2025 para 6,68% em jan–set/2026 (pico de 8,1% em abril, onde 1.158 perdas reconciliadas em Brasília equivalem a 8,13% vs. 8,11% no enunciado).
+A Vitaliza encerrou setembro de 2026 com 14.753 assinantes pagantes ativos (R$ 405,6 mil/mês em receita mensal equivalente). A carteira é majoritariamente anual (57,5%) e concentrada em lojas de aplicativos (70,2% entre App Store e Google Play), com idade mediana de 47 anos e 8,6 meses de assinatura.
 
-Modelo parcimonioso (ADR 027) sobre os 14.753 pagantes ativos na janela de 84 dias: frequência mensal (log1p, teto p99) e proporção de treinos ao ar livre (com imputação neutra pela média dos praticantes, 54,2%, para os 916 inativos na janela, evitando viés indoor). Regularidade (Spearman 0,884 com treinos/mês), intenção declarada (mediana 3 dias/sem em todos os grupos) e diversidade de modalidades foram mantidas como variáveis descritivas. Com k = 3, o modelo é ótimo global em Silhueta (0,617) e Davies-Bouldin (0,596), com bootstrap ARI 0,999 (n = 50).
+Agrupando os clientes exclusivamente pelo ritmo e pelo ambiente de treino nos últimos três meses — sem usar informação de cancelamento — emergem três segmentos claros e altamente estáveis: Atleta ao Ar Livre (47,0%), Praticante Indoor Regular (35,6%) e Hábito Fraco (17,4%).
 
-| Perfil                    | Ativos   | Provisórios   | Sem treino (84d)   | Receita equivalente (R$/mês)   |
-|:--------------------------|:---------|:--------------|:-------------------|:-------------------------------|
-| Atleta ao Ar Livre        | 6.928    | 591           | 0                  | 197.496,63                     |
-| Praticante Indoor Regular | 5.253    | 410           | 0                  | 150.747,05                     |
-| Hábito Fraco              | 2.572    | 118           | 916                | 57.307,41                      |
+| Segmento                  | Ativos   | Participação (%)   | Treinos/mês (mediana)   | Renovação desligada   | Receita mensal equiv. (R$)   |
+|:--------------------------|:---------|:-------------------|:------------------------|:----------------------|:-----------------------------|
+| Atleta ao Ar Livre        | 6.928    | 46,96              | 10,51                   | 340                   | 197.496,63                   |
+| Praticante Indoor Regular | 5.253    | 35,61              | 9,78                    | 309                   | 150.747,05                   |
+| Hábito Fraco              | 2.572    | 17,43              | 0,36                    | 1.606                 | 57.307,41                    |
 
-![Retenção: segmentar, medir e testar](semana5_consolidada/personas.png)
+![Quem são os 14.753 assinantes da Vitaliza](semana5_consolidada/personas.png)
 
-## Atleta ao Ar Livre
+## O que diferencia — e o que não diferencia — os três segmentos
 
-Contexto: Rotina frequente e predominantemente ao ar livre (corrida, caminhada e pedal).
+Os segmentos refletem rotina e escolha de modalidade, não perfil demográfico ou canal de entrada. Modalidade principal, tipo de plano e status da renovação automática separam fortemente os três grupos.
 
-Conflito e limite: Hipótese de churn: concluir uma meta ou evento-alvo pode reduzir o valor percebido mesmo com treino frequente. Os registros atuais não comprovam esse motivo; a extração textual ainda requer validação humana.
+Por outro lado, aquisição orgânica (~31%), uso de relógio conectado (~38%), pagamento via lojas (~70%), distribuição regional (~68% Sudeste) e idade (~47 anos) praticamente não mudam de um grupo para outro.
 
-Retrato externo (fora do K-Means): 50.0% no plano anual, tempo de casa mediano de 8.1 meses, modalidade principal corrida (63.7%), uso de relógio 38.1% e aquisição orgânica 31.3%.
+Atenção ao tempo de casa: no agregado, o Hábito Fraco parece mais antigo (10,8 meses) apenas por ser 95,2% composto por planos anuais que seguem ativos até o vencimento. Separando por plano, anuais empatam entre os três grupos (9,9 a 11,1 meses) e mensalistas do Hábito Fraco têm apenas 0,5 mês de casa.
 
-Produto, conteúdo, comunicação e retenção: Produto: rotas GPS, desafios progressivos pós-meta e marcos de evolução. Conteúdo: trilhas de preparação para novas provas/distâncias. Comunicação: celebrar recordes e propor o próximo objetivo. Retenção: para elegíveis com renovação desligada, testar continuidade de treino versus controle, sem desconto automático.
+| Segmento                  | Ativos   | Plano anual (%)   | Modalidade principal   | Renovação desligada (%)   |
+|:--------------------------|:---------|:------------------|:-----------------------|:--------------------------|
+| Atleta ao Ar Livre        | 6.928    | 50,04             | corrida (63.7%)        | 4,91                      |
+| Praticante Indoor Regular | 5.253    | 48,79             | hiit (38.3%)           | 5,88                      |
+| Hábito Fraco              | 2.572    | 95,18             | sem_treino (35.6%)     | 62,44                     |
+| Base Total                | 14.753   | 57,47             | corrida (35.8%)        | 15,29                     |
 
-| Ativos   | Treinos/mês (mediana)   | Semanas com treino (%)   | Renovação desligada   |
-|:---------|:------------------------|:-------------------------|:----------------------|
-| 6.928    | 10,51                   | 91,67                    | 340                   |
+![O que diferencia — e o que não diferencia — os três segmentos](semana5_consolidada/perfil_externo_segmentos.png)
 
+## Perfis engajados: Atleta ao Ar Livre e Praticante Indoor Regular
 
+1. Atleta ao Ar Livre (6.928 ativos · 47.0% · R$ 197.5 mil/mês): treina com alta frequência (10.5 treinos/mês; 92% das semanas ativas). com foco em corrida (corrida (63.7%)). caminhada e pedal. Divide-se meio a meio entre plano anual e mensal e tem baixa renovação desligada hoje (4.9%. 340 pessoas). Hipótese de saída: concluir uma prova ou meta pessoal reduz o valor percebido mesmo em quem treina muito. Ações — Produto: rotas GPS e metas progressivas pós-prova; Conteúdo: trilhas para o próximo desafio; Comunicação: celebrar marcos e sugerir nova meta; Retenção: testar continuidade de treino nos 340 com renovação desligada. sem desconto automático.
 
-## Praticante Indoor Regular
+2. Praticante Indoor Regular (5.253 ativos · 35.6% · R$ 150.7 mil/mês): mantém a mesma disciplina semanal (9.8 treinos/mês; 92% das semanas ativas). mas em ambiente fechado (hiit (38.3%). força. funcional e yoga). Tem 48.8% no plano anual. 5.9% com renovação desligada (309 pessoas) e menor proporção de objetivos ligados a datas ou eventos (13.6%). Hipótese de saída: monotonia do catálogo ou dificuldade de encaixar sessões na semana corrida. Ações — Produto: séries indoor com progressão semanal; Conteúdo: novos blocos de força. mobilidade e treinos curtos de 15 minutos; Comunicação: curadoria focada na modalidade preferida; Retenção: testar seleção editorial nos 309 com renovação desligada.
 
-Contexto: Treinos frequentes e regulares registrados predominantemente em ambiente fechado (força, funcional, HIIT e yoga).
-
-Conflito e limite: Hipótese de churn: monotonia de catálogo ou dificuldade de encaixar a rotina pode reduzir a continuidade. A modalidade observada, sozinha, não comprova essas causas.
-
-Retrato externo (fora do K-Means): 48.8% no plano anual, tempo de casa mediano de 8.3 meses, modalidade principal hiit (38.3%), uso de relógio 38.0% e aquisição orgânica 31.5%.
-
-Produto, conteúdo, comunicação e retenção: Produto: recomendação de séries indoor e ciclos semanais de progressão de carga/intensidade. Conteúdo: novos blocos de força, mobilidade e treinos curtos para dias corridos. Comunicação: curadoria editorial focada na modalidade principal. Retenção: para elegíveis com queda de regularidade, testar seleção editorial versus controle.
-
-| Ativos   | Treinos/mês (mediana)   | Semanas com treino (%)   | Renovação desligada   |
-|:---------|:------------------------|:-------------------------|:----------------------|
-| 5.253    | 9,78                    | 91,67                    | 309                   |
+| Segmento                  | Ativos   | Treinos/mês (mediana)   | Semanas com treino (%)   | Renovação desligada   |
+|:--------------------------|:---------|:------------------------|:-------------------------|:----------------------|
+| Atleta ao Ar Livre        | 6.928    | 10,51                   | 91,67                    | 340                   |
+| Praticante Indoor Regular | 5.253    | 9,78                    | 91,67                    | 309                   |
 
 
 
-## Hábito Fraco
+## Hábito Fraco e a inversão de risco entre Maio e Julho
 
-Contexto: Baixa frequência registrada ou ausência total de treino na janela de 84 dias (inclui todos os 916 inativos e concentra a maior parcela da renovação desligada e do plano anual).
+3. Hábito Fraco (2.572 ativos · 17.4% · R$ 57.3 mil/mês): baixa frequência (0.4 treino/mês) e concentra 100% dos 916 assinantes sem treino nos últimos três meses. É 95.2% anual. reúne 71% de todas as renovações desligadas da empresa (1.606 de 2.255) e tem a maior parcela de metas com prazo (25.2%). Ações — Produto: plano de retomada de baixa fricção (1–2 treinos/semana); Conteúdo: sessões rápidas de 10–15 minutos; Comunicação: separar mensalistas em formação de hábito. anuais com renovação desligada e anuais silenciosos antes de acionar contato.
 
-Conflito e limite: Hipótese de churn: dificuldade em formar rotina reduz o valor percebido; nos anuais, a perda financeira fica adiada até a renovação. Ausência de registro não revela lesão, motivação ou treino fora do app.
+Inversão de risco entre períodos: acompanhando clientes ativos com renovação ligada por 60 dias em dois cortes históricos, a liderança em taxa de saída muda conforme o mês. Em maio, o Atleta ao Ar Livre liderou em taxa (19,6%) e respondeu por 64,8% das saídas; em julho, o Hábito Fraco liderou em taxa (24,8%), mas o Atleta seguiu respondendo por 51,1% do volume total. Atuar só no grupo de maior taxa deixaria de fora mais da metade das perdas.
 
-Retrato externo (fora do K-Means): 95.2% no plano anual, tempo de casa mediano de 10.8 meses, modalidade principal sem_treino (35.6%), uso de relógio 38.7% e aquisição orgânica 31.4%.
+| Período   | Segmento                  | Base avaliada   | Saídas   | Taxa (%)   | Participação nas saídas (%)   |
+|:----------|:--------------------------|:----------------|:---------|:-----------|:------------------------------|
+| Mai/2026  | Atleta ao Ar Livre        | 6.498           | 1.272    | 19,58      | 64,77                         |
+| Mai/2026  | Praticante Indoor Regular | 4.507           | 554      | 12,29      | 28,21                         |
+| Mai/2026  | Hábito Fraco              | 958             | 138      | 14,41      | 7,03                          |
+| Jul/2026  | Atleta ao Ar Livre        | 6.075           | 750      | 12,35      | 51,09                         |
+| Jul/2026  | Praticante Indoor Regular | 4.547           | 454      | 9,98       | 30,93                         |
+| Jul/2026  | Hábito Fraco              | 1.063           | 264      | 24,84      | 17,98                         |
 
-Produto, conteúdo, comunicação e retenção: Produto: fluxo de retomada guiada com metas mínimas (1–2 treinos/semana) e check-in de barreira. Conteúdo: sessões curtas de baixa fricção (10–15 min). Comunicação: separar mensal em formação de hábito, renovação já desligada e anual silencioso antes de acionar contato. Retenção: testar rotina inicial entre elegíveis versus controle.
+![Hábito Fraco e a inversão de risco entre Maio e Julho](semana5_consolidada/coorte_60d.png)
 
-| Ativos   | Treinos/mês (mediana)   | Semanas com treino (%)   | Renovação desligada   |
-|:---------|:------------------------|:-------------------------|:----------------------|
-| 2.572    | 0,36                    | 8,33                     | 1.606                 |
+## Mensal × Anual sob a mesma régua e lições da campanha de agosto
 
+Comparar cancelamentos em 90 dias favorece artificialmente o plano anual, pois o contrato anual ainda não venceu nesse prazo. Usando três comparações justas com exposição equivalente, o quadro muda:
 
+• Em 1 ano completo (incluindo os 10 dias de carência/reembolso do primeiro vencimento): o mensal perde 57,0% e o anual perde 35,6% — diferença real de 21,4 pontos percentuais. • Por vencimento em 2026: 45,1% dos contratos anuais que chegam à renovação não renovam, risco 4 vezes maior do que um ciclo mensal (10,9%). • Decisão de saída nos primeiros 90 dias (desligar renovação ou cancelar): 12,4% dos anuais já decidem sair cedo (contra 23,4% no mensal), criando perda silenciosa até o mês 12.
 
-## Risco por segmento (Maio × Julho) e comparação justa de planos
+Campanha de agosto (14.120 clientes sorteados em 10/08): acompanhando cancelamentos nos 30 dias seguintes, nenhum envio (cupom 4,6%, desafio 5,2% ou conteúdo 6,1%) superou o grupo sem envio (5,5%) com segurança estatística. Não recomendamos escalar descontos automáticos antes de novos testes controlados.
 
-Inversão de risco entre coortes (Maio × Julho): entre pagantes com renovação ligada, a ordem da taxa de saída inverte conforme o período. Em maio, o Atleta ao Ar Livre liderou em taxa (19,6%) e concentrou 64,8% de todas as saídas, acima do Hábito Fraco (14,4%; 7,0% do volume) e do Praticante Indoor Regular (12,3%). Em julho, o Hábito Fraco passou a liderar em taxa (24,8%), mas o Atleta ao Ar Livre continuou respondendo por mais da metade do volume total de saídas (51,1%, com taxa de 12,4%). Conclusão estratégica: atuar apenas no segmento de maior taxa deixaria de fora 50% a 90% das novas saídas; a retenção exige duas frentes simultâneas — formação de hábito e diagnóstico no Hábito Fraco + continuidade pós-meta no Atleta ao Ar Livre.
+| Critério de comparação                 | Plano   | Base avaliada   | Cancelamentos   | Taxa (%)   |
+|:---------------------------------------|:--------|:----------------|:----------------|:-----------|
+| Expiração em 1 ano (375d)              | mensal  | 11.249          | 6.413           | 57,01      |
+| Expiração em 1 ano (375d)              | anual   | 8.067           | 2.873           | 35,61      |
+| Perda por vencimento/ciclo (2026)      | mensal  | 55.411          | 6.028           | 10,88      |
+| Perda por vencimento/ciclo (2026)      | anual   | 5.260           | 2.371           | 45,08      |
+| Decisão de saída em 90d (opt-out/exp.) | mensal  | 17.554          | 4.105           | 23,38      |
+| Decisão de saída em 90d (opt-out/exp.) | anual   | 11.870          | 1.468           | 12,37      |
 
-Comparação justa Mensal × Anual sob mesma exposição contratual (removendo o viés da janela de 90 dias, na qual o anual ainda não vence): (1) Em 1 ano completo (375 dias, cobrindo o 1º vencimento anual), o mensal perde 57,0% e o anual perde 35,6% (diferença real de 21,4 p.p.). (2) Por evento de renovação programada em 2026, o risco concentrado no vencimento anual é 4× maior: 45,1% dos anuais não renovam no vencimento, contra 10,9% por ciclo mensal. (3) Olhando decisão de saída em 90 dias (opt-out ou expiração — acionável em ambos os planos), 12,4% dos anuais já desligam a renovação cedo (vs. 23,4% no mensal), acumulando perda silenciosa que só aparece no caixa no mês 12.
+![Mensal × Anual sob a mesma régua e lições da campanha de agosto](semana5_consolidada/comparacao_planos_justa.png)
 
-| corte      | Perfil                    | Pessoas   | Saídas   | Taxa (%)   | Cobertura das saídas (%)   |
-|:-----------|:--------------------------|:----------|:---------|:-----------|:---------------------------|
-| 2026-05-31 | Atleta ao Ar Livre        | 6.498     | 1.272    | 19,58      | 64,77                      |
-| 2026-05-31 | Praticante Indoor Regular | 4.507     | 554      | 12,29      | 28,21                      |
-| 2026-05-31 | Hábito Fraco              | 958       | 138      | 14,41      | 7,03                       |
-| 2026-07-31 | Atleta ao Ar Livre        | 6.075     | 750      | 12,35      | 51,09                      |
-| 2026-07-31 | Praticante Indoor Regular | 4.547     | 454      | 9,98       | 30,93                      |
-| 2026-07-31 | Hábito Fraco              | 1.063     | 264      | 24,84      | 17,98                      |
+## Prioridades imediatas, piloto de aprendizado e limitações
 
-![Risco por segmento (Maio × Julho) e comparação justa de planos](semana5_consolidada/coorte_60d.png)
+Ordem de ação recomendada na carteira atual: (1) diagnosticar os 2.255 assinantes que já desligaram a renovação (R$ 51,1 mil/mês; exatos R$ 51.065,27); (2) apoiar a formação de rotina dos 120 mensalistas em Hábito Fraco antes da próxima cobrança; (3) avaliar o risco de despertar cancelamentos nos 846 anuais silenciosos de Hábito Fraco antes de contatá-los; e (4) evoluir produto e conteúdo para os 11.532 praticantes regulares.
 
-## Mensal × Anual sob mesma exposição contratual
+Piloto sugerido antes de escalar verba: sortear 400 clientes elegíveis com renovação desligada (200 recebem e-mail editorial sob medida e 200 permanecem como controle, custo direto de R$ 2, sem desconto, WhatsApp ou ligação ativa) e medir a continuidade em 60 dias. Na próxima etapa (Semana 10), entrará o modelo preditivo individual, o uso de IA generativa e o plano financeiro dentro do orçamento mensal de R$ 40 mil.
 
-Comparação justa Mensal × Anual sob mesma exposição contratual (removendo o viés da janela de 90 dias, na qual o anual ainda não vence): (1) Em 1 ano completo (375 dias, cobrindo o 1º vencimento anual), o mensal perde 57,0% e o anual perde 35,6% (diferença real de 21,4 p.p.). (2) Por evento de renovação programada em 2026, o risco concentrado no vencimento anual é 4× maior: 45,1% dos anuais não renovam no vencimento, contra 10,9% por ciclo mensal. (3) Olhando decisão de saída em 90 dias (opt-out ou expiração — acionável em ambos os planos), 12,4% dos anuais já desligam a renovação cedo (vs. 23,4% no mensal), acumulando perda silenciosa que só aparece no caixa no mês 12.
+Limitações da análise (bloco único): (1) A pesquisa de saída cobre apenas 10,4% das saídas recentes e exclusivamente clientes Web, não representando os 70% que pagam via lojas de apps. (2) A ausência de treino no app ou relógio não distingue abandono de lesão, férias ou treino fora da plataforma. (3) As taxas históricas mostram comportamento de períodos passados e não são previsão individual nem comprovam efeito causal de preço ou campanha. (4) Assinantes com menos de 30 dias (1.119 pessoas) ainda têm histórico curto e recebem classificação inicial provisória. (5) Os dados detalhados de auditoria técnica, robustez dos grupos e reprodutibilidade constam no documento principal consolidado (saidas/resolucao_case_vitaliza_semana5.md).
 
-| rotulo                                 | Plano   | denominador   | Expirações   | Taxa (%)   | IC95 inferior   | IC95 superior   |
-|:---------------------------------------|:--------|:--------------|:-------------|:-----------|:----------------|:----------------|
-| Expiração em 1 ano (375d)              | mensal  | 11.249,00     | 6.413        | 57,01      | 56,09           | 57,92           |
-| Expiração em 1 ano (375d)              | anual   | 8.067,00      | 2.873        | 35,61      | 34,58           | 36,67           |
-| Perda por vencimento/ciclo (2026)      | mensal  | 55.411,00     | 6.028        | 10,88      | 10,62           | 11,14           |
-| Perda por vencimento/ciclo (2026)      | anual   | 5.260,00      | 2.371        | 45,08      | 43,74           | 46,42           |
-| Decisão de saída em 90d (opt-out/exp.) | mensal  | 17.554,00     | 4.105        | 23,38      | 22,76           | 24,02           |
-| Decisão de saída em 90d (opt-out/exp.) | anual   | 11.870,00     | 1.468        | 12,37      | 11,79           | 12,97           |
-
-![Mensal × Anual sob mesma exposição contratual](semana5_consolidada/comparacao_planos_justa.png)
-
-## Campanha de agosto (experimento A/B)
-
-Campanha primária (10/08, expiração em 30 dias completos, todos os sorteados): nenhum braço apresentou diferença estatisticamente significativa frente ao controle após ajuste de múltiplas comparações. Isso impede atribuir ganho causal ao cupom sem novos testes controlados.
-
-| Braço    | Pessoas   | Expirações   | Taxa (%)   | Diferença (p.p.)   | IC95 inferior   | IC95 superior   | p ajustado   |
-|:---------|:----------|:-------------|:-----------|:-------------------|:----------------|:----------------|:-------------|
-| controle | 3.579     | 196          | 5,48       | 0,00               | 0,00            | 0,00            | —            |
-| cupom    | 3.472     | 161          | 4,64       | -0,84              | -1,86           | 0,18            | 0,32         |
-| desafio  | 3.515     | 182          | 5,18       | -0,30              | -1,34           | 0,75            | 1,00         |
-| conteudo | 3.554     | 218          | 6,13       | 0,66               | -0,43           | 1,74            | 0,71         |
-
-![Campanha de agosto (experimento A/B)](semana5_consolidada/campanha.png)
-
-## Prioridades, viabilidade e limites
-
-Prioridades são regras operacionais, não classes causais de persuadíveis ou sleeping dogs. Verificar elegibilidade e preferências de contato; atendimento necessário não é negado.
-
-Piloto proposto: até 400 elegíveis com renovação desligada, estratificados por plano e persona; 200 e-mails editoriais e 200 controles. Custo R$ 2; sem desconto, WhatsApp, CS proativo ou API. Desfecho: ativa com renovação ligada em 60 dias; retomada em 30 dias e reclamações são secundários. Não executado. Se faltarem elegíveis, reduzir os dois braços igualmente. Dimensionar amostra antes de expandir. Cenários financeiros são hipóteses, não ROI comprovado.
-
-Pesquisa: 353 respondentes entre 3.389 saídas de junho–setembro (~10,4%); 641 respondentes totais incluem ativos. Motivos Web não representam lojas. Datas em textos não orientam ação até validação manual. Receita equivalente não é margem nem receita em risco.
-
-Qualidade: silhueta 0.617; Davies-Bouldin 0.596; bootstrap (n = 50) com todo pré-processamento reajustado, ARI médio 0.999. RobustScaler ARI 0.962; MinMaxScaler ARI 0.948. Cortes com menos de 30 dias têm atribuição provisória.
-
-| Prioridade operacional               | Clientes   | Receita equivalente (R$/mês)   |
-|:-------------------------------------|:-----------|:-------------------------------|
-| 1 Diagnóstico da renovação desligada | 2.255      | 51.065,27                      |
-| 2 Formação de hábito mensal          | 120        | 4.225,38                       |
-| 3 Investigar antes de contato        | 846        | 18.345,62                      |
-| 4 Monitorar continuidade             | 11.532     | 331.914,82                     |
+| Prioridade operacional               | Assinantes   | Receita mensal equiv. (R$)   |
+|:-------------------------------------|:-------------|:-----------------------------|
+| 1 Diagnóstico da renovação desligada | 2.255        | 51.065,27                    |
+| 2 Formação de hábito mensal          | 120          | 4.225,38                     |
+| 3 Investigar antes de contato        | 846          | 18.345,62                    |
+| 4 Monitorar continuidade             | 11.532       | 331.914,82                   |
 
 
 
-## Caracterização externa dos segmentos (variáveis fora do K-Means)
+## Referência técnica e rastreabilidade
 
-| Perfil                    | Ativos   | pct_carteira   | pct_anual   | pct_mensal   | pct_loja_app   | pct_aquisicao_organica   | pct_usa_relogio   | tempo_casa_meses_mediana   | tempo_casa_anual_mediana   | tempo_casa_mensal_mediana   | idade_mediana   | regiao_top      | objetivo_top          | pct_objetivo_com_prazo   | modalidade_top     | pct_sem_treino_janela   | pct_renovacao_desligada   |
-|:--------------------------|:---------|:---------------|:------------|:-------------|:---------------|:-------------------------|:------------------|:---------------------------|:---------------------------|:----------------------------|:----------------|:----------------|:----------------------|:-------------------------|:-------------------|:------------------------|:--------------------------|
-| Atleta ao Ar Livre        | 6.928    | 46,96          | 50,04       | 49,96        | 70,68          | 31,34                    | 38,15             | 8,08                       | 9,92                       | 6,54                        | 46,80           | Sudeste (67.3%) | nao_informado (32.2%) | 17,96                    | corrida (63.7%)    | 0,00                    | 4,91                      |
-| Praticante Indoor Regular | 5.253    | 35,61          | 48,79       | 51,21        | 70,06          | 31,52                    | 38,02             | 8,28                       | 10,55                      | 7,00                        | 47,30           | Sudeste (68.5%) | nao_informado (34.0%) | 13,65                    | hiit (38.3%)       | 0,00                    | 5,88                      |
-| Hábito Fraco              | 2.572    | 17,43          | 95,18       | 4,82         | 69,28          | 31,38                    | 38,69             | 10,84                      | 11,10                      | 0,48                        | 47,00           | Sudeste (67.0%) | nao_informado (33.0%) | 25,23                    | sem_treino (35.6%) | 35,61                   | 62,44                     |
-| Base Total                | 14.753   | 100,00         | 57,47       | 42,53        | 70,22          | 31,41                    | 38,20             | 8,64                       | 10,64                      | 6,64                        | 47,00           | Sudeste (67.7%) | nao_informado (33.0%) | 17,69                    | corrida (35.8%)    | 6,21                    | 15,29                     |
+- **Documento principal único (Negócios + Tecnologia):** [`resolucao_case_vitaliza_semana5.md`](resolucao_case_vitaliza_semana5.md)
 
-![Perfil externo dos segmentos](semana5_consolidada/perfil_externo_segmentos.png)
+- **Notebooks demonstrativos:** [`../notebooks/02_eda_e_hipoteses.ipynb`](../notebooks/02_eda_e_hipoteses.ipynb) e [`../notebooks/03_segmentacao_clusters.ipynb`](../notebooks/03_segmentacao_clusters.ipynb)
 
-## Seleção de k e robustez
-
-![Seleção de k](semana5_consolidada/selecao_k.png)
-
-| teste                               | ari_medio   | ari_minimo   | silhueta   | davies_bouldin   | execucoes   |
-|:------------------------------------|:------------|:-------------|:-----------|:-----------------|:------------|
-| StandardScaler + log1p (referência) | 1,00        | 1,00         | 0,62       | 0,60             | 1           |
-| RobustScaler + log1p                | 0,96        | 0,96         | 0,52       | 0,73             | 1           |
-| MinMaxScaler + log1p                | 0,95        | 0,95         | 0,64       | 0,61             | 1           |
-| StandardScaler sem log1p            | 0,51        | 0,51         | 0,48       | 0,74             | 1           |
-| Múltiplas sementes (10 seeds)       | 1,00        | 1,00         | —          | —                | 10          |
-| Bootstrap com refit completo (n=50) | 1,00        | 0,99         | —          | —                | 50          |
-
-## Campanha primária
-
-| Braço    | Pessoas   | Expirações   | Taxa (%)   | Diferença (p.p.)   | IC95 inferior   | IC95 superior   | p ajustado   |
-|:---------|:----------|:-------------|:-----------|:-------------------|:----------------|:----------------|:-------------|
-| controle | 3.579     | 196          | 5,48       | 0,00               | 0,00            | 0,00            | —            |
-| cupom    | 3.472     | 161          | 4,64       | -0,84              | -1,86           | 0,18            | 0,32         |
-| desafio  | 3.515     | 182          | 5,18       | -0,30              | -1,34           | 0,75            | 1,00         |
-| conteudo | 3.554     | 218          | 6,13       | 0,66               | -0,43           | 1,74            | 0,71         |
-
-## Cenários de contribuição — hipóteses, não previsão
-
-| tratados   | controle   | horizonte_meses   | delta_retencao_assumido   | receita_liquida_mensal_assumida   | custo_servir_mensal   | custo_contato   | custo_oferta   | custo_api   | contribuicao_incremental   |
-|:-----------|:-----------|:------------------|:--------------------------|:----------------------------------|:----------------------|:----------------|:---------------|:------------|:---------------------------|
-| 200,00     | 200,00     | 3,00              | -0,02                     | 27,49                             | 4,20                  | 2,00            | 0,00           | 0,00        | -281,48                    |
-| 200,00     | 200,00     | 3,00              | 0,00                      | 27,49                             | 4,20                  | 2,00            | 0,00           | 0,00        | -2,00                      |
-| 200,00     | 200,00     | 3,00              | 0,02                      | 27,49                             | 4,20                  | 2,00            | 0,00           | 0,00        | 277,48                     |
-| 200,00     | 200,00     | 3,00              | 0,05                      | 27,49                             | 4,20                  | 2,00            | 0,00           | 0,00        | 696,70                     |
-
-Receita líquida mensal assumida R$ 27,49; custo de servir R$ 4,20; permanência incremental assumida de três meses. Não somar CAC evitado sem demonstrar redução real de aquisição. API e ofertas são zero porque este piloto é editorial. Uma expansão exige custo oficial de API e contabilização dos compromissos futuros.
-
-## Rastreabilidade
-
-Tabelas completas e QA em `semana5_consolidada/tabelas/`. Método e reprodução em `../notebooks/12_consolidacao_semana5.md`. Gráficos, modelos e números anteriores são históricos, não devem ser misturados com esta versão.
+- **Tabelas agregadas:** `semana5_consolidada/tabelas/`

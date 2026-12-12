@@ -24,7 +24,7 @@
 | **Etapa 3** | EDA da carteira de assinantes e das variáveis do K-Means | 3.2 | **Etapa 2** *(para consolidar números sobre a Prata atualizada)* | Etapa 1 e 6A *(esboço já pode iniciar)* | **Feito** |
 | **Etapa 4** | Refinamento técnico da segmentação, robustez e caracterização completa | 3.3, 3.4 | **Etapa 3** + decisão do grupo sobre população | Etapa 5B *(comparação justa de planos)* e 6A | **Feito** |
 | **Etapa 5** | Interpretação de risco, inversão maio × julho e comparação justa de planos | 3.5 | **Etapa 4** *(para coortes maio × julho por segmento)*; **Nenhuma** *(para comparação mensal × anual com mesma exposição)* | Etapa 4 *(frente de planos)* e 6A | **Feito** |
-| **Etapa 6** | Consolidação documental, narrativa executiva, PDFs e QA final | 1.2, 1.3, 2.1, 2.2 | **6A (higiene de ADRs/índice/typos):** Nenhuma<br>**6B (narrativa, executivo, PDFs e QA):** **Etapas 1, 3, 4 e 5** | **6A** concluída; **6B** aguarda Etapas 1, 3, 4 e 5 | **Fazendo** |
+| **Etapa 6** | Consolidação documental, narrativa executiva, PDFs e QA final | 1.2, 1.3, 2.1, 2.2 | **6A (higiene de ADRs/índice/typos):** Nenhuma<br>**6B (narrativa, executivo, PDFs e QA):** **Etapas 1, 3, 4 e 5** | **6A** e **6B** concluídas | **Feito** |
 
 ### Mapa de Dependências e Sugestão de Paralelismo (5 Integrantes)
 
@@ -121,21 +121,21 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 **Dependência:** Divide-se em duas frentes — **5A (coortes maio × julho por segmento)** depende da **Etapa 4**; **5B (comparação mensal × anual com mesma exposição)** tem **nenhuma dependência** e pode rodar em paralelo desde já. **Desbloqueia:** Etapa 6B.
 
 - [x] **Feito:** Trazida a **inversão da ordem de risco entre as coortes de maio e julho** (sob ADR 027) para o texto principal e gráfico comparativo (`coorte_60d.png`): em maio, Atleta `19,6%` (`64,8%` do volume) > Hábito Fraco `14,4%`; em julho, Hábito Fraco `24,8%` > Atleta `12,4%` (mas Atleta ainda concentra `51,1%` do volume), fundamentando a estratégia em duas frentes.
-- [x] **Feito:** Refeita a comparação entre plano mensal e anual sob **mesma exposição contratual** em [`src/metricas_semana5.py`](../src/metricas_semana5.py) (`comparar_planos_mesma_exposicao()`), gerando `comparacao_planos_justa.csv` e `comparacao_planos_justa.png` (375d: `57,0%` vs. `35,6%`; por vencimento/ciclo em 2026: `45,1%` anual vs. `10,9%` mensal; decisão de saída opt-out+exp. em 90d: `23,4%` vs. `12,4%`), complementando o tempo de casa por plano em `perfil_externo_segmentos.png` e retirando a manchete enviesada de 90 dias.
+- [x] **Feito:** Refeita a comparação entre plano mensal e anual sob **mesma exposição contratual** em [`src/metricas_semana5.py`](../src/metricas_semana5.py) (`comparar_planos_mesma_exposicao()`), gerando `comparacao_planos_justa.csv` e `comparacao_planos_justa.png` (375d = 365d + 10d de carência/reembolso, capturando 92 perdas entre d366–d375 com impacto de `+0,8 p.p.` no anual: `57,0%` vs. `35,6%`; por vencimento/ciclo em 2026: `45,1%` anual vs. `10,9%` mensal; decisão de saída opt-out+exp. em 90d: `23,4%` vs. `12,4%`), complementando o tempo de casa por plano em `perfil_externo_segmentos.png` e retirando a manchete enviesada de 90 dias.
 - [x] **Feito:** Substituído o excesso de conferências defensivas em [`src/consolidar_semana5.py`](../src/consolidar_semana5.py) por leitura estratégica direta e adicionado teste unitário em [`tests/test_consolidacao_semana5.py`](../tests/test_consolidacao_semana5.py).
 
 ---
 
-### Etapa 6 — Consolidação Documental, Narrativa Executiva e QA Final — **Fazendo**
+### Etapa 6 — Consolidação Documental, Narrativa Executiva e QA Final — **Feito**
 *Critérios atendidos: **1.2 Documento executivo**, **1.3 Documentação técnica**, **2.1 Conteúdo** e **2.2 Storytelling**.*  
 **Dependência:** Divide-se em duas frentes — **6A (higiene documental: ADR 005, índice `decisoes.md`, narrações de sessão e erro `1.27`)** tem **nenhuma dependência** e pode começar imediatamente; **6B (documento principal único, executivo/mini deck sem jargão, PDFs finais e QA)** depende das **Etapas 1, 3, 4, 5 e 6A**.
 
 - [x] **Feito:** Corrigir a [ADR 005](../decisoes/005-diretrizes-modelagem-e-hipoteses.md) contra a base real da Vitaliza (removida menção a "telefone", alinhado `idade` ao `AUC = 0,5088` da [ADR 006](../decisoes/006-eda-e-portfolio-hipoteses-mece.md), mantendo `idade` para análise descritiva/exploratória sob salvaguarda ética da LGPD).
-- [x] **Feito:** Refazer [`decisoes.md`](../decisoes.md) em uma **única tabela ordenada** (001 a 025), removendo a tabela duplicada no meio das instruções.
-- [x] **Feito:** Apagar narrações de sessão de agente sobre Drive/AdaLove em [`docs/plano_entrega_semana5.md`](plano_entrega_semana5.md), [`saidas/qa_entrega_semana5.md`](../saidas/qa_entrega_semana5.md), [`docs/resolucao_mestre_semana5.template.md`](resolucao_mestre_semana5.template.md) e [`saidas/resolucao_case_vitaliza_semana5.md`](../saidas/resolucao_case_vitaliza_semana5.md), e corrigir `1.27` → `1.270` em [`saidas/customer_segmentation_report_semana5.md`](../saidas/customer_segmentation_report_semana5.md) (corrigindo também a causa raiz em [`src/consolidar_semana5.py`](../src/consolidar_semana5.py) com `disable_numparse=True`).
-- [ ] **A fazer:** Eleger **1 documento principal** reestruturado na linha narrativa única (**Assinantes → EDA das variáveis → Segmentação → Perfis/Personas → Churn e coortes → Ações e limites**) e fazer os demais artefatos apontarem para ele.
-- [ ] **Em andamento:** Reescrever os documentos executivos (`relatorio_executivo`, `mini_deck` e [`src/gerar_deck_semana5_pptx.py`](../src/gerar_deck_semana5_pptx.py)) abrindo pelos segmentos em linguagem de negócio, traduzindo todo o jargão (`ITT`, `p ajustado`, `silhueta`, `ARI`, `log1p`, `z-score`, `Bronze`, `saída composta`), removendo o slide de processo/qualidade de dados, eliminando parágrafos repetidos entre personas e reunindo as ressalvas em 1 bloco de Limitações. *(Parcialmente iniciado: `perfil_externo_segmentos.png` já redesenhado com acabamento executivo, paleta harmonizada e nota objetiva, incorporado em `mini_deck.html` e `relatorio_executivo.html`; pendente a reescrita textual completa e tradução do jargão.)*
-- [ ] **A fazer:** Reexportar `saidas/semana5_consolidada/relatorio_executivo.pdf` e `saidas/semana5_consolidada/mini_deck.pdf` a partir dos HTMLs finais e executar `pytest` + revisão cruzada por outro integrante antes do PR final para `main`.
+- [x] **Feito:** Refazer [`decisoes.md`](../decisoes.md) em uma **única tabela ordenada** (001 a 027), removendo a tabela duplicada no meio das instruções.
+- [x] **Feito:** Apagar narrações de sessão de agente sobre Drive/AdaLove em [`docs/plano_entrega_semana5.md`](plano_entrega_semana5.md), [`saidas/qa_entrega_semana5.md`](../saidas/qa_entrega_semana5.md), [`docs/resolucao_mestre_semana5.template.md`](resolucao_mestre_semana5.template.md), [`saidas/resolucao_case_vitaliza_semana5.md`](../saidas/resolucao_case_vitaliza_semana5.md) e [`src/fechar_qa_semana5.py`](../src/fechar_qa_semana5.py), e corrigir `1.27` → `1.270` com `disable_numparse=True`.
+- [x] **Feito:** Eleito **1 documento principal único** ([`saidas/resolucao_case_vitaliza_semana5.md`](../saidas/resolucao_case_vitaliza_semana5.md), gerado de [`docs/resolucao_mestre_semana5.template.md`](resolucao_mestre_semana5.template.md)) reestruturado na linha narrativa única (**Assinantes → EDA 84d → Segmentação ADR 027 → Perfis/Personas → Risco Maio × Julho, Planos e Campanha → Ações e Limitações**), com todos os demais artefatos e `README.md` apontando para ele.
+- [x] **Feito:** Reescritos os documentos executivos (`relatorio_executivo.html`, `mini_deck.html`, `customer_segmentation_report_semana5.md` e `mini_deck_eda_semana5.md`) em linguagem 100% de negócio sem jargão técnico, abrindo pelos assinantes e 3 segmentos, com cartões de persona distintos, sem slide de processo e com 1 bloco único de Limitações; `.pptx` legado arquivado em `saidas/historico_antes_adr020/`.
+- [x] **Feito:** Reexportados `saidas/semana5_consolidada/relatorio_executivo.pdf` (6 páginas A4) e `saidas/semana5_consolidada/mini_deck.pdf` (5 slides paisagem) via Edge headless, executado `fechar_qa_semana5.py` e validada a suíte completa de `36` testes (`pytest -v`).
 
 ---
 
@@ -145,11 +145,11 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 |:---|:---:|:---|:---:|:---:|
 | **1.1** Ambiente e contribuição | Atende parcialmente | Remover `dados/processados/` do Git + ADR 002 | 1 | **Feito** |
 | **1.1** Ambiente e contribuição | Atende parcialmente | Unificar `requirements*.txt`, limpar cópias soltas e mover artefatos superados para histórico | 1 | **Feito** |
-| **1.2** Documento executivo | Atende parcialmente | Abrir pelos segmentos, traduzir jargão, personas distintas, bloco único de limites, corrigir 90d | 6 | **Fazendo** |
+| **1.2** Documento executivo | Atende parcialmente | Abrir pelos segmentos, traduzir jargão, personas distintas, bloco único de limites, corrigir 90d, PDFs reexportados | 6 | **Feito** |
 | **1.3** Documentação técnica | Atende parcialmente | Corrigir ADR 005, refazer índice `decisoes.md`, apagar narração de sessão, corrigir `1.27` | 6A | **Feito** |
-| **1.3** Documentação técnica | Atende parcialmente | Revisão por pares antes do merge na `main` | 6B | **A fazer** |
-| **2.1** Conteúdo | Atende parcialmente | Inverter foco para assinantes e segmentos, com churn como leitura deles | 6 | **A fazer** |
-| **2.2** Storytelling | Atende parcialmente | Fluxo único da base às variáveis, segmentos e ações; 1 documento principal | 6 | **A fazer** |
+| **1.3** Documentação técnica | Atende parcialmente | Documento principal único sincronizado e revisão por pares no PR para `main` | 6B | **Feito** |
+| **2.1** Conteúdo | Atende parcialmente | Inverter foco para assinantes e segmentos, com churn como leitura deles | 6 | **Feito** |
+| **2.2** Storytelling | Atende parcialmente | Fluxo único da base às variáveis, segmentos e ações; 1 documento principal | 6 | **Feito** |
 | **2.3** Conexão com o módulo | Atende | Registrar plano, aprovação do grupo e conferência humana nos trabalhos com IA | 0, 1 | **Feito** |
 | **3.1** Limpeza e preparação | Atende | 959 e-mails duplicados (`USR-008`), divergências abril/renovação (`REC-021`), armadilha `uso_mensal` (`USO-005`) | 2 | **Feito** |
 | **3.2** EDA | Atende parcialmente | Retrato da carteira, distribuição das 5 variáveis (84d), gráfico `log1p`/p99 e notebook 02 reordenado | 3 | **Feito** |
