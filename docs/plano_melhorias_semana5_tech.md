@@ -20,7 +20,7 @@
 |:---:|:---|:---:|:---|:---|:---:|
 | **Etapa 0** | Formalização deste plano e rastreabilidade em `docs/` | 1.1, 2.3 | Nenhuma | — | **Feito** |
 | **Etapa 1** | Saneamento do repositório, privacidade (PII), requisitos e governança Git | 1.1, 2.3 | Nenhuma | Etapas 2 e 6A (higiene documental) | **Feito** |
-| **Etapa 2** | Pendências de limpeza e engenharia de dados | 3.1 | Nenhuma *(recomendado alinhar `requirements.txt` da Etapa 1 para rodar `pytest`)* | Etapas 1 e 6A (higiene documental) | **A fazer** |
+| **Etapa 2** | Pendências de limpeza e engenharia de dados | 3.1 | Nenhuma *(recomendado alinhar `requirements.txt` da Etapa 1 para rodar `pytest`)* | Etapas 1 e 6A (higiene documental) | **Feito** |
 | **Etapa 3** | EDA da carteira de assinantes e das variáveis do K-Means | 3.2 | **Etapa 2** *(para consolidar números sobre a Prata atualizada)* | Etapa 1 e 6A *(esboço já pode iniciar)* | **A fazer** |
 | **Etapa 4** | Refinamento técnico da segmentação, robustez e caracterização completa | 3.3, 3.4 | **Etapa 3** + decisão do grupo sobre população | Etapa 5B *(comparação justa de planos)* e 6A | **Feito** |
 | **Etapa 5** | Interpretação de risco, inversão maio × julho e comparação justa de planos | 3.5 | **Etapa 4** *(para coortes maio × julho por segmento)*; **Nenhuma** *(para comparação mensal × anual com mesma exposição)* | Etapa 4 *(frente de planos)* e 6A | **Fazendo** |
@@ -79,14 +79,14 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 
 ---
 
-### Etapa 2 — Pendências de Limpeza e Engenharia de Dados — **A fazer**
+### Etapa 2 — Pendências de Limpeza e Engenharia de Dados — **Feito**
 *Critério atendido: **3.1 Aplicação das técnicas de limpeza e preparação dos dados**.*  
 **Dependência:** **Nenhuma** (pode rodar em paralelo às Etapas 1, 5B e 6A; recomenda-se unificar `requirements.txt` na Etapa 1 para rodar `pytest`). **Desbloqueia:** Etapa 3 (EDA sobre a Prata atualizada).
 
-- [ ] **A fazer:** Implementar regra `USR-008` em [`src/limpeza_qualidade_dados.py`](../src/limpeza_qualidade_dados.py) para identificar e tratar os **959 pares (1.918 contas)** com o mesmo e-mail variando apenas maiúsculas/minúsculas, criando `flag_email_duplicado` e `id_pessoa_canonico`, e medir o impacto em contagens e segmentação.
-- [ ] **A fazer:** Fechar em [`src/auditar_divergencias_semana5.py`](../src/auditar_divergencias_semana5.py) a investigação das **divergências de abril** (1.158 expirações vs. 1.154 no enunciado) e das **5 divergências de renovação** (renovações após desligamento sem evento explícito de religamento), explicando quantitativamente o efeito no churn.
-- [ ] **A fazer:** Registrar explicitamente no [`docs/registro_limpeza_tratamento_dados.md`](registro_limpeza_tratamento_dados.md) a regra `USR-008`, o fechamento de `REC-021` e a **armadilha da tabela `uso_mensal`** (que não inclui treinos de relógios Garmin/Apple Health).
-- [ ] **A fazer:** Adicionar testes unitários correspondentes em [`tests/test_limpeza_qualidade_dados.py`](../tests/test_limpeza_qualidade_dados.py).
+- [x] **Feito:** Implementada regra `USR-008` (`identificar_emails_duplicados()`) em [`src/limpeza_qualidade_dados.py`](../src/limpeza_qualidade_dados.py) para os **959 pares (1.918 contas)** com e-mail duplicado case-insensitive, criando `email_normalizado`, `flag_email_duplicado` e `id_pessoa_canonico` (`0` pares com ambas contas ativas em 30/09/2026 — impacto nulo nos `14.753` ativos e na segmentação).
+- [x] **Feito:** Fechada em [`src/auditar_divergencias_semana5.py`](../src/auditar_divergencias_semana5.py) a investigação de **abril** (`1.160` UTC − `3` + `1` = `1.158`, diferença de `4` casos / `0,03 p.p.` vs. `1.154`, ambos `8,1%`) e das **5 divergências de renovação** (`0,03%` dos ativos; todas com `renovacao` bem-sucedida após o último desligamento, 4 com toggles invertidos no mesmo dia).
+- [x] **Feito:** Registradas no [`docs/registro_limpeza_tratamento_dados.md`](registro_limpeza_tratamento_dados.md) a regra `USR-008`, o fechamento quantitativo de `REC-021` e a armadilha `USO-005` da tabela `uso_mensal` (omissão de treinos de relógios Garmin/Apple Health).
+- [x] **Feito:** Adicionado teste unitário para `USR-008` em [`tests/test_limpeza_qualidade_dados.py`](../tests/test_limpeza_qualidade_dados.py).
 
 ---
 
@@ -151,7 +151,7 @@ Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões
 | **2.1** Conteúdo | Atende parcialmente | Inverter foco para assinantes e segmentos, com churn como leitura deles | 6 | **A fazer** |
 | **2.2** Storytelling | Atende parcialmente | Fluxo único da base às variáveis, segmentos e ações; 1 documento principal | 6 | **A fazer** |
 | **2.3** Conexão com o módulo | Atende | Registrar plano, aprovação do grupo e conferência humana nos trabalhos com IA | 0, 1 | **Feito** |
-| **3.1** Limpeza e preparação | Atende | 959 e-mails duplicados, divergências abril/renovação, armadilha `uso_mensal` no registro | 2 | **A fazer** |
+| **3.1** Limpeza e preparação | Atende | 959 e-mails duplicados (`USR-008`), divergências abril/renovação (`REC-021`), armadilha `uso_mensal` (`USO-005`) | 2 | **Feito** |
 | **3.2** EDA | Atende parcialmente | Retrato da carteira, distribuição das 5 variáveis (84d), gráfico `log1p`/p99 | 3 | **A fazer** |
 | **3.3** Técnicas de segmentação | Atende | Redundância frequência, `pct_ar_livre` de inativos, `k=2`/`k=5` + gráfico, robustez (`n>=50`) + ADR 027 | 4 | **Feito** |
 | **3.4** Caracterização dos segmentos | Atende parcialmente | Trocar nome para **Praticante Indoor Regular** + ADR 025 | 4 | **Feito** |
