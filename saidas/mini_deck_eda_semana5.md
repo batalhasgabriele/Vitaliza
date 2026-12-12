@@ -12,11 +12,11 @@ O churn mensal subiu de 5,68% em 2025 para 6,68% em jan–set/2026; a série nã
 
 Os grupos descrevem comportamento; não são tipos humanos fixos nem scores de risco.
 
-| Perfil                |   Ativos |   Provisórios |
-|:----------------------|---------:|--------------:|
-| Atleta ao Ar Livre    |    6.797 |           524 |
-| Treino em Casa Guiado |    5.109 |           387 |
-| Hábito Fraco          |    2.847 |           208 |
+| Perfil                    |   Ativos |   Provisórios |
+|:--------------------------|---------:|--------------:|
+| Atleta ao Ar Livre        |    6.797 |           524 |
+| Praticante Indoor Regular |    5.109 |           387 |
+| Hábito Fraco              |    2.847 |           208 |
 
 ![Três perfis para orientar a retenção](semana5_consolidada/personas.png)
 
@@ -47,12 +47,12 @@ O alvo inclui perda de acesso ou renovação desligada, entre quem renovava no i
 
 A leitura é histórica, sob as campanhas do período; não é previsão para setembro nem efeito causal.
 
-| Perfil                |   Pessoas | Taxa (%)   | Cobertura das saídas (%)   |
-|:----------------------|----------:|:-----------|:---------------------------|
-| Atleta ao Ar Livre    |     5.957 | 12,25      | 49,73                      |
-| Treino em Casa Guiado |     4.458 | 9,80       | 29,77                      |
-| Hábito Fraco          |     1.27  | 23,70      | 20,50                      |
-| Base                  |    11.685 | 12,56      | 100,00                     |
+| Perfil                    |   Pessoas | Taxa (%)   | Cobertura das saídas (%)   |
+|:--------------------------|----------:|:-----------|:---------------------------|
+| Atleta ao Ar Livre        |     5.957 | 12,25      | 49,73                      |
+| Praticante Indoor Regular |     4.458 | 9,80       | 29,77                      |
+| Hábito Fraco              |     1.27  | 23,70      | 20,50                      |
+| Base                      |    11.685 | 12,56      | 100,00                     |
 
 ![Hábito fraco concentra maior taxa, mas não todas as saídas](semana5_consolidada/coorte_60d.png)
 

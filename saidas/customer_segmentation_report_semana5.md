@@ -8,11 +8,11 @@ A série mensal reconstruída observa médias de 5,68% em 2025 e 6,68% em jan–
 
 Cinco atributos: intenção de dias/semana, treinos por mês observado, regularidade, diversidade e proporção ao ar livre. Janela de 84 dias até cada corte; somente atividade dentro da assinatura. Mediana/P99/log1p/z-score são ajustados sem churn. Pessoas com menos de 30 dias são classificadas provisoriamente, mas permanecem nas contagens e desfechos.
 
-| Perfil                |   Ativos |   Provisórios | Receita equivalente (R$/mês)   |
-|:----------------------|---------:|--------------:|:-------------------------------|
-| Atleta ao Ar Livre    |    6.797 |           524 | 193.706,80                     |
-| Treino em Casa Guiado |    5.109 |           387 | 147.295,52                     |
-| Hábito Fraco          |    2.847 |           208 | 64.548,77                      |
+| Perfil                    |   Ativos |   Provisórios | Receita equivalente (R$/mês)   |
+|:--------------------------|---------:|--------------:|:-------------------------------|
+| Atleta ao Ar Livre        |    6.797 |           524 | 193.706,80                     |
+| Praticante Indoor Regular |    5.109 |           387 | 147.295,52                     |
+| Hábito Fraco              |    2.847 |           208 | 64.548,77                      |
 
 ![Retenção: segmentar, medir e testar](semana5_consolidada/personas.png)
 
@@ -34,9 +34,9 @@ Evidência abaixo: carteira de setembro. A comparação de saída usa outra popu
 
 
 
-## Treino em Casa Guiado
+## Praticante Indoor Regular
 
-Contexto: Treinos registrados predominantemente em ambiente fechado; o nome da persona não prova uso de orientação guiada.
+Contexto: Treinos registrados predominantemente em ambiente fechado, com alta frequência e regularidade.
 
 Conflito e limite: Hipótese: conteúdo pouco relevante ou dificuldade de encaixar a rotina pode reduzir a continuidade. A modalidade observada, sozinha, não comprova essas causas.
 
@@ -76,12 +76,12 @@ Maio ajusta transformações e K-Means; julho usa o modelo congelado antes de ob
 
 Campanha primária: todos os sorteados em 10/08, expiração no intervalo [10/08,09/09). ICs não simultâneos; p ajustado para três comparações. Não significância não comprova ausência de efeito. Sensibilidades por plano, 51 dias e saída composta constam nas tabelas e têm correção separada para múltiplas comparações.
 
-| Perfil                |   Pessoas |   Saídas | Taxa (%)   | IC95 inferior   | IC95 superior   | Cobertura das saídas (%)   |
-|:----------------------|----------:|---------:|:-----------|:----------------|:----------------|:---------------------------|
-| Atleta ao Ar Livre    |     5.957 |  730     | 12,25      | 11,45           | 13,11           | 49,73                      |
-| Treino em Casa Guiado |     4.458 |  437     | 9,80       | 8,96            | 10,71           | 29,77                      |
-| Hábito Fraco          |     1.27  |  301     | 23,70      | 21,44           | 26,12           | 20,50                      |
-| Base                  |    11.685 |    1.468 | 12,56      | 11,97           | 13,18           | 100,00                     |
+| Perfil                    |   Pessoas |   Saídas | Taxa (%)   | IC95 inferior   | IC95 superior   | Cobertura das saídas (%)   |
+|:--------------------------|----------:|---------:|:-----------|:----------------|:----------------|:---------------------------|
+| Atleta ao Ar Livre        |     5.957 |  730     | 12,25      | 11,45           | 13,11           | 49,73                      |
+| Praticante Indoor Regular |     4.458 |  437     | 9,80       | 8,96            | 10,71           | 29,77                      |
+| Hábito Fraco              |     1.270 |  301     | 23,70      | 21,44           | 26,12           | 20,50                      |
+| Base                      |    11.685 |    1.468 | 12,56      | 11,97           | 13,18           | 100,00                     |
 
 ![Evidência histórica e campanha](semana5_consolidada/coorte_60d.png)
 

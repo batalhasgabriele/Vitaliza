@@ -1,0 +1,161 @@
+# Plano de Melhorias — Feedback de Tecnologia (Semana 5)
+
+**Fonte do feedback:** [`instrucoes-case/Feedback_Semana5_Tech.md`](../instrucoes-case/Feedback_Semana5_Tech.md) (Nota parcial: **6,50 / 10,00**)  
+**Branch de trabalho:** `dev` (merge para `main` apenas via PR revisado por outro integrante após aprovação do grupo)  
+**Última atualização:** 12/12/2026  
+
+---
+
+## Legenda de Status
+
+- **Feito** — Concluído, validado e propagado nos arquivos impactados.
+- **Fazendo** — Etapa em andamento (parte dos itens concluída, restante pendente).
+- **A fazer** — Ainda não iniciado ou aguardando decisão do grupo.
+
+---
+
+## Painel Resumo das Etapas e Dependências
+
+| Etapa | Foco Principal | Critérios | Depende de | Pode rodar em paralelo com | Status |
+|:---:|:---|:---:|:---|:---|:---:|
+| **Etapa 0** | Formalização deste plano e rastreabilidade em `docs/` | 1.1, 2.3 | Nenhuma | — | **Feito** |
+| **Etapa 1** | Saneamento do repositório, privacidade (PII), requisitos e governança Git | 1.1, 2.3 | Nenhuma | Etapas 2 e 6A (higiene documental) | **Fazendo** |
+| **Etapa 2** | Pendências de limpeza e engenharia de dados | 3.1 | Nenhuma *(recomendado alinhar `requirements.txt` da Etapa 1 para rodar `pytest`)* | Etapas 1 e 6A (higiene documental) | **A fazer** |
+| **Etapa 3** | EDA da carteira de assinantes e das variáveis do K-Means | 3.2 | **Etapa 2** *(para consolidar números sobre a Prata atualizada)* | Etapa 1 e 6A *(esboço já pode iniciar)* | **A fazer** |
+| **Etapa 4** | Refinamento técnico da segmentação, robustez e caracterização completa | 3.3, 3.4 | **Etapa 3** + decisão do grupo sobre população | Etapa 5B *(comparação justa de planos)* e 6A | **Fazendo** |
+| **Etapa 5** | Interpretação de risco, inversão maio × julho e comparação justa de planos | 3.5 | **Etapa 4** *(para coortes maio × julho por segmento)*; **Nenhuma** *(para comparação mensal × anual com mesma exposição)* | Etapa 4 *(frente de planos)* e 6A | **A fazer** |
+| **Etapa 6** | Consolidação documental, narrativa executiva, PDFs e QA final | 1.2, 1.3, 2.1, 2.2 | **6A (higiene de ADRs/índice/typos):** Nenhuma<br>**6B (narrativa, executivo, PDFs e QA):** **Etapas 1, 3, 4 e 5** | **6A** concluída; **6B** aguarda Etapas 1, 3, 4 e 5 | **Fazendo** |
+
+### Mapa de Dependências e Sugestão de Paralelismo (5 Integrantes)
+
+```mermaid
+flowchart TD
+    E1["Etapa 1\nAmbiente, Requisitos e Git\n(Independente)"]
+    E2["Etapa 2\nLimpeza e Divergências (3.1)\n(Independente)"]
+    E6A["Etapa 6A\nHigiene Documental: ADR 005,\nÍndice decisoes.md, Typos\n(Independente)"]
+    E5B["Etapa 5B\nComparação Justa Mensal × Anual\n(Independente)"]
+
+    E2 --> E3["Etapa 3\nEDA Carteira e Variáveis K-Means (3.2)"]
+    E3 --> E4["Etapa 4\nRefinamento K-Means, Robustez\ne Caracterização (3.3 e 3.4)"]
+    E4 --> E5A["Etapa 5A\nCoortes Maio × Julho\npor Segmento (3.5)"]
+
+    E1 --> E6B["Etapa 6B\nDocumento Principal, Executivo,\nMini Deck, PDFs e QA Final"]
+    E3 --> E6B
+    E4 --> E6B
+    E5A --> E6B
+    E5B --> E6B
+    E6A --> E6B
+```
+
+> **Como dividir entre o grupo agora sem bloqueio:** até **4 frentes podem rodar simultaneamente desde já** — (1) **Etapa 1** (ambiente/requisitos/organização de `saidas/`), (2) **Etapa 2** (e-mails duplicados + divergências abril/renovação + registro `uso_mensal`), (3) **Etapa 5B** (comparação justa mensal × anual com mesma exposição) e (4) **Etapa 6A** (ADR 005, índice `decisoes.md`, remoção de narrações de sessão e erro `1.27`). Assim que a Etapa 2 fechar, libera o caminho crítico **Etapa 3 → Etapa 4 → Etapa 5A → Etapa 6B**.
+
+---
+
+## Decisões Pendentes de Alinhamento com o Grupo
+
+Para corrigir os apontamentos dos critérios **1.1** e **2.3** (evitar decisões unilaterais sem registro de discussão do time):
+
+1. **Histórico antigo do Git (`git filter-repo`):** já removemos `dados/processados/` do rastreamento atual, mas a decisão de reescrever o histórico antigo (ou alterar a visibilidade do repositório) será tomada **em conjunto com o grupo**.
+2. **População da segmentação (precisa ser discutido com o grupo):** decidir em conjunto se mantemos a população de pagantes ativos na janela de 84 dias (ADR 020) com as correções técnicas de redundância e zeros, ou se adotamos/reabrimos a proposta da base inteira (ponto 1 da revisão da Lorena), registrando a decisão em ADR antes de executar o refinamento da Etapa 4.
+3. **Divisão de frentes e revisão cruzada:** distribuir explicitamente as etapas pendentes entre os **5 integrantes** (garantindo entregas próprias de Antonio e Lorena Sapori) e exigir revisão de PR por quem não o abriu antes de qualquer merge.
+
+---
+
+## Detalhamento por Etapa
+
+### Etapa 0 — Formalização do Plano na Pasta `docs/` — **Feito**
+- [x] **Feito:** Consolidar os 11 critérios do feedback em etapas sequenciais e salvar em [`docs/plano_melhorias_semana5_tech.md`](plano_melhorias_semana5_tech.md).
+
+---
+
+### Etapa 1 — Saneamento do Repositório, Privacidade (PII) e Ambiente — **Fazendo**
+*Critérios atendidos: **1.1 Ambiente e contribuição** e **2.3 Conexão com o módulo (uso de IA)**.*  
+**Dependência:** **Nenhuma** (pode ser executada imediatamente em paralelo às Etapas 2, 5B e 6A). **Desbloqueia:** `pytest`/ambiente padronizado para validação da Etapa 2 em diante e fechamento da Etapa 6B.
+
+- [x] **Feito:** Remover `dados/processados/` do rastreamento atual do Git (`git rm -r --cached dados/processados/`, 23 arquivos / 147,12 MB preservados apenas localmente), adicionar `dados/processados/` ao [`.gitignore`](../.gitignore) e atualizar a [ADR 002](../decisoes/002-governanca-seguranca-repositorio.md) em conformidade com `GOV-004` e [`README.md`](../README.md).
+- [ ] **A fazer (Decisão em grupo):** Decidir com o time se haverá limpeza do histórico antigo do Git (`git filter-repo`) e/ou mudança de visibilidade do repositório.
+- [ ] **A fazer:** Eliminar cópias locais duplicadas soltas na raiz de `dados/processados/` mantendo apenas a estrutura oficial `prata/` e `ouro/` gerada pelo pipeline.
+- [ ] **A fazer:** Unificar `requirements.txt`, `requirements-data.txt` e `requirements-notebooks.txt` em um único `requirements.txt` limpo e testado no `.venv` (incluindo `pytest`, `tabulate`, `scikit-learn`, `jupyterlab`, etc.) e atualizar referências no `README.md` e em `src/validar_portabilidade_semana5.py`.
+- [ ] **A fazer:** Mover artefatos superados que ficaram ao lado dos vigentes (ex.: `saidas/curva_sobrevivencia_lifetime.png`) para `saidas/historico_antes_adr020/`.
+- [ ] **A fazer:** Registrar a divisão de frentes entre os 5 integrantes e aplicar a regra de PR revisado por outro integrante (sem self-merge) + registro de aprovação humana em trabalho assistido por IA.
+
+---
+
+### Etapa 2 — Pendências de Limpeza e Engenharia de Dados — **A fazer**
+*Critério atendido: **3.1 Aplicação das técnicas de limpeza e preparação dos dados**.*  
+**Dependência:** **Nenhuma** (pode rodar em paralelo às Etapas 1, 5B e 6A; recomenda-se unificar `requirements.txt` na Etapa 1 para rodar `pytest`). **Desbloqueia:** Etapa 3 (EDA sobre a Prata atualizada).
+
+- [ ] **A fazer:** Implementar regra `USR-008` em [`src/limpeza_qualidade_dados.py`](../src/limpeza_qualidade_dados.py) para identificar e tratar os **959 pares (1.918 contas)** com o mesmo e-mail variando apenas maiúsculas/minúsculas, criando `flag_email_duplicado` e `id_pessoa_canonico`, e medir o impacto em contagens e segmentação.
+- [ ] **A fazer:** Fechar em [`src/auditar_divergencias_semana5.py`](../src/auditar_divergencias_semana5.py) a investigação das **divergências de abril** (1.158 expirações vs. 1.154 no enunciado) e das **5 divergências de renovação** (renovações após desligamento sem evento explícito de religamento), explicando quantitativamente o efeito no churn.
+- [ ] **A fazer:** Registrar explicitamente no [`docs/registro_limpeza_tratamento_dados.md`](registro_limpeza_tratamento_dados.md) a regra `USR-008`, o fechamento de `REC-021` e a **armadilha da tabela `uso_mensal`** (que não inclui treinos de relógios Garmin/Apple Health).
+- [ ] **A fazer:** Adicionar testes unitários correspondentes em [`tests/test_limpeza_qualidade_dados.py`](../tests/test_limpeza_qualidade_dados.py).
+
+---
+
+### Etapa 3 — EDA da Carteira de Assinantes e das Variáveis do K-Means — **A fazer**
+*Critério atendido: **3.2 Análise exploratória de dados**.*  
+**Dependência:** **Etapa 2** (para fechar os números finais sobre a camada Prata tratada com `USR-008` e divergências resolvidas). **Desbloqueia:** Etapa 4 (justificativa empírica das variáveis e transformações do K-Means) e Etapa 6B.
+
+- [ ] **A fazer:** Criar o retrato descritivo completo da carteira de assinantes (plano, canal de cobrança, aquisição, idade, região, uso de relógio e tempo de casa) antes de comparar ativos vs. cancelados.
+- [ ] **A fazer:** Explorar as **5 variáveis do K-Means** na mesma população e na mesma janela de 84 dias em que são agrupadas (distribuições, assimetrias, extremos, correlações e massa de zeros de quem não treinou).
+- [ ] **A fazer:** Gerar e incluir o **gráfico Antes × Depois de `log1p` e corte `p99`** justificando visualmente por que as transformações são necessárias.
+- [ ] **A fazer:** Atualizar [`notebooks/02_eda_e_hipoteses.ipynb`](../notebooks/02_eda_e_hipoteses.ipynb) seguindo a ordem narrativa: carteira → variáveis da segmentação → transformações → padrões de churn e marcos de 2026.
+
+---
+
+### Etapa 4 — Refinamento Técnico da Segmentação e Caracterização Completa — **Fazendo**
+*Critérios atendidos: **3.3 Aplicação das técnicas de segmentação** e **3.4 Caracterização dos segmentos e contexto de negócio**.*  
+**Dependência:** **Etapa 3** (exploração das variáveis e transformações) + **decisão em grupo sobre população** (84 dias ativos vs. base inteira). **Desbloqueia:** Etapa 5A (coortes maio × julho por segmento) e Etapa 6B (personas, documento principal e executivo).
+
+- [x] **Feito:** Substituir o nome **"Treino em Casa Guiado"** por **"Praticante Indoor Regular"** em [`src/consolidar_semana5.py`](../src/consolidar_semana5.py), [`src/personas_k3_deck.py`](../src/personas_k3_deck.py), saídas consolidadas (CSVs, PNGs, HTMLs e relatórios Markdown vigentes), templates e guias, com registro formal na [ADR 025](../decisoes/025-renomeacao-segmento-praticante-indoor-regular.md) e em [`decisoes.md`](../decisoes.md).
+- [ ] **A fazer (Decisão em grupo):** Discutir e definir em conjunto se mantemos a população de pagantes ativos na janela de 84 dias (ADR 020) com as correções técnicas abaixo ou se adotamos a base inteira (proposta da revisão anterior), registrando a decisão em ADR antes de refazer o modelo.
+- [ ] **A fazer:** Rever a redundância entre `treinos_mes` e `regularidade` (peso duplo da frequência) e quantificar o que `dias_semana_pretendidos` e `n_modalidades` acrescentam (avaliando também unificação `hiit`+`funcional`).
+- [ ] **A fazer:** Corrigir a atribuição de `pct_ar_livre = 0%` para quem não treinou na janela (marcando ausência de treino ou retirando inativos do cálculo da proporção ao ar livre).
+- [ ] **A fazer:** Explicar explicitamente o que `k = 2` e `k = 5` separam e incluir o **gráfico de cotovelo + silhueta + Davies-Bouldin** na entrega.
+- [ ] **A fazer:** Refazer o **teste de robustez completo** comparando escalonadores (`StandardScaler`, `RobustScaler`, `MinMaxScaler`), com/sem `log1p`, múltiplas sementes e **aumentando o número de reamostragens (bootstrap)** de 5 para `>= 50`.
+- [ ] **A fazer:** Enriquecer a caracterização de cada segmento com **variáveis externas ao modelo** (plano, canal, aquisição, tempo de casa, objetivo do onboarding, idade, região, uso de relógio, modalidade principal), evidenciando **o que diferencia e o que não diferencia** os grupos.
+- [ ] **A fazer:** Conectar cada segmento a decisões de **produto, conteúdo e comunicação**, além de retenção, e atualizar [`notebooks/03_segmentacao_clusters.ipynb`](../notebooks/03_segmentacao_clusters.ipynb).
+
+---
+
+### Etapa 5 — Interpretação de Risco, Coortes (Maio × Julho) e Comparação Justa de Planos — **A fazer**
+*Critério atendido: **3.5 Interpretação dos resultados e insights**.*  
+**Dependência:** Divide-se em duas frentes — **5A (coortes maio × julho por segmento)** depende da **Etapa 4**; **5B (comparação mensal × anual com mesma exposição)** tem **nenhuma dependência** e pode rodar em paralelo desde já. **Desbloqueia:** Etapa 6B.
+
+- [ ] **A fazer:** Trazer a **inversão da ordem de risco entre as coortes de maio e julho** para o texto principal e gráficos (maio: Atleta 19,7% vs. Hábito Fraco 14,8%, com 64% das saídas no Atleta; julho: Hábito Fraco 23,7% vs. Atleta 12,3%) explicando o que isso muda na priorização.
+- [ ] **A fazer:** Refazer a comparação entre plano mensal e anual sob **mesma exposição contratual**, retirando a manchete enviesada de "28,5% vs. 0,9% em 90 dias".
+- [ ] **A fazer:** Substituir o excesso de conferências defensivas ao longo do texto por leitura estratégica clara do que cada segmento significa para a Vitaliza.
+
+---
+
+### Etapa 6 — Consolidação Documental, Narrativa Executiva e QA Final — **Fazendo**
+*Critérios atendidos: **1.2 Documento executivo**, **1.3 Documentação técnica**, **2.1 Conteúdo** e **2.2 Storytelling**.*  
+**Dependência:** Divide-se em duas frentes — **6A (higiene documental: ADR 005, índice `decisoes.md`, narrações de sessão e erro `1.27`)** tem **nenhuma dependência** e pode começar imediatamente; **6B (documento principal único, executivo/mini deck sem jargão, PDFs finais e QA)** depende das **Etapas 1, 3, 4, 5 e 6A**.
+
+- [x] **Feito:** Corrigir a [ADR 005](../decisoes/005-diretrizes-modelagem-e-hipoteses.md) contra a base real da Vitaliza (removida menção a "telefone", alinhado `idade` ao `AUC = 0,5088` da [ADR 006](../decisoes/006-eda-e-portfolio-hipoteses-mece.md), mantendo `idade` para análise descritiva/exploratória sob salvaguarda ética da LGPD).
+- [x] **Feito:** Refazer [`decisoes.md`](../decisoes.md) em uma **única tabela ordenada** (001 a 025), removendo a tabela duplicada no meio das instruções.
+- [x] **Feito:** Apagar narrações de sessão de agente sobre Drive/AdaLove em [`docs/plano_entrega_semana5.md`](plano_entrega_semana5.md), [`saidas/qa_entrega_semana5.md`](../saidas/qa_entrega_semana5.md), [`docs/resolucao_mestre_semana5.template.md`](resolucao_mestre_semana5.template.md) e [`saidas/resolucao_case_vitaliza_semana5.md`](../saidas/resolucao_case_vitaliza_semana5.md), e corrigir `1.27` → `1.270` em [`saidas/customer_segmentation_report_semana5.md`](../saidas/customer_segmentation_report_semana5.md) (corrigindo também a causa raiz em [`src/consolidar_semana5.py`](../src/consolidar_semana5.py) com `disable_numparse=True`).
+- [ ] **A fazer:** Eleger **1 documento principal** reestruturado na linha narrativa única (**Assinantes → EDA das variáveis → Segmentação → Perfis/Personas → Churn e coortes → Ações e limites**) e fazer os demais artefatos apontarem para ele.
+- [ ] **A fazer:** Reescrever os documentos executivos (`relatorio_executivo`, `mini_deck` e [`src/gerar_deck_semana5_pptx.py`](../src/gerar_deck_semana5_pptx.py)) abrindo pelos segmentos em linguagem de negócio, traduzindo todo o jargão (`ITT`, `p ajustado`, `silhueta`, `ARI`, `log1p`, `z-score`, `Bronze`, `saída composta`), removendo o slide de processo/qualidade de dados, eliminando parágrafos repetidos entre personas e reunindo as ressalvas em 1 bloco de Limitações.
+- [ ] **A fazer:** Reexportar `saidas/semana5_consolidada/relatorio_executivo.pdf` e `saidas/semana5_consolidada/mini_deck.pdf` a partir dos HTMLs finais e executar `pytest` + revisão cruzada por outro integrante antes do PR final para `main`.
+
+---
+
+## Rastreabilidade Completa (Feedback → Plano)
+
+| Critério | Conceito Atual | Ação no Plano | Etapa | Status |
+|:---|:---:|:---|:---:|:---:|
+| **1.1** Ambiente e contribuição | Atende parcialmente | Remover `dados/processados/` do Git + ADR 002 | 1 | **Feito** |
+| **1.1** Ambiente e contribuição | Atende parcialmente | Unificar `requirements*.txt`, limpar cópias/superados, PRs revisados e frentes dos 5 integrantes | 1 | **A fazer** |
+| **1.2** Documento executivo | Atende parcialmente | Abrir pelos segmentos, traduzir jargão, personas distintas, bloco único de limites, corrigir 90d | 6 | **A fazer** |
+| **1.3** Documentação técnica | Atende parcialmente | Corrigir ADR 005, refazer índice `decisoes.md`, apagar narração de sessão, corrigir `1.27` | 6A | **Feito** |
+| **1.3** Documentação técnica | Atende parcialmente | Revisão por pares antes do merge na `main` | 6B | **A fazer** |
+| **2.1** Conteúdo | Atende parcialmente | Inverter foco para assinantes e segmentos, com churn como leitura deles | 6 | **A fazer** |
+| **2.2** Storytelling | Atende parcialmente | Fluxo único da base às variáveis, segmentos e ações; 1 documento principal | 6 | **A fazer** |
+| **2.3** Conexão com o módulo | Atende | Registrar plano, aprovação do grupo e conferência humana nos trabalhos com IA | 0, 1 | **Fazendo** |
+| **3.1** Limpeza e preparação | Atende | 959 e-mails duplicados, divergências abril/renovação, armadilha `uso_mensal` no registro | 2 | **A fazer** |
+| **3.2** EDA | Atende parcialmente | Retrato da carteira, distribuição das 5 variáveis (84d), gráfico `log1p`/p99 | 3 | **A fazer** |
+| **3.3** Técnicas de segmentação | Atende | Redundância frequência, `pct_ar_livre` de inativos, `k=2`/`k=5` + gráfico, robustez (`n>=50`) | 4 | **A fazer** |
+| **3.4** Caracterização dos segmentos | Atende parcialmente | Trocar nome para **Praticante Indoor Regular** + ADR 025 | 4 | **Feito** |
+| **3.4** Caracterização dos segmentos | Atende parcialmente | Variáveis externas, o que diferencia vs. não diferencia, ações de produto/conteúdo/comunicação | 4 | **A fazer** |
+| **3.5** Interpretação e insights | Atende parcialmente | Inversão maio × julho no texto principal, comparação de planos com mesma exposição | 5 | **A fazer** |

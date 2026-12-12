@@ -31,7 +31,7 @@ OUT = ROOT / "saidas/semana5_consolidada"
 TAB = OUT / "tabelas"
 CORTE = pd.Timestamp("2026-09-30 23:59:59")
 COLS = ["dias_semana_pretendidos", "treinos_mes", "regularidade", "n_modalidades", "pct_ar_livre"]
-NOMES = ["Atleta ao Ar Livre", "Treino em Casa Guiado", "Hábito Fraco"]
+NOMES = ["Atleta ao Ar Livre", "Praticante Indoor Regular", "Hábito Fraco"]
 
 
 def ler(nome):
@@ -273,7 +273,7 @@ def apresentacao(df):
 
 
 def tabela(df):
-    return apresentacao(df).to_markdown(index=False)
+    return apresentacao(df).to_markdown(index=False, disable_numparse=True)
 
 
 def exportar_html(titulo,sections,path,slides=False):
@@ -307,7 +307,7 @@ def documentos(p,h,c,k,qa,prior,fin,sobrevida):
     limite="Maio ajusta transformações e K-Means; julho usa o modelo congelado antes de observar os 60 dias seguintes, até 29/09. População primária: ativos com renovação ligada no início. Saída composta: sem acesso ou renovação desligada no fim. As taxas são históricas, sob as campanhas que ocorreram no período, não risco individual atual nem efeito causal. Setembro tem seu próprio ajuste descritivo; não transferimos automaticamente as taxas de julho à carteira atual."
     cards=[
         (NOMES[0],"Rotina predominantemente ao ar livre", "Hipótese: concluir uma meta pode reduzir o valor percebido da assinatura mesmo com treino frequente. Os registros atuais não comprovam esse motivo; a extração textual ainda requer validação humana.","Para elegíveis com renovação desligada, testar continuidade de treino versus controle, sem desconto automático; medir assinatura ativa com renovação ligada após 60 dias."),
-        (NOMES[1],"Treinos registrados predominantemente em ambiente fechado; o nome da persona não prova uso de orientação guiada", "Hipótese: conteúdo pouco relevante ou dificuldade de encaixar a rotina pode reduzir a continuidade. A modalidade observada, sozinha, não comprova essas causas.","Para elegíveis com queda de regularidade, testar seleção editorial de conteúdo versus controle; medir retomada em 30 dias, saída em 60 dias e descadastro."),
+        (NOMES[1],"Treinos registrados predominantemente em ambiente fechado, com alta frequência e regularidade", "Hipótese: conteúdo pouco relevante ou dificuldade de encaixar a rotina pode reduzir a continuidade. A modalidade observada, sozinha, não comprova essas causas.","Para elegíveis com queda de regularidade, testar seleção editorial de conteúdo versus controle; medir retomada em 30 dias, saída em 60 dias e descadastro."),
         (NOMES[2],"Pouca frequência e regularidade registradas", "Hipótese: dificuldade em formar rotina reduz valor percebido. Ausência de registro não revela lesão, motivação ou abandono de atividade física; contratos anuais adiam a perda financeira.","Separar mensal em formação de hábito, renovação já desligada e anual que renova. Testar rotina inicial de treino entre elegíveis versus controle; medir retomada em 30 dias e continuidade em 60 dias.")]
     sections=[("Retenção: segmentar, medir e testar",[contexto,metodo],p[["persona","ativos","provisorios","receita_equivalente"]],"personas.png")]
     for nome,setup,conflito,acao in cards:

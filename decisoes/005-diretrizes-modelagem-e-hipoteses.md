@@ -1,6 +1,6 @@
 # ADR 005: Diretrizes Metodológicas de Modelagem Preditiva e Formulação de Hipóteses
 
-- **Data:** 25/10/2026
+- **Data:** 25/10/2026 *(Revisada em 12/12/2026 após feedback da Semana 5)*
 - **Autor(a) / Responsável:** Gabriele Batalha / Equipe Vitaliza
 - **Branch / Worktree:** `dev`
 - **Status:** Aprovada / Implementada
@@ -25,8 +25,9 @@ Consolidar as diretrizes metodológicas obrigatórias para o time de modelagem (
    - Nenhuma variável pode incorporar informações geradas após a data de corte oficial (`30/09/2026`).
    - Proibido usar métricas induzidas pelo próprio cancelamento (ex: frequência zero no mês de cancelamento).
 4. **Governança Ética e Conformidade com a LGPD:**
-   - Embora idade apresente poder discriminatório univariado, regras automatizadas de preço ou exclusão de benefícios baseadas em idade violam o Princípio da Não Discriminação (Art. 6º, IX da LGPD).
-   - Variáveis irrelevantes ou de risco ético com AUC próximo de 0,50 (gênero e telefone) devem ser descartadas.
+   - Na base da Vitaliza, `idade` não apresentou poder discriminatório univariado relevante (`AUC = 0,5088`, conforme [ADR 006](006-eda-e-portfolio-hipoteses-mece.md)), mas é **mantida para análise descritiva** (perfil da carteira e dos segmentos) e para verificação exploratória de padrões por faixa etária.
+   - Em conformidade com o Princípio da Não Discriminação (Art. 6º, IX da LGPD), variáveis demográficas sensíveis (`idade` e `sexo`) **não podem** ser usadas em regras automatizadas de diferenciação de preço ou exclusão de benefícios/ofertas.
+   - Variáveis demográficas sem sinal preditivo univariado (como `sexo`, com AUC próximo de 0,50) não entram como preditoras principais no modelo de churn, servindo a análises descritivas e auditoria de equidade.
 
 ## 3. Consequências e Impacto no Case
 - Garante que os modelos preditivos sejam defensáveis perante o conselho executivo e auditáveis segundo as normas regulatórias brasileiras.
