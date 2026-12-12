@@ -23,7 +23,7 @@ Como o projeto é desenvolvido de forma concorrente por **5 integrantes e múlti
 | **011** | Segmentação Não Supervisionada dos Pagantes Ativos | 05/11/2026 | Igor / Codex | `codex/plano-mestre-vitaliza` | Implementada | [ADR 011](decisoes/011-segmentacao-pagantes-ativos.md) |
 | **012** | Personas Empíricas e Priorização Experimental | 08/11/2026 | Igor / Codex | `dev` | Documentada; piloto não executado | [ADR 012](decisoes/012-personas-e-priorizacao-semana5.md) |
 | **013** | Sensibilidade, Incerteza e Fechamento Local da Semana 5 | 08/11/2026 | Igor / Codex | `dev` | Implementada | [ADR 013](decisoes/013-validacao-e-mini-deck-semana5.md) |
-| **014** | Arquitetura Medalhão para a Camada de Dados | 04/11/2026 | Igor / Codex | `codex/plano-mestre-vitaliza` | Aprovada | [ADR 014](decisoes/014-arquitetura-medalhao-dados.md) |
+| **014** | Arquitetura Medalhão para a Camada de Dados | 04/11/2026 *(rev. 12/12/2026)* | Igor / Codex | `codex/plano-mestre-vitaliza` | Aprovada | [ADR 014](decisoes/014-arquitetura-medalhao-dados.md) |
 | **015** | Gate de Reprodutibilidade Bronze → Prata | 04/11/2026 | Igor / Codex | `codex/plano-mestre-vitaliza` | Implementada | [ADR 015](decisoes/015-gate-reprodutibilidade-bronze-prata.md) |
 | **016** | Registro Consolidado de Limpeza e Tratamento de Dados | 05/11/2026 | Igor / Codex | `codex/plano-mestre-vitaliza` | Implementada | [ADR 016](decisoes/016-registro-tratamentos-dados.md) |
 | **017** | EDA sobre Prata e Publicação Condicionada à Comparação | 08/11/2026 | Igor / Codex | `dev` | Implementada | [ADR 017](decisoes/017-engenharia-prata-e-comparacao-resultados.md) |
