@@ -1,0 +1,7 @@
+grupo,n_31jul,saida_60d_pct,saidas,cobertura_saidas_pct,clientes_30set,score_medio,receita_equiv_mes,receita_media,meses_casa,treinos_mes,pct_loja,pct_base,pct_acima_0.20,pct_acima_0.40,pct_acima_0.55
+1 Já avisou e vence em 60 dias,784,96.68,758,51.6,705,0.98,17699.85,25.11,11.37,1.09,0.68,4.78,100.0,100.0,100.0
+"2 Já avisou, vence depois",1563,0.0,0,0.0,1550,0.0,33365.42,21.53,8.41,1.09,0.69,10.51,0.0,0.0,0.0
+3 Mensalista novo (até 3 meses),1435,14.98,215,14.64,1809,0.22,64070.02,35.42,1.25,10.68,0.69,12.26,51.69,2.71,0.06
+4 Mensalista com 3+ meses,4074,9.74,397,27.03,4295,0.17,152051.8,35.4,10.22,10.15,0.7,29.11,24.03,2.03,0.42
+5 Anual que paga e quase não treina,1064,4.23,45,3.06,924,0.04,20015.8,21.66,14.16,0.0,0.68,6.26,6.6,0.76,0.0
+6 Anual que treina,5112,1.06,54,3.68,5470,0.01,118348.19,21.64,10.48,10.51,0.71,37.08,0.09,0.0,0.0

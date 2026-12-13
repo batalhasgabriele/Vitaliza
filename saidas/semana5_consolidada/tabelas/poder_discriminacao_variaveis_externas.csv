@@ -1,0 +1,12 @@
+variavel,tipo,metrica,efeito,leitura
+Modalidade principal (84d),categorica,V de Cramér,0.7649885071202042,Diferencia fortemente
+Renovação automática desligada,categorica,V de Cramér,0.6022998501278795,Diferencia fortemente
+Plano (mensal vs. anual),categorica,V de Cramér,0.3507005041315967,Diferencia fortemente
+Objetivo declarado (onboarding),categorica,V de Cramér,0.16778429390569316,Diferencia moderadamente
+Objetivo com prazo/evento,categorica,V de Cramér,0.10405594249757069,Diferencia moderadamente
+Canal de cobrança,categorica,V de Cramér,0.03931821761922905,Não diferencia
+Canal de aquisição,categorica,V de Cramér,0.028277855337482543,Não diferencia
+Macrorregião (UF),categorica,V de Cramér,0.01086107838698723,Não diferencia
+Uso de relógio conectado,categorica,V de Cramér,0.004797585638901081,Não diferencia
+Tempo de casa (meses),numerica,Eta²,0.002121206784632885,Não diferencia
+Idade (anos),numerica,Eta²,0.00042565633426458233,Não diferencia

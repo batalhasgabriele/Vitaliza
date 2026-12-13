@@ -1,11 +1,11 @@
 {
   "populacao_preservada": true,
   "ativos": 14753,
-  "ari_vs_16_atributos": 0.8280981807929219,
+  "ari_vs_16_atributos": 0.8579751283400443,
   "comparacao_individual": "executada",
-  "motivo_mudanca": "Janela comum 84 dias; cinco variáveis; regularidade nos logs de todas as origens; estados por eventos.",
+  "motivo_mudanca": "ADR 020 + ADR 027: janela comum 84 dias, modelo parcimonioso de 2 variáveis ortogonais com imputação neutra para os 916 inativos, estados por eventos.",
   "fontes_codigo": {
-    "consolidar_semana5.py": "64c73017124f11052b611823ab584c0ceeed266fb92ee624cd7a0e9670627c4b",
-    "metricas_semana5.py": "1d4566944f807a164cbea0d277f8cf797d6b57814ac1f5488579613b7e654cd7"
+    "consolidar_semana5.py": "3756c5553bfdc9e5b83cea67dc8f8a48f00a1a5b73c0487f45220bdc94939c27",
+    "metricas_semana5.py": "6f86f672009f80595f1a0d434bdaa616daf4932567e3c350040f3e228a50d317"
   }
 }

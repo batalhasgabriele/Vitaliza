@@ -71,6 +71,33 @@ def limpar_valor_monetario(s: pd.Series) -> pd.Series:
     )
 
 
+def identificar_emails_duplicados(df_usr: pd.DataFrame) -> pd.DataFrame:
+    """Regra USR-008: normaliza e-mail (strip+lower), sinaliza duplicatas e atribui id_pessoa_canonico.
+
+    Mantém todas as contas (sem exclusão silenciosa); o id canônico é o primeiro user_id
+    ordenado por data_cadastro (com fallback para user_id) dentro de cada e-mail normalizado.
+    """
+    out = df_usr.copy()
+    out["email_normalizado"] = (
+        out["email"].fillna("").astype(str).str.strip().str.lower()
+    )
+    valid = out["email_normalizado"].ne("")
+    contagens = out.loc[valid, "email_normalizado"].value_counts()
+    dup_emails = set(contagens[contagens > 1].index)
+    out["flag_email_duplicado"] = out["email_normalizado"].isin(dup_emails).astype(int)
+
+    ordem = out.assign(
+        _dt=pd.to_datetime(out["data_cadastro"], errors="coerce").fillna(pd.Timestamp.max)
+    ).sort_values(["email_normalizado", "_dt", "user_id"], ascending=[True, True, True])
+    canon_map = (
+        ordem.loc[ordem["email_normalizado"].ne("")]
+        .drop_duplicates("email_normalizado", keep="first")
+        .set_index("email_normalizado")["user_id"]
+    )
+    out["id_pessoa_canonico"] = out["email_normalizado"].map(canon_map).fillna(out["user_id"])
+    return out
+
+
 def auditar_populacao_e_contas_internas():
     print("=" * 75)
     print("0. POPULAÇÃO OFICIAL NO CORTE (30/09/2026) E CONTAS INTERNAS")
@@ -97,7 +124,7 @@ def auditar_populacao_e_contas_internas():
     print(f"Pagantes ativos c/ renovação ligada       : {len(ativas_renov_ligada):,}")
 
     # Higienizar e materializar em Parquet na camada Prata.
-    df_usr_clean = df_usr.copy()
+    df_usr_clean = identificar_emails_duplicados(df_usr)
     df_usr_clean["flag_conta_interna"] = df_usr_clean["user_id"].isin(contas_internas).astype(int)
     df_usr_clean["data_cadastro_dt"] = pd.to_datetime(df_usr_clean["data_cadastro"], errors="coerce")
     df_usr_clean["flag_cadastro_apos_corte"] = (
@@ -111,6 +138,9 @@ def auditar_populacao_e_contas_internas():
     df_usr_clean["sistema"] = df_usr_clean["sistema"].astype(str).str.lower()
     df_usr_clean["cep_prefixo"] = df_usr_clean["cep_prefixo"].fillna(0).astype(int).astype(str).str.zfill(3)
     df_usr_clean.loc[df_usr["cep_prefixo"].isna(), "cep_prefixo"] = np.nan
+    n_dup_contas = int(df_usr_clean["flag_email_duplicado"].sum())
+    n_dup_grupos = int(df_usr_clean.loc[df_usr_clean["flag_email_duplicado"] == 1, "email_normalizado"].nunique())
+    print(f"E-mails duplicados (USR-008)              : {n_dup_grupos:,} pares/grupos ({n_dup_contas:,} contas)")
     df_usr_clean.to_parquet(os.path.join(PROC_DIR, "usuarios_limpo.parquet"), index=False)
 
     df_ass_clean = df_ass[(~df_ass["user_id"].isin(contas_internas)) & (df_ass["plano_atual"] != "cortesia")].copy()

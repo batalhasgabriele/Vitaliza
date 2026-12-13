@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa Didático e Visual — Trilhas &amp; Artefatos | Projeto Vitaliza</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-alt: #efede7;
+      --ink: #172026;
+      --muted: #5a6570;
+      --border: #dcd7cc;
+      --neg: #0f5c5c;
+      --neg-soft: #e6f2f2;
+      --neg-border: #8ec2c2;
+      --tech: #c84436;
+      --tech-soft: #fbecea;
+      --tech-border: #eba9a2;
+      --bridge: #7a5200;
+      --bridge-soft: #fdf4df;
+      --bridge-border: #e7c97c;
+      --s5: #2c5282;
+      --s5-soft: #ebf3fc;
+      --s10: #6b21a8;
+      --s10-soft: #f5ecfd;
+      --shadow: 0 4px 14px rgba(23, 32, 38, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0d3b3e 0%, #172026 65%, #4a1f1c 100%);
+      color: #fff;
+      padding: 28px 24px 22px;
+      border-bottom: 4px solid #c84436;
+    }
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0;
+      color: #d8e0e5;
+      font-size: 0.96rem;
+      max-width: 920px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* Sticky Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 245, 241, 0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+    .toolbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .btn.neg.active { background: var(--neg); border-color: var(--neg); }
+    .btn.tech.active { background: var(--tech); border-color: var(--tech); }
+    .btn.s5.active { background: var(--s5); border-color: var(--s5); }
+    .btn.s10.active { background: var(--s10); border-color: var(--s10); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    main { padding: 24px 0 60px; }
+
+    section { margin-bottom: 34px; }
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* 4 Movements Macro Bar */
+    .movements {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .mov-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .mov-card.m1 { border-top-color: #2b6cb0; }
+    .mov-card.m2 { border-top-color: #0f5c5c; }
+    .mov-card.m3 { border-top-color: #c84436; }
+    .mov-card.m4 { border-top-color: #6b21a8; }
+    .mov-num {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .mov-card h3 { margin: 4px 0 6px; font-size: 1rem; }
+    .mov-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    .mov-pill {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    /* Interactive Dual-Track Board */
+    .board-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    .board-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .lane-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 10px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lane-label.neg { color: var(--neg); }
+    .lane-label.tech { color: var(--tech); }
+    .lane-label.bridge { color: var(--bridge); }
+
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(195px, 1fr));
+      gap: 10px;
+      min-width: 1980px;
+    }
+    .lesson-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease, border-color 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 155px;
+    }
+    .lesson-card.neg { border-color: var(--neg-border); background: linear-gradient(180deg, var(--neg-soft) 0%, #fff 38%); }
+    .lesson-card.tech { border-color: var(--tech-border); background: linear-gradient(180deg, var(--tech-soft) 0%, #fff 38%); }
+    .lesson-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.09); }
+    .lesson-card.selected {
+      outline: 3px solid var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+    }
+    .lesson-card.related {
+      outline: 2.5px dashed #d97706;
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.18);
+    }
+    .lesson-card.dimmed { opacity: 0.32; }
+
+    .l-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .l-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: #fff;
+    }
+    .neg .l-num { background: var(--neg); }
+    .tech .l-num { background: var(--tech); }
+    .l-date { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .l-title { font-size: 0.88rem; font-weight: 700; margin: 0 0 5px; line-height: 1.25; }
+    .l-desc { font-size: 0.77rem; color: var(--muted); margin: 0 0 8px; }
+    .l-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .tag.s5 { background: var(--s5-soft); color: var(--s5); }
+    .tag.s10 { background: var(--s10-soft); color: var(--s10); }
+    .tag.b { background: var(--bridge-soft); color: var(--bridge); }
+
+    /* Bridges strip */
+    .bridges-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(220px, 1fr));
+      gap: 10px;
+      min-width: 1180px;
+      margin: 12px 0;
+    }
+    .bridge-card {
+      background: var(--bridge-soft);
+      border: 1.5px solid var(--bridge-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .bridge-card:hover, .bridge-card.selected {
+      border-color: var(--bridge);
+      box-shadow: 0 4px 12px rgba(122, 82, 0, 0.16);
+      transform: translateY(-1px);
+    }
+    .bridge-card h4 {
+      margin: 0 0 4px;
+      font-size: 0.84rem;
+      color: var(--bridge);
+    }
+    .bridge-card p {
+      margin: 0;
+      font-size: 0.76rem;
+      color: #4a3a18;
+    }
+
+    /* Inspector Panel */
+    .inspector {
+      margin-top: 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 16px;
+    }
+    .inspector h4 { margin: 0 0 6px; font-size: 0.95rem; }
+    .inspector p, .inspector ul { margin: 0; font-size: 0.84rem; color: var(--ink); }
+    .inspector ul { padding-left: 18px; }
+    .inspector li { margin-bottom: 4px; }
+
+    /* Artifacts Equal-Weight Grid */
+    .artifacts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .art-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .art-panel.s5 { border-top: 5px solid var(--s5); }
+    .art-panel.s10 { border-top: 5px solid var(--s10); }
+    .art-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .art-header h3 { margin: 0; font-size: 1.12rem; }
+    .status-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .status-pill.done { background: #def7ec; color: #03543f; }
+    .status-pill.wip { background: #fef3c7; color: #92400e; }
+
+    .sub-block { margin-bottom: 16px; }
+    .sub-block:last-child { margin-bottom: 0; }
+    .sub-block h4 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sub-block h4.neg-h { color: var(--neg); }
+    .sub-block h4.tech-h { color: var(--tech); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .callout {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-left: 5px solid #d97706;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.87rem;
+    }
+    .callout strong { color: #92400e; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      .movements { grid-template-columns: repeat(2, 1fr); }
+      .artifacts-grid { grid-template-columns: 1fr; }
+      .inspector { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .movements { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Mapa Didático e Visual — Projeto Vitaliza (Módulo 2)</h1>
+    <p>Como as trilhas de <strong>Negócios</strong> e <strong>Tecnologia</strong> evoluem da Aula 1 à Aula 10, onde se conectam (Alinhamento Ambidestro) e como cada aula constrói os artefatos das <strong>Semanas 5 e 10</strong>.</p>
+    <div class="badge-row">
+      <span class="badge">Corte Oficial Data Room: 30/09/2026 (14.753 pagantes ativos)</span>
+      <span class="badge">Semana 5: Entregue (15/11/2026)</span>
+      <span class="badge">Semana 10: Board Deck + App Web (18–20/12/2026)</span>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="container toolbar-inner">
+    <div class="filter-group">
+      <button class="btn active" data-filter="all">Visão Completa</button>
+      <button class="btn s5" data-filter="s5">Foco Semana 5</button>
+      <button class="btn s10" data-filter="s10">Foco Semana 10</button>
+      <button class="btn neg" data-filter="neg">Só Negócios</button>
+      <button class="btn tech" data-filter="tech">Só Tecnologia</button>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--neg)"></span>Negócios</span>
+      <span><span class="dot" style="background:var(--tech)"></span>Tecnologia</span>
+      <span><span class="dot" style="background:var(--bridge)"></span>Ponte Ambidestra</span>
+      <span><span class="dot" style="background:var(--s5)"></span>Semana 5</span>
+      <span><span class="dot" style="background:var(--s10)"></span>Semana 10</span>
+    </div>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- SEÇÃO 1: OS 4 MOVIMENTOS -->
+  <section id="sec-movimentos">
+    <h2 class="section-title">1. A Direção Geral do Módulo (Os 4 Movimentos)</h2>
+    <p class="section-sub">As duas trilhas caminham em paralelo pelo ciclo <strong>CRISP-ML(Q)</strong>: Negócios define a pergunta, o critério de valor e a decisão; Tecnologia audita os dados, modela e entrega o sistema.</p>
+    <div class="movements">
+      <div class="mov-card m1">
+        <div class="mov-num">Movimento 1 · Aulas 1–2</div>
+        <h3>Entender</h3>
+        <p><strong>Negócios:</strong> Dilema executivo (Caminho A vs. B), vieses e hipóteses MECE.<br><strong>Tech:</strong> Medallion (Bronze→Ouro), fusos, duplicatas e EDA dos marcos de 2026.</p>
+        <span class="mov-pill">Base da EDA &amp; Hipóteses</span>
+      </div>
+      <div class="mov-card m2">
+        <div class="mov-num">Movimento 2 · Aulas 3–5</div>
+        <h3>Segmentar e Comunicar</h3>
+        <p><strong>Negócios:</strong> Cartão de Persona (6 caixas), separar vs. cobrir, Matriz Valor × Risco.<br><strong>Tech:</strong> K-Means sem vazamento, 4 lentes de <em>k</em> e visualização executiva.</p>
+        <span class="mov-pill" style="background:var(--s5-soft);color:var(--s5);">Entrega Semana 5</span>
+      </div>
+      <div class="mov-card m3">
+        <div class="mov-num">Movimento 3 · Aulas 5–8</div>
+        <h3>Preparar, Prever e Decidir</h3>
+        <p><strong>Negócios:</strong> Ler score, decidir Threshold (Maximin/Laplace), Playbook &amp; Briefing GenAI.<br><strong>Tech:</strong> Features de texto/imagem, Logística, Árvores, Random Forest, XGBoost e SHAP.</p>
+        <span class="mov-pill" style="background:var(--bridge-soft);color:var(--bridge);">Núcleo do Alinhamento</span>
+      </div>
+      <div class="mov-card m4">
+        <div class="mov-num">Movimento 4 · Aulas 9–10</div>
+        <h3>Implantar e Defender</h3>
+        <p><strong>Negócios:</strong> ROI em 3 cenários (com custo de IA), LGPD e Board Deck (6 slides).<br><strong>Tech:</strong> Deploy em App Web (Marimo + API GenAI) usando segmento, score e briefing.</p>
+        <span class="mov-pill" style="background:var(--s10-soft);color:var(--s10);">Entrega Semana 10</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 2: MAPA INTERATIVO DAS TRILHAS E PONTES -->
+  <section id="sec-mapa">
+    <h2 class="section-title">2. Mapa Interativo: Evolução das Aulas e Pontes Entre Trilhas</h2>
+    <p class="section-sub">Clique em qualquer <strong>aula</strong> ou <strong>ponte</strong> abaixo para destacar suas conexões e ver exatamente o que ela produz para os artefatos.</p>
+
+    <div class="board-wrap">
+      <div class="board-hint">
+        <span>↔️ Role horizontalmente para ver da Aula 1 à Aula 10</span>
+        <button class="btn" id="clear-selection" style="padding:4px 10px;font-size:0.76rem;">Limpar seleção</button>
+      </div>
+
+      <!-- RAIA NEGÓCIOS -->
+      <div class="lane-label neg">🧭 Trilha de Negócios (Terças · Prof. Fábio Cássio-de-Souza &amp; Profa. Natália Kloekner)</div>
+      <div class="track-grid" id="lane-neg"></div>
+
+      <!-- PONTES CENTRAIS -->
+      <div class="lane-label bridge">🔗 As 5 Pontes de Integração Ambidestra (Negócios ↔ Tecnologia)</div>
+      <div class="bridges-strip" id="lane-bridges"></div>
+
+      <!-- RAIA TECNOLOGIA -->
+      <div class="lane-label tech">💻 Trilha de Tecnologia (Quintas · Prof. Cesar Almiñana)</div>
+      <div class="track-grid" id="lane-tech"></div>
+    </div>
+
+    <!-- PAINEL INSPETOR -->
+    <div class="inspector" id="inspector">
+      <div>
+        <h4 id="ins-title">Selecione uma aula ou ponte no mapa acima</h4>
+        <p id="ins-summary">Ao clicar em qualquer card, este painel mostra o objetivo central da aula, os conceitos-chave, as conexões com a outra trilha e a contribuição direta para os artefatos das Semanas 5 e 10.</p>
+      </div>
+      <div>
+        <h4>Contribuição — Semana 5</h4>
+        <ul id="ins-s5"><li>Clique em um card para detalhar.</li></ul>
+      </div>
+      <div>
+        <h4>Contribuição — Semana 10</h4>
+        <ul id="ins-s10"><li>Clique em um card para detalhar.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 3: CONTRIBUIÇÃO PARA OS ARTEFATOS (PESO IGUAL S5 e S10) -->
+  <section id="sec-artefatos">
+    <h2 class="section-title">3. Como Cada Aula Constrói os Artefatos (Semana 5 e Semana 10)</h2>
+    <p class="section-sub">Rastreabilidade completa de cada requisito oficial até as aulas que fornecem o método, a métrica ou a decisão.</p>
+
+    <div class="artifacts-grid">
+      <!-- SEMANA 5 -->
+      <div class="art-panel s5" id="panel-s5">
+        <div class="art-header">
+          <h3>📘 Semana 5 — Descoberta &amp; Segmentação</h3>
+          <span class="status-pill done">Entregue · 15/11/2026</span>
+        </div>
+
+        <div class="sub-block">
+          <h4 class="neg-h">Negócios · Customer Segmentation Report (Artefato 1)</h4>
+          <table>
+            <thead>
+              <tr><th>Requisito do Artefato</th><th>Aulas Base</th><th>O que entra na prática</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>3–4 Personas em Cartões (6 caixas)</strong> sem usar o target</td>
+                <td>Neg 3, 4, 5<br>Tech 3</td>
+                <td>Nome comportamental, <em>Setup, Conflito (contrafactual), Resolução, Evidência (Δ pp + cobertura), Decisão (a testar), Limite</em>.</td>
+              </tr>
+              <tr>
+                <td><strong>Hipóteses de Drivers de Churn</strong> por segmento</td>
+                <td>Neg 2, 4, 5</td>
+                <td>4 galhos MECE (Entrada, Uso, Ciclo de vida, Social) + Afirmação Causal, Métrica e Critério de Refutação.</td>
+              </tr>
+              <tr>
+                <td><strong>Priorização Preliminar (Valor × Risco)</strong></td>
+                <td>Neg 1, 5</td>
+                <td>Matriz 4 quadrantes (Priorizar, Proteger, Monitorar, Manter) + zonas <em>Não Acordar</em> e <em>A Validar</em>; declaração de Valor Presente vs. Potencial.</td>
+              </tr>
+              <tr>
+                <td><strong>Visualizações da EDA &amp; Limitações</strong></td>
+                <td>Neg 2, 4<br>Tech 2, 4</td>
+                <td>Gráficos gerados pela Tech + registro do ponto cego das lojas (~70%), ausência de Mixpanel granular e viés de seleção.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sub-block">
+          <h4 class="tech-h">Tecnologia · EDA, Segmentação &amp; Mini Deck (5 slides)</h4>
+          <table>
+            <thead>
+              <tr><th>Requisito do Artefato</th><th>Aulas Base</th><th>O que entra na prática</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Limpeza &amp; Camada Medallion</strong></td>
+                <td>Tech 1, 2</td>
+                <td>Bronze imutável, UTC → UTC-3 (Brasília), expurgo de duplicatas, exclusão de 60 contas internas; corte <code>30/09/2026</code> (14.753 ativos).</td>
+              </tr>
+              <tr>
+                <td><strong>Padrões de Churn &amp; Marcos de 2026</strong></td>
+                <td>Tech 1, 2<br>Neg 2</td>
+                <td>Subida 5,6% → 6,6%/mês; reajuste <code>01/03</code>, pesquisa de saída <code>01/06</code> (ponto cego lojas) e campanha A/B <code>10/08</code> (<em>Sleeping Dogs</em>).</td>
+              </tr>
+              <tr>
+                <td><strong>Sustentação Empírica dos Clusters</strong></td>
+                <td>Tech 3</td>
+                <td>Padronização Z-score, K-Means sem target, escolha de <em>k</em> pelas 4 lentes (Cotovelo, Silhueta, Rand Bootstrap, Negócio) e leitura por medianas.</td>
+              </tr>
+              <tr>
+                <td><strong>Gráficos &amp; Mini Deck (3–5 slides)</strong></td>
+                <td>Tech 4<br>Neg 4</td>
+                <td>Padrão "1 Tabela + 1 Gráfico + 3 Frases", dimensões visuais claras e narrativa da EDA até a segmentação.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SEMANA 10 -->
+      <div class="art-panel s10" id="panel-s10">
+        <div class="art-header">
+          <h3>🚀 Semana 10 — Predição, Intervenção &amp; App</h3>
+          <span class="status-pill wip">Entrega Final · 18–20/12/2026</span>
+        </div>
+
+        <div class="sub-block">
+          <h4 class="neg-h">Negócios · Board Recommendation Deck (6 slides + Anexos)</h4>
+          <table>
+            <thead>
+              <tr><th>Slide / Item (Peso Rubrica)</th><th>Aulas Base</th><th>O que entra na prática</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Slide 1 · Diagnóstico</strong></td>
+                <td>Neg 1, 8</td>
+                <td>Urgência (churn, MRR perdido, LTV/CAC vs. piso 3,0 Série B, ameaça Strava) e pergunta ao Conselho.</td>
+              </tr>
+              <tr>
+                <td><strong>Slide 2 · Quem Cancela</strong> <em>(40% Seg.)</em></td>
+                <td>Neg 4, 5, 7, 8</td>
+                <td>3–4 personas com tamanho, churn, valor, quadrante, marcação de <em>Sleeping Dogs</em> e <strong>o que mudou desde o Artefato 1</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Slide 3 · As Duas Apostas</strong> <em>(40% ROI)</em></td>
+                <td>Neg 1, 8, 9</td>
+                <td>Tabela justa Caminho A × Caminho B (impacto, prazo, risco ponto cego vs. <em>sleeping dogs</em>, defesa contra Strava).</td>
+              </tr>
+              <tr>
+                <td><strong>Slide 4 · Recomendação</strong> <em>(40% Seg. + 20% Alinh.)</em></td>
+                <td>Neg 6, 7<br>Tech 6, 7</td>
+                <td>Caminho escolhido, <strong>Threshold calibrado</strong> (Maximin/Laplace + frase 24/11), quem fica de fora e marcos das 10 semanas.</td>
+              </tr>
+              <tr>
+                <td><strong>Slide 5 · Plano, ROI &amp; Briefing</strong> <em>(40% ROI + 20% Alinh.)</em></td>
+                <td>Neg 8, 9, 10<br>Tech 5, 8</td>
+                <td>Playbook (<em>low/mid/high-touch</em>), <strong>ROI em 3 cenários</strong> (com custos de IA/tokens), KPIs + <em>uplift</em>, e print de mensagem do App.</td>
+              </tr>
+              <tr>
+                <td><strong>Slide 6 · Riscos &amp; Contingências</strong></td>
+                <td>Neg 6, 8, 9, 10</td>
+                <td>3–4 riscos críticos (<em>sleeping dogs</em>, degradação/foto vs. filme, alucinação, LGPD Art. 11) com sinal de alerta e Plano B.</td>
+              </tr>
+              <tr>
+                <td><strong>8 Itens de Autoria &amp; Anexos A/B</strong></td>
+                <td>Neg 7, 8 + Tech 5–9</td>
+                <td>Células/gráficos do modelo, 3 clientes reais com score, planilha ROI aberta, Diário de Decisões (Anexo A) e Uso de IA (Anexo B).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sub-block">
+          <h4 class="tech-h">Tecnologia · Aplicativo Web Preditivo-Generativo</h4>
+          <table>
+            <thead>
+              <tr><th>Requisito (Peso Rubrica)</th><th>Aulas Base</th><th>O que entra na prática</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Engenharia de Features (Texto/Imagem)</strong> <em>(40% Modelo)</em></td>
+                <td>Tech 5, 6</td>
+                <td>Regras + LLM tipado (Claude) + Embeddings (OpenAI/CLIP) sobre <code>onboarding.csv</code>, <code>heatmaps_90d/</code>, comparando custo vs. ganho marginal.</td>
+              </tr>
+              <tr>
+                <td><strong>Progressão de Modelos &amp; Avaliação</strong> <em>(40% Modelo)</em></td>
+                <td>Tech 6, 7, 8</td>
+                <td>Previsão 60d (<code>até 29/11/2026</code>): Regressão Logística → Árvore de Decisão → Bagging (RF) / Boosting (XGBoost); AUC, Precisão/Recall e SHAP.</td>
+              </tr>
+              <tr>
+                <td><strong>Integração Preditivo-Generativa</strong> <em>(40% GenAI)</em></td>
+                <td>Tech 5, 9<br>Neg 9</td>
+                <td>Prompt dinâmico que injeta <strong>segmento + score + variáveis SHAP + Briefing de 7 campos</strong> (com <em>guardrails</em>) respeitando orçamento.</td>
+              </tr>
+              <tr>
+                <td><strong>App Web &amp; Adequação</strong> <em>(20% UX/Código)</em></td>
+                <td>Tech 9, 10</td>
+                <td>Interface navegável (<strong>Python + Marimo + API GenAI</strong>) para usuário não técnico, código modular e <code>decisoes.md</code> atualizado.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 4: ALERTA DE CONSISTÊNCIA NUMÉRICA -->
+  <section id="sec-alerta">
+    <div class="callout">
+      <strong>⚠️ Atenção ao Alinhamento Numérico (Data Room Oficial vs. Case v2 das Aulas de Negócios):</strong><br>
+      Nos materiais da Sprint 2 da Trilha de Negócios (Aulas 6–9 e Passo a Passo do Board Deck), os slides usam os parâmetros didáticos do <strong>Case v2</strong> (<code>~27.901</code> assinantes, churn <code>10,2%/mês</code>, LTV <code>R$ 287</code>, CAC <code>R$ 142</code>, LTV/CAC <code>2,02</code>, orçamento de <code>R$ 600 mil</code>). Já o nosso repositório e os modelos de Tecnologia operam sobre o <strong>Data Room oficial</strong> (<code>AGENTS.md</code> / <code>dados/brutos/</code>: <code>14.753</code> pagantes ativos em <code>30/09/2026</code>, churn <code>5,6% → 6,6%/mês</code>, CAC <code>R$ 118</code>, teto CRM <code>R$ 40.000/mês</code>). Ao construir o Board Deck e a planilha de ROI, <strong>declare explicitamente a fonte de cada número</strong> (Data Room / Modelo do Grupo vs. premissa do case) para nunca misturar denominadores.
+    </div>
+  </section>
+
+</main>
+
+<script>
+const negLessons = [
+  {
+    id: "N1", num: "Neg 1", date: "Contexto", title: "Decisão Executiva & Vieses",
+    desc: "Sistema 1 vs 2, 4 vieses (McKinsey), Caminho A vs B, CREATE e C-Level.",
+    tags: ["s5", "s10", "b"], related: ["T1", "B1"],
+    summary: "Estabelece o dilema estratégico da Vitaliza (Win-back Reativo vs. Engagement Forecasting), os interesses dos stakeholders (CFO, Produto, CS, CTO) e o método CREATE para usar IA sem cair em viés de confirmação.",
+    s5: ["Fundamenta a introdução executiva e o tom de decisão do Artefato 1.", "Alerta contra o viés de confirmação na leitura inicial dos segmentos."],
+    s10: ["Alimenta diretamente o Slide 1 (Diagnóstico) e o Slide 3 (Caminho A × Caminho B).", "Fornece a estrutura do prompt CREATE como base para a camada GenAI."]
+  },
+  {
+    id: "N2", num: "Neg 2", date: "Hipóteses", title: "Hipóteses Testáveis & Árvore MECE",
+    desc: "3 partes obrigatórias (causal, métrica, refutação), 4 galhos MECE e data leakage.",
+    tags: ["s5", "b"], related: ["T2", "B1"],
+    summary: "Ensina a transformar opiniões (HIPPO) em hipóteses refutáveis organizadas nos 4 galhos MECE (Entrada, Uso, Ciclo de vida, Social) e proíbe vazamento temporal ('toda variável tem data').",
+    s5: ["Estrutura todas as hipóteses de drivers de churn do Artefato 1.", "Define o exercício 'O que essa coluna não mede?' na seção de Limitações."],
+    s10: ["Sustenta a hipótese causal de cada segmento no Slide 2 e a proteção contra data leakage no Slide 6."]
+  },
+  {
+    id: "N3", num: "Neg 3", date: "Segmentos", title: "Segmentação Estratégica & Valor",
+    desc: "5 critérios (Mensurável, Substancial, Diferenciável, Acessível, Acionável).",
+    tags: ["s5", "b"], related: ["T3", "B2"],
+    summary: "Faz a ponte entre clusters estatísticos e segmentos de negócio acionáveis, priorizando comportamento e ciclo de vida sobre demografia pura.",
+    s5: ["Valida se os clusters do K-Means têm utilidade de negócio no Artefato 1."],
+    s10: ["Base para traduzir os segmentos do modelo para a linguagem do Conselho no Slide 2."]
+  },
+  {
+    id: "N4", num: "Neg 4", date: "03/11", title: "Storytelling & Cartão de Persona",
+    desc: "Separar vs. cobrir, 6 caixas (Setup→Limite), 5 regras e mini deck.",
+    tags: ["s5", "s10", "b"], related: ["T4", "B2"],
+    summary: "Define o Cartão de Persona empírico em 6 blocos (Setup, Conflito com contrafactual, Resolução, Evidência, Decisão 'a testar' e Limite) e as 5 regras contra ficção e demografia como gatilho.",
+    s5: ["Entregável central do Artefato 1: os 3–4 cartões de persona com Δ pp e cobertura."],
+    s10: ["Os cartões viram o resumo executivo de uma tela no Slide 2 do Board Deck."]
+  },
+  {
+    id: "N5", num: "Neg 5", date: "10/11", title: "Matriz Valor × Risco & Restrições",
+    desc: "Priorizar, Proteger, Monitorar, Manter + Não Acordar (Sleeping Dogs).",
+    tags: ["s5", "s10", "b"], related: ["T3", "T4", "B2"],
+    summary: "Cruza Risco com Valor (declarando Valor Presente vs. Potencial) sob teto real de canais (1.500 WhatsApps, 300 CS, R$ 40k/mês) e isola os Sleeping Dogs fora da matriz.",
+    s5: ["Fecha a priorização preliminar do Artefato 1 com uma Frase de Decisão por persona."],
+    s10: ["Define quem recebe ação cara (High-touch) vs. barata no Slide 5 e quem fica fora (Sleeping Dogs)."]
+  },
+  {
+    id: "N6", num: "Neg 6", date: "Sprint 2", title: "Da Predição à Ação & Threshold",
+    desc: "Score 0–1, Prediction Machines, Maximin/Laplace/Maximax, Foto vs Filme.",
+    tags: ["s10", "b"], related: ["T6", "T7", "B3"],
+    summary: "Mostra que predição barateou mas julgamento não: o mesmo score (0,73) exige decisões distintas conforme o valor do cluster. Formaliza a escolha do threshold sob incerteza e o risco de degradação do modelo.",
+    s5: ["Não entra na Semana 5 (início da Sprint 2)."],
+    s10: ["Alimenta o Slide 4 (justificativa do threshold escolhido e quem fica de fora) e o Slide 6 (degradação: modelo é foto, não filme)."]
+  },
+  {
+    id: "N7", num: "Neg 7", date: "24/11", title: "Orientação: Preço do Erro & Slide 2/4",
+    desc: "Autoavaliação Artefato 1, FN (LTV R$ 287) vs FP (< CAC R$ 142), frase 24/11.",
+    tags: ["s10", "b"], related: ["T7", "B3"],
+    summary: "Traduz Precisão vs. Recall em reais (assimetria entre perder LTV e gastar intervenção, alertando para ~8% de sleeping dogs) e prepara a hipótese levada à calibração com Tecnologia em 26/11.",
+    s5: ["Guia a revisão/autoavaliação do Artefato 1 entregue na Semana 5."],
+    s10: ["Item obrigatório de autoria no Slide 2 (antes/depois do Artefato 1) e no Slide 4 (frase de 24/11 vs. threshold calibrado)."]
+  },
+  {
+    id: "N8", num: "Neg 8", date: "01/12", title: "Clínica Board Deck & Intervenção",
+    desc: "Escada (low/mid/high-touch), Playbook, Laços de Berry, SDT, CBCV.",
+    tags: ["s10", "b"], related: ["T8", "B4"],
+    summary: "Estrutura os 6 slides do Board Deck, desbloqueia Slides 1, 2, 3 e 6, e traz o design de intervenção (gatilhos observáveis, escada de canais, Laços de Berry e motivação intrínseca).",
+    s5: ["Usa as personas da Semana 5 como ponto de partida do Slide 2."],
+    s10: ["Constrói a tabela de intervenção por segmento do Slide 5 e a defesa estratégica contra o Strava no Slide 3."]
+  },
+  {
+    id: "N9", num: "Neg 9", date: "08/12", title: "Personalização GenAI & Governança",
+    desc: "Tripé do contexto, SHAP local, Briefing 7 campos, Jevons, LGPD Art. 11.",
+    tags: ["s10", "b"], related: ["T5", "T8", "T9", "B4"],
+    summary: "Define o Briefing de 7 campos (contrato Negócio ↔ Máquina), explica como o SHAP local justifica a mensagem sem revelar inferência invasiva, e estabelece guardrails legais (Air Canada, LGPD).",
+    s5: ["Não entra na Semana 5."],
+    s10: ["Vale os 20% de Alinhamento Ambidestro: conecta o Briefing ao prompt do App da Tecnologia (Slide 5) e alimenta riscos éticos/LGPD (Slide 6)."]
+  },
+  {
+    id: "N10", num: "Neg 10", date: "15/12", title: "Business Case, ROI & Fechamento",
+    desc: "ROI 3 cenários, custos de tokens/infra, Payback, ajustes finais do Deck.",
+    tags: ["s10", "b"], related: ["T9", "T10", "B5"],
+    summary: "Consolida a conta financeira da retenção (receita preservada, custo de canais + ofertas + API GenAI, taxa de reversão realista em 3 cenários) e fecha o Board Deck para entrega em 18/12.",
+    s5: ["Não entra na Semana 5."],
+    s10: ["Entrega os 40% de Racional Financeiro no Slide 5 + Planilha aberta de ROI em anexo."]
+  }
+];
+
+const techLessons = [
+  {
+    id: "T1", num: "Tech 1", date: "15/10", title: "CRISP-ML(Q) & Ponto Cego Lojas",
+    desc: "4 tipos de análise, Matriz Uplift 2×2, corte 30/09/2026 e 14.753 ativos.",
+    tags: ["s5", "s10", "b"], related: ["N1", "B1"],
+    summary: "Apresenta a base real do Data Room (12 tabelas + heatmaps), o ponto cego de ~70% nas lojas Apple/Google, a definição oficial do Target (saída em 60d até 29/11/2026) e a matriz de Uplift.",
+    s5: ["Define a população oficial (14.753 ativos) e o foco descritivo/diagnóstico da EDA."],
+    s10: ["Define o alvo supervisionado (target=1 em 29/11/2026) e a matriz de Uplift para a campanha de agosto."]
+  },
+  {
+    id: "T2", num: "Tech 2", date: "22/10", title: "Qualidade de Dados, Medallion & EDA",
+    desc: "5 dimensões de qualidade, UTC→UTC-3, duplicatas, marcos 01/03, 01/06, 10/08.",
+    tags: ["s5", "b"], related: ["N2", "B1"],
+    summary: "Executa a auditoria Bronze → Prata → Ouro, padroniza fusos horários, expurga cobranças duplicadas e investiga empiricamente a alta de churn de 2026 e os 3 marcos históricos.",
+    s5: ["Entrega os requisitos 1 e 2 do Artefato de Tecnologia da Semana 5 (pipeline limpo + EDA completa)."],
+    s10: ["Garante base limpa e sem vazamento temporal para treinar todos os modelos da Sprint 2."]
+  },
+  {
+    id: "T3", num: "Tech 3", date: "29/10", title: "Clusterização K-Means & 4 Lentes",
+    desc: "Z-Score obrigatório, Lloyd, k=2..8, Cotovelo, Silhueta, Rand Bootstrap.",
+    tags: ["s5", "b"], related: ["N3", "N5", "B2"],
+    summary: "Agrupa pagantes por comportamento sem usar a variável de saída, prova que sem padronização o tempo de casa domina (94,1%), e escolhe k pelas 4 lentes lendo perfis pelas medianas.",
+    s5: ["Entrega o requisito 4 da Semana 5 (sustentação empírica dos segmentos no notebook e tabelas)."],
+    s10: ["Os segmentos validados entram como contexto nos Slides 2 e 5 e no prompt do App Web."]
+  },
+  {
+    id: "T4", num: "Tech 4", date: "05/11", title: "Visualização de Dados & Mini Deck",
+    desc: "Dimensões visuais (X, Y, cor, tamanho, opacidade, tempo) e storytelling.",
+    tags: ["s5"], related: ["N4", "N5", "B2"],
+    summary: "Formaliza o repertório de gráficos (Comparar, Compor, Evoluir, Relacionar) e as dimensões visuais para transformar análises em um Mini Deck claro de 3–5 slides.",
+    s5: ["Entrega os requisitos 3 e 5 da Semana 5 (gráficos do relatório e Mini Deck analítico)."],
+    s10: ["Padrão visual reaproveitado nos gráficos do Board Deck e na interface do App Web."]
+  },
+  {
+    id: "T5", num: "Tech 5", date: "12/11", title: "Feature Engineering & Não Estruturados",
+    desc: "3 níveis: Regra (pixels mapa), Modelo (Claude JSON), Embeddings (OpenAI/CLIP).",
+    tags: ["s10", "b"], related: ["N9", "B4"],
+    summary: "Transforma onboarding.csv e heatmaps_90d/ em variáveis numéricas/categóricas via regras determinísticas, LLM tipado (com estimativa prévia de custo) e embeddings vetoriais.",
+    s5: ["Não entra na entrega da Semana 5 (abre a Etapa 3: Preparar e Prever)."],
+    s10: ["Obrigatório na rubrica da Semana 10: avaliar ganho marginal e custo/acurácia da extração via GenAI vs. regras/pixels."]
+  },
+  {
+    id: "T6", num: "Tech 6", date: "19/11", title: "Árvore de Decisão & Regressão Logística",
+    desc: "Divisão 70/30 estratificada, CART/Gini, janela de renovação, Odds Ratio.",
+    tags: ["s10", "b"], related: ["N6", "B3"],
+    summary: "Inicia os modelos baseline de classificação (taxa base 10,5% no corte didático), compara regras se/então da árvore (descobrindo 81,1% na janela anual) com pesos/odds ratio da logística.",
+    s5: ["Não entra na Semana 5."],
+    s10: ["Primeiros degraus da progressão exigida no modelo preditivo da Semana 10 (Logística → Árvores)."]
+  },
+  {
+    id: "T7", num: "Tech 7", date: "26/11", title: "Avaliação, Curva ROC & Calibração",
+    desc: "Matriz de confusão, Precisão/Recall, ROC-AUC, Top 10% Lift e Threshold.",
+    tags: ["s10", "b"], related: ["N6", "N7", "B3"],
+    summary: "Avalia os modelos no conjunto de teste guardado (AUC Logística 0,664 vs. Árvore rasa 0,782) e calibra o threshold junto com as hipóteses de custo trazidas por Negócios.",
+    s5: ["Não entra na Semana 5."],
+    s10: ["Entrega as métricas (AUC, Precisão, Recall) e o threshold calibrado que vão para o Slide 4 e para o App."]
+  },
+  {
+    id: "T8", num: "Tech 8", date: "03/12", title: "Bagging, Boosting, Deep Learning & SHAP",
+    desc: "Random Forest (0,866), XGBoost (0,883), MLP (0,852) e trade-off explicação.",
+    tags: ["s10", "b"], related: ["N8", "N9", "B4"],
+    summary: "Mostra o ganho de ensembles sobre uma árvore única (AUC 0,663 → 0,883 no XGBoost), compara com redes neurais em dados tabulares e introduz SHAP para explicar modelos complexos.",
+    s5: ["Não entra na Semana 5."],
+    s10: ["Completa a progressão até Bagging/Boosting, fornece importância de features/SHAP para o App e alimenta o briefing da GenAI."]
+  },
+  {
+    id: "T9", num: "Tech 9", date: "10/12", title: "Deploy do Modelo & App Marimo + GenAI",
+    desc: "Aplicação web interativa (Python + Marimo + API GenAI) + gabarito 29/11.",
+    tags: ["s10", "b"], related: ["N9", "N10", "B4", "B5"],
+    summary: "Tira o modelo do notebook e publica a interface web que recebe o assinante, exibe score/SHAP e gera a mensagem personalizada via API GenAI com base no briefing de Negócios.",
+    s5: ["Não entra na Semana 5."],
+    s10: ["Entrega os 40% de Integração Preditivo-Generativa e os 20% de Adequação ao Problema do App Web + print para o Slide 5."]
+  },
+  {
+    id: "T10", num: "Tech 10", date: "17/12", title: "Fechamento, QA Final & Integração",
+    desc: "Revisão de código, reprodutibilidade, custos de API e alinhamento final.",
+    tags: ["s10", "b"], related: ["N10", "B5"],
+    summary: "Auditoria final do repositório, testes, documentação em decisoes.md e verificação ponta a ponta entre os números do App, do notebook e do Board Deck.",
+    s5: ["Não entra na Semana 5."],
+    s10: ["Garante entrega final sem divergências em 18–20/12/2026."]
+  }
+];
+
+const bridges = [
+  {
+    id: "B1", title: "Ponte 1 · Hipóteses ↔ EDA",
+    desc: "Árvore MECE e marcos (Neg 1–2) guiam limpeza e testes na EDA (Tech 1–2).",
+    related: ["N1", "N2", "T1", "T2"],
+    summary: "Negócios formula hipóteses refutáveis nos 4 galhos MECE e aponta os marcos de 2026; Tecnologia limpa a camada Bronze (UTC-3, duplicatas), testa cada hipótese sem data leakage e devolve evidências quantitativas.",
+    s5: ["Base das descobertas de churn (5,6% → 6,6%), ponto cego das lojas e Sleeping Dogs na campanha de 10/08."],
+    s10: ["Sustenta o diagnóstico do Slide 1 e evita variáveis contaminadas no modelo preditivo."]
+  },
+  {
+    id: "B2", title: "Ponte 2 · Clusters ↔ Personas",
+    desc: "Medianas e k (Tech 3–4) viram Cartões de Persona e Matriz Valor×Risco (Neg 3–5).",
+    related: ["N3", "N4", "N5", "T3", "T4"],
+    summary: "Tecnologia roda K-Means padronizado sem usar o target e entrega tamanho, medianas e estabilidade; Negócios valida utilidade, escreve os cartões em 6 caixas e prioriza na Matriz Valor × Risco.",
+    s5: ["Coração da entrega da Semana 5 (Artefato 1 + Mini Deck de EDA)."],
+    s10: ["Alimenta o Slide 2 do Board Deck (com evolução pós-devolutiva) e define os alvos do Playbook."]
+  },
+  {
+    id: "B3", title: "Ponte 3 · Score ↔ Threshold",
+    desc: "ROC-AUC e Precisão/Recall (Tech 6–7) encontram custo FN/FP (Neg 6–7).",
+    related: ["N6", "N7", "T6", "T7"],
+    summary: "Tecnologia entrega probabilidades calibradas e curvas de trade-off; Negócios aplica a assimetria financeira (LTV perdido vs. custo de contato e sleeping dogs) para definir o threshold do Conselho.",
+    s5: ["Não se aplica à Semana 5."],
+    s10: ["Item explícito do Slide 4 (frase de 24/11 + calibração 26/11 + justificativa de quem fica de fora)."]
+  },
+  {
+    id: "B4", title: "Ponte 4 · SHAP ↔ Briefing GenAI",
+    desc: "Features/SHAP (Tech 5, 8–9) alimentam o Briefing de 7 campos (Neg 8–9).",
+    related: ["N8", "N9", "T5", "T8", "T9"],
+    summary: "Negócios define o Playbook (low/mid/high-touch) e o Briefing de 7 campos com restrições LGPD; Tecnologia injeta dinamicamente segmento, score e variáveis SHAP no prompt do App Marimo.",
+    s5: ["Não se aplica à Semana 5."],
+    s10: ["Garante os 20% de Alinhamento Ambidestro no Board Deck e os 40% de Integração no App Web."]
+  },
+  {
+    id: "B5", title: "Ponte 5 · Custos IA ↔ ROI",
+    desc: "Tokens/infra (Tech 5, 9–10) fecham a planilha de ROI 3 cenários (Neg 10).",
+    related: ["N10", "T5", "T9", "T10"],
+    summary: "Tecnologia mede o custo real de tokens (extração + geração de mensagens) e infraestrutura; Negócios incorpora na conta aberta de ROI e Payback respeitando o orçamento mensal.",
+    s5: ["Premissa inicial de teto de CRM/IA na Matriz Valor × Risco."],
+    s10: ["Fecha os 40% de Racional Financeiro (Slide 5 + Planilha aberta em anexo)."]
+  }
+];
+
+const allItems = [...negLessons, ...techLessons, ...bridges];
+
+function createCard(item, type) {
+  const div = document.createElement("div");
+  div.className = `lesson-card ${type}`;
+  div.dataset.id = item.id;
+  div.dataset.tags = item.tags.join(",");
+  div.innerHTML = `
+    <div>
+      <div class="l-top">
+        <span class="l-num">${item.num}</span>
+        <span class="l-date">${item.date}</span>
+      </div>
+      <div class="l-title">${item.title}</div>
+      <p class="l-desc">${item.desc}</p>
+    </div>
+    <div class="l-tags">
+      ${item.tags.includes("s5") ? '<span class="tag s5">Sem 5</span>' : ''}
+      ${item.tags.includes("s10") ? '<span class="tag s10">Sem 10</span>' : ''}
+      ${item.tags.includes("b") ? '<span class="tag b">Ponte</span>' : ''}
+    </div>
+  `;
+  div.addEventListener("click", () => selectItem(item.id));
+  return div;
+}
+
+const laneNeg = document.getElementById("lane-neg");
+const laneTech = document.getElementById("lane-tech");
+const laneBridges = document.getElementById("lane-bridges");
+
+negLessons.forEach(l => laneNeg.appendChild(createCard(l, "neg")));
+techLessons.forEach(l => laneTech.appendChild(createCard(l, "tech")));
+
+bridges.forEach(b => {
+  const div = document.createElement("div");
+  div.className = "bridge-card";
+  div.dataset.id = b.id;
+  div.innerHTML = `<h4>${b.title}</h4><p>${b.desc}</p>`;
+  div.addEventListener("click", () => selectItem(b.id));
+  laneBridges.appendChild(div);
+});
+
+function selectItem(id) {
+  const item = allItems.find(x => x.id === id);
+  if (!item) return;
+
+  document.querySelectorAll(".lesson-card, .bridge-card").forEach(el => {
+    el.classList.remove("selected", "related", "dimmed");
+    const elId = el.dataset.id;
+    if (elId === id) {
+      el.classList.add("selected");
+    } else if (item.related && item.related.includes(elId)) {
+      el.classList.add("related");
+    } else {
+      el.classList.add("dimmed");
+    }
+  });
+
+  document.getElementById("ins-title").textContent = `${item.num ? item.num + " — " : ""}${item.title}`;
+  document.getElementById("ins-summary").textContent = item.summary;
+  document.getElementById("ins-s5").innerHTML = item.s5.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("ins-s10").innerHTML = item.s10.map(x => `<li>${x}</li>`).join("");
+}
+
+function clearSelection() {
+  document.querySelectorAll(".lesson-card, .bridge-card").forEach(el => {
+    el.classList.remove("selected", "related", "dimmed");
+  });
+  document.getElementById("ins-title").textContent = "Selecione uma aula ou ponte no mapa acima";
+  document.getElementById("ins-summary").textContent = "Ao clicar em qualquer card, este painel mostra o objetivo central da aula, os conceitos-chave, as conexões com a outra trilha e a contribuição direta para os artefatos das Semanas 5 e 10.";
+  document.getElementById("ins-s5").innerHTML = "<li>Clique em um card para detalhar.</li>";
+  document.getElementById("ins-s10").innerHTML = "<li>Clique em um card para detalhar.</li>";
+}
+
+document.getElementById("clear-selection").addEventListener("click", clearSelection);
+
+// Filter buttons
+document.querySelectorAll(".filter-group .btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-group .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    clearSelection();
+
+    const f = btn.dataset.filter;
+    const panelS5 = document.getElementById("panel-s5");
+    const panelS10 = document.getElementById("panel-s10");
+    panelS5.classList.remove("hidden");
+    panelS10.classList.remove("hidden");
+
+    document.querySelectorAll(".lesson-card").forEach(card => {
+      card.classList.remove("dimmed");
+      const tags = card.dataset.tags.split(",");
+      const isNeg = card.classList.contains("neg");
+      const isTech = card.classList.contains("tech");
+
+      if (f === "s5" && !tags.includes("s5")) card.classList.add("dimmed");
+      if (f === "s10" && !tags.includes("s10")) card.classList.add("dimmed");
+      if (f === "neg" && !isNeg) card.classList.add("dimmed");
+      if (f === "tech" && !isTech) card.classList.add("dimmed");
+    });
+
+    if (f === "s5") panelS10.classList.add("hidden");
+    if (f === "s10") panelS5.classList.add("hidden");
+  });
+});
+</script>
+
+</body>
+</html>

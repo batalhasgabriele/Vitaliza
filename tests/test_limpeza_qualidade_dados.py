@@ -11,6 +11,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from limpeza_qualidade_dados import (  # noqa: E402
     harmonizar_data_utc_para_br,
+    identificar_emails_duplicados,
     limpar_valor_monetario,
 )
 
@@ -30,3 +31,25 @@ def test_limpar_valor_monetario() -> None:
     result = limpar_valor_monetario(values)
 
     assert result.tolist() == [39.9, 299.9]
+
+
+def test_identificar_emails_duplicados_case_insensitive_preserva_linhas() -> None:
+    df = pd.DataFrame(
+        {
+            "user_id": ["u2", "u1", "u3"],
+            "email": ["Ana@Exemplo.com", "ana@exemplo.com ", "joao@exemplo.com"],
+            "data_cadastro": ["2026-02-01", "2025-11-10", "2026-01-15"],
+        }
+    )
+
+    res = identificar_emails_duplicados(df)
+
+    assert len(res) == 3
+    assert res["email_normalizado"].tolist() == [
+        "ana@exemplo.com",
+        "ana@exemplo.com",
+        "joao@exemplo.com",
+    ]
+    assert res["flag_email_duplicado"].tolist() == [1, 1, 0]
+    # u1 foi cadastrado antes de u2, portanto é o id_pessoa_canonico do par
+    assert res["id_pessoa_canonico"].tolist() == ["u1", "u1", "u3"]

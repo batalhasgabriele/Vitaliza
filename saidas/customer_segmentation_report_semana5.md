@@ -1,129 +1,108 @@
 # Customer Segmentation Report — Semana 5
 
-> Versão consolidada autoritativa, ADR 020. Corte: 30/09/2026. Gerado por src/consolidar_semana5.py.
+> Resumo executivo em linguagem de negócio (corte `30/09/2026`). Documento principal consolidado e apêndice técnico completo em [`resolucao_case_vitaliza_semana5.md`](resolucao_case_vitaliza_semana5.md).
 
-## Retenção: segmentar, medir e testar
+## Quem são os 14.753 assinantes da Vitaliza
 
-A série mensal reconstruída observa médias de 5,68% em 2025 e 6,68% em jan–set/2026. Abril registra 1.158 perdas contra 1.154 no case; divergência preservada, ainda sem causa reconciliada. O aumento após o reajuste não demonstra efeito causal de preço.
+A Vitaliza encerrou setembro de 2026 com 14.753 assinantes pagantes ativos (R$ 405,6 mil/mês em receita mensal equivalente). A carteira é majoritariamente anual (57,5%) e concentrada em lojas de aplicativos (70,2% entre App Store e Google Play), com idade mediana de 47 anos e 8,6 meses de assinatura.
 
-Cinco atributos: intenção de dias/semana, treinos por mês observado, regularidade, diversidade e proporção ao ar livre. Janela de 84 dias até cada corte; somente atividade dentro da assinatura. Mediana/P99/log1p/z-score são ajustados sem churn. Pessoas com menos de 30 dias são classificadas provisoriamente, mas permanecem nas contagens e desfechos.
+Agrupando os clientes exclusivamente pelo ritmo e pelo ambiente de treino nos últimos três meses — sem usar informação de cancelamento — emergem três segmentos claros e altamente estáveis: Atleta ao Ar Livre (47,0%), Praticante Indoor Regular (35,6%) e Hábito Fraco (17,4%).
 
-| Perfil                |   Ativos |   Provisórios | Receita equivalente (R$/mês)   |
-|:----------------------|---------:|--------------:|:-------------------------------|
-| Atleta ao Ar Livre    |    6.797 |           524 | 193.706,80                     |
-| Treino em Casa Guiado |    5.109 |           387 | 147.295,52                     |
-| Hábito Fraco          |    2.847 |           208 | 64.548,77                      |
+| Segmento                  | Ativos   | Participação (%)   | Treinos/mês (mediana)   | Renovação desligada   | Receita mensal equiv. (R$)   |
+|:--------------------------|:---------|:-------------------|:------------------------|:----------------------|:-----------------------------|
+| Atleta ao Ar Livre        | 6.928    | 46,96              | 10,51                   | 340                   | 197.496,63                   |
+| Praticante Indoor Regular | 5.253    | 35,61              | 9,78                    | 309                   | 150.747,05                   |
+| Hábito Fraco              | 2.572    | 17,43              | 0,36                    | 1.606                 | 57.307,41                    |
 
-![Retenção: segmentar, medir e testar](semana5_consolidada/personas.png)
+![Quem são os 14.753 assinantes da Vitaliza](semana5_consolidada/personas.png)
 
-## Atleta ao Ar Livre
+## O que diferencia — e o que não diferencia — os três segmentos
 
-Contexto: Rotina predominantemente ao ar livre.
+Os segmentos refletem rotina e escolha de modalidade, não perfil demográfico ou canal de entrada. Modalidade principal, tipo de plano e status da renovação automática separam fortemente os três grupos.
 
-Conflito e limite: Hipótese: concluir uma meta pode reduzir o valor percebido da assinatura mesmo com treino frequente. Os registros atuais não comprovam esse motivo; a extração textual ainda requer validação humana.
+Por outro lado, aquisição orgânica (~31%), uso de relógio conectado (~38%), pagamento via lojas (~70%), distribuição regional (~68% Sudeste) e idade (~47 anos) praticamente não mudam de um grupo para outro.
 
-Aprendizado: combinar comportamento com estado da assinatura; o perfil orienta a hipótese, mas não determina a resposta ao contato.
+Atenção ao tempo de casa: no agregado, o Hábito Fraco parece mais antigo (10,8 meses) apenas por ser 95,2% composto por planos anuais que seguem ativos até o vencimento. Separando por plano, anuais empatam entre os três grupos (9,9 a 11,1 meses) e mensalistas do Hábito Fraco têm apenas 0,5 mês de casa.
 
-Decisão: Para elegíveis com renovação desligada, testar continuidade de treino versus controle, sem desconto automático; medir assinatura ativa com renovação ligada após 60 dias.
+| Segmento                  | Ativos   | Plano anual (%)   | Modalidade principal   | Renovação desligada (%)   |
+|:--------------------------|:---------|:------------------|:-----------------------|:--------------------------|
+| Atleta ao Ar Livre        | 6.928    | 50,04             | corrida (63.7%)        | 4,91                      |
+| Praticante Indoor Regular | 5.253    | 48,79             | hiit (38.3%)           | 5,88                      |
+| Hábito Fraco              | 2.572    | 95,18             | sem_treino (35.6%)     | 62,44                     |
+| Base Total                | 14.753   | 57,47             | corrida (35.8%)        | 15,29                     |
 
-Evidência abaixo: carteira de setembro. A comparação de saída usa outra população, a coorte histórica da seção seguinte. Ampliar uma ação exige benefício líquido e ausência de dano; o piloto pequeno avalia viabilidade.
+![O que diferencia — e o que não diferencia — os três segmentos](semana5_consolidada/perfil_externo_segmentos.png)
 
-|   Ativos | Treinos/mês (mediana)   | Semanas com treino (%)   |   Renovação desligada |
-|---------:|:------------------------|:-------------------------|----------------------:|
-|    6.797 | 10,54                   | 91,67                    |                   319 |
+## Perfis engajados: Atleta ao Ar Livre e Praticante Indoor Regular
 
+1. Atleta ao Ar Livre (6.928 ativos · 47.0% · R$ 197.5 mil/mês): treina com alta frequência (10.5 treinos/mês; 92% das semanas ativas). com foco em corrida (corrida (63.7%)). caminhada e pedal. Divide-se meio a meio entre plano anual e mensal e tem baixa renovação desligada hoje (4.9%. 340 pessoas). Hipótese de saída: concluir uma prova ou meta pessoal reduz o valor percebido mesmo em quem treina muito. Ações — Produto: rotas GPS e metas progressivas pós-prova; Conteúdo: trilhas para o próximo desafio; Comunicação: celebrar marcos e sugerir nova meta; Retenção: testar continuidade de treino nos 340 com renovação desligada. sem desconto automático.
 
+2. Praticante Indoor Regular (5.253 ativos · 35.6% · R$ 150.7 mil/mês): mantém a mesma disciplina semanal (9.8 treinos/mês; 92% das semanas ativas). mas em ambiente fechado (hiit (38.3%). força. funcional e yoga). Tem 48.8% no plano anual. 5.9% com renovação desligada (309 pessoas) e menor proporção de objetivos ligados a datas ou eventos (13.6%). Hipótese de saída: monotonia do catálogo ou dificuldade de encaixar sessões na semana corrida. Ações — Produto: séries indoor com progressão semanal; Conteúdo: novos blocos de força. mobilidade e treinos curtos de 15 minutos; Comunicação: curadoria focada na modalidade preferida; Retenção: testar seleção editorial nos 309 com renovação desligada.
 
-## Treino em Casa Guiado
-
-Contexto: Treinos registrados predominantemente em ambiente fechado; o nome da persona não prova uso de orientação guiada.
-
-Conflito e limite: Hipótese: conteúdo pouco relevante ou dificuldade de encaixar a rotina pode reduzir a continuidade. A modalidade observada, sozinha, não comprova essas causas.
-
-Aprendizado: combinar comportamento com estado da assinatura; o perfil orienta a hipótese, mas não determina a resposta ao contato.
-
-Decisão: Para elegíveis com queda de regularidade, testar seleção editorial de conteúdo versus controle; medir retomada em 30 dias, saída em 60 dias e descadastro.
-
-Evidência abaixo: carteira de setembro. A comparação de saída usa outra população, a coorte histórica da seção seguinte. Ampliar uma ação exige benefício líquido e ausência de dano; o piloto pequeno avalia viabilidade.
-
-|   Ativos | Treinos/mês (mediana)   | Semanas com treino (%)   |   Renovação desligada |
-|---------:|:------------------------|:-------------------------|----------------------:|
-|    5.109 | 10,15                   | 91,67                    |                   221 |
+| Segmento                  | Ativos   | Treinos/mês (mediana)   | Semanas com treino (%)   | Renovação desligada   |
+|:--------------------------|:---------|:------------------------|:-------------------------|:----------------------|
+| Atleta ao Ar Livre        | 6.928    | 10,51                   | 91,67                    | 340                   |
+| Praticante Indoor Regular | 5.253    | 9,78                    | 91,67                    | 309                   |
 
 
 
-## Hábito Fraco
+## Hábito Fraco e a inversão de risco entre Maio e Julho
 
-Contexto: Pouca frequência e regularidade registradas.
+3. Hábito Fraco (2.572 ativos · 17.4% · R$ 57.3 mil/mês): baixa frequência (0.4 treino/mês) e concentra 100% dos 916 assinantes sem treino nos últimos três meses. É 95.2% anual. reúne 71% de todas as renovações desligadas da empresa (1.606 de 2.255) e tem a maior parcela de metas com prazo (25.2%). Ações — Produto: plano de retomada de baixa fricção (1–2 treinos/semana); Conteúdo: sessões rápidas de 10–15 minutos; Comunicação: separar mensalistas em formação de hábito. anuais com renovação desligada e anuais silenciosos antes de acionar contato.
 
-Conflito e limite: Hipótese: dificuldade em formar rotina reduz valor percebido. Ausência de registro não revela lesão, motivação ou abandono de atividade física; contratos anuais adiam a perda financeira.
+Inversão de risco entre períodos: acompanhando clientes ativos com renovação ligada por 60 dias em dois cortes históricos, a liderança em taxa de saída muda conforme o mês. Em maio, o Atleta ao Ar Livre liderou em taxa (19,6%) e respondeu por 64,8% das saídas; em julho, o Hábito Fraco liderou em taxa (24,8%), mas o Atleta seguiu respondendo por 51,1% do volume total. Atuar só no grupo de maior taxa deixaria de fora mais da metade das perdas.
 
-Aprendizado: combinar comportamento com estado da assinatura; o perfil orienta a hipótese, mas não determina a resposta ao contato.
+| Período   | Segmento                  | Base avaliada   | Saídas   | Taxa (%)   | Participação nas saídas (%)   |
+|:----------|:--------------------------|:----------------|:---------|:-----------|:------------------------------|
+| Mai/2026  | Atleta ao Ar Livre        | 6.498           | 1.272    | 19,58      | 64,77                         |
+| Mai/2026  | Praticante Indoor Regular | 4.507           | 554      | 12,29      | 28,21                         |
+| Mai/2026  | Hábito Fraco              | 958             | 138      | 14,41      | 7,03                          |
+| Jul/2026  | Atleta ao Ar Livre        | 6.075           | 750      | 12,35      | 51,09                         |
+| Jul/2026  | Praticante Indoor Regular | 4.547           | 454      | 9,98       | 30,93                         |
+| Jul/2026  | Hábito Fraco              | 1.063           | 264      | 24,84      | 17,98                         |
 
-Decisão: Separar mensal em formação de hábito, renovação já desligada e anual que renova. Testar rotina inicial de treino entre elegíveis versus controle; medir retomada em 30 dias e continuidade em 60 dias.
+![Hábito Fraco e a inversão de risco entre Maio e Julho](semana5_consolidada/coorte_60d.png)
 
-Evidência abaixo: carteira de setembro. A comparação de saída usa outra população, a coorte histórica da seção seguinte. Ampliar uma ação exige benefício líquido e ausência de dano; o piloto pequeno avalia viabilidade.
+## Mensal × Anual sob a mesma régua e lições da campanha de agosto
 
-|   Ativos | Treinos/mês (mediana)   | Semanas com treino (%)   |   Renovação desligada |
-|---------:|:------------------------|:-------------------------|----------------------:|
-|    2.847 | 0,36                    | 8,33                     |                 1.715 |
+Comparar cancelamentos em 90 dias favorece artificialmente o plano anual, pois o contrato anual ainda não venceu nesse prazo. Usando três comparações justas com exposição equivalente, o quadro muda:
 
+• Em 1 ano completo (incluindo os 10 dias de carência/reembolso do primeiro vencimento): o mensal perde 57,0% e o anual perde 35,6% — diferença real de 21,4 pontos percentuais. • Por vencimento em 2026: 45,1% dos contratos anuais que chegam à renovação não renovam, risco 4 vezes maior do que um ciclo mensal (10,9%). • Decisão de saída nos primeiros 90 dias (desligar renovação ou cancelar): 12,4% dos anuais já decidem sair cedo (contra 23,4% no mensal), criando perda silenciosa até o mês 12.
 
+Campanha de agosto (14.120 clientes sorteados em 10/08): acompanhando cancelamentos nos 30 dias seguintes, nenhum envio (cupom 4,6%, desafio 5,2% ou conteúdo 6,1%) superou o grupo sem envio (5,5%) com segurança estatística. Não recomendamos escalar descontos automáticos antes de novos testes controlados.
 
-## Evidência histórica e campanha
+| Critério de comparação                 | Plano   | Base avaliada   | Cancelamentos   | Taxa (%)   |
+|:---------------------------------------|:--------|:----------------|:----------------|:-----------|
+| Expiração em 1 ano (375d)              | mensal  | 11.249          | 6.413           | 57,01      |
+| Expiração em 1 ano (375d)              | anual   | 8.067           | 2.873           | 35,61      |
+| Perda por vencimento/ciclo (2026)      | mensal  | 55.411          | 6.028           | 10,88      |
+| Perda por vencimento/ciclo (2026)      | anual   | 5.260           | 2.371           | 45,08      |
+| Decisão de saída em 90d (opt-out/exp.) | mensal  | 17.554          | 4.105           | 23,38      |
+| Decisão de saída em 90d (opt-out/exp.) | anual   | 11.870          | 1.468           | 12,37      |
 
-Maio ajusta transformações e K-Means; julho usa o modelo congelado antes de observar os 60 dias seguintes, até 29/09. População primária: ativos com renovação ligada no início. Saída composta: sem acesso ou renovação desligada no fim. As taxas são históricas, sob as campanhas que ocorreram no período, não risco individual atual nem efeito causal. Setembro tem seu próprio ajuste descritivo; não transferimos automaticamente as taxas de julho à carteira atual.
+![Mensal × Anual sob a mesma régua e lições da campanha de agosto](semana5_consolidada/comparacao_planos_justa.png)
 
-Campanha primária: todos os sorteados em 10/08, expiração no intervalo [10/08,09/09). ICs não simultâneos; p ajustado para três comparações. Não significância não comprova ausência de efeito. Sensibilidades por plano, 51 dias e saída composta constam nas tabelas e têm correção separada para múltiplas comparações.
+## Prioridades imediatas, piloto de aprendizado e limitações
 
-| Perfil                |   Pessoas |   Saídas | Taxa (%)   | IC95 inferior   | IC95 superior   | Cobertura das saídas (%)   |
-|:----------------------|----------:|---------:|:-----------|:----------------|:----------------|:---------------------------|
-| Atleta ao Ar Livre    |     5.957 |  730     | 12,25      | 11,45           | 13,11           | 49,73                      |
-| Treino em Casa Guiado |     4.458 |  437     | 9,80       | 8,96            | 10,71           | 29,77                      |
-| Hábito Fraco          |     1.27  |  301     | 23,70      | 21,44           | 26,12           | 20,50                      |
-| Base                  |    11.685 |    1.468 | 12,56      | 11,97           | 13,18           | 100,00                     |
+Ordem de ação recomendada na carteira atual: (1) diagnosticar os 2.255 assinantes que já desligaram a renovação (R$ 51,1 mil/mês; exatos R$ 51.065,27); (2) apoiar a formação de rotina dos 120 mensalistas em Hábito Fraco antes da próxima cobrança; (3) avaliar o risco de despertar cancelamentos nos 846 anuais silenciosos de Hábito Fraco antes de contatá-los; e (4) evoluir produto e conteúdo para os 11.532 praticantes regulares.
 
-![Evidência histórica e campanha](semana5_consolidada/coorte_60d.png)
+Piloto sugerido antes de escalar verba: sortear 400 clientes elegíveis com renovação desligada (200 recebem e-mail editorial sob medida e 200 permanecem como controle, custo direto de R$ 2, sem desconto, WhatsApp ou ligação ativa) e medir a continuidade em 60 dias. Na próxima etapa (Semana 10), entrará o modelo preditivo individual, o uso de IA generativa e o plano financeiro dentro do orçamento mensal de R$ 40 mil.
 
-## Prioridades, viabilidade e limites
+Limitações da análise (bloco único): (1) A pesquisa de saída cobre apenas 10,4% das saídas recentes e exclusivamente clientes Web, não representando os 70% que pagam via lojas de apps. (2) A ausência de treino no app ou relógio não distingue abandono de lesão, férias ou treino fora da plataforma. (3) As taxas históricas mostram comportamento de períodos passados e não são previsão individual nem comprovam efeito causal de preço ou campanha. (4) Assinantes com menos de 30 dias (1.119 pessoas) ainda têm histórico curto e recebem classificação inicial provisória. (5) Os dados detalhados de auditoria técnica, robustez dos grupos e reprodutibilidade constam no documento principal consolidado (saidas/resolucao_case_vitaliza_semana5.md).
 
-Prioridades são regras operacionais, não classes causais de persuadíveis ou sleeping dogs. Verificar elegibilidade e preferências de contato; atendimento necessário não é negado.
-
-Piloto proposto: até 400 elegíveis com renovação desligada, estratificados por plano e persona; 200 e-mails editoriais e 200 controles. Custo R$ 2; sem desconto, WhatsApp, CS proativo ou API. Desfecho: ativa com renovação ligada em 60 dias; retomada em 30 dias e reclamações são secundários. Não executado. Se faltarem elegíveis, reduzir os dois braços igualmente. Dimensionar amostra antes de expandir. Cenários financeiros são hipóteses, não ROI comprovado.
-
-Pesquisa: 353 respondentes entre 3.389 saídas de junho–setembro (~10,4%); 641 respondentes totais incluem ativos. Motivos Web não representam lojas. Datas em textos não orientam ação até validação manual. Receita equivalente não é margem nem receita em risco.
-
-Qualidade: silhueta 0.350; bootstrap com todo pré-processamento reajustado, ARI médio 0.998. Cinco atributos não descrevem necessidades individuais; cortes com menos de 30 dias têm atribuição provisória.
-
-| Prioridade operacional               |   Clientes | Receita equivalente (R$/mês)   |
-|:-------------------------------------|-----------:|:-------------------------------|
-| 1 Diagnóstico da renovação desligada |      2.255 | 51.065,27                      |
-| 2 Formação de hábito mensal          |    208     | 7.344,00                       |
-| 3 Investigar antes de contato        |    924     | 20.015,80                      |
-| 4 Monitorar continuidade             |     11.366 | 327.126,01                     |
+| Prioridade operacional               | Assinantes   | Receita mensal equiv. (R$)   |
+|:-------------------------------------|:-------------|:-----------------------------|
+| 1 Diagnóstico da renovação desligada | 2.255        | 51.065,27                    |
+| 2 Formação de hábito mensal          | 120          | 4.225,38                     |
+| 3 Investigar antes de contato        | 846          | 18.345,62                    |
+| 4 Monitorar continuidade             | 11.532       | 331.914,82                   |
 
 
 
-## Campanha primária
+## Referência técnica e rastreabilidade
 
-| Braço    |   Pessoas |   Expirações | Taxa (%)   | Diferença (p.p.)   | IC95 inferior   | IC95 superior   | p ajustado   |
-|:---------|----------:|-------------:|:-----------|:-------------------|:----------------|:----------------|:-------------|
-| controle |     3.579 |          196 | 5,48       | 0,00               | 0,00            | 0,00            | —            |
-| cupom    |     3.472 |          161 | 4,64       | -0,84              | -1,86           | 0,18            | 0,32         |
-| desafio  |     3.515 |          182 | 5,18       | -0,30              | -1,34           | 0,75            | 1,00         |
-| conteudo |     3.554 |          218 | 6,13       | 0,66               | -0,43           | 1,74            | 0,71         |
+- **Documento principal único (Negócios + Tecnologia):** [`resolucao_case_vitaliza_semana5.md`](resolucao_case_vitaliza_semana5.md)
 
-## Cenários de contribuição — hipóteses, não previsão
+- **Notebooks demonstrativos:** [`../notebooks/02_eda_e_hipoteses.ipynb`](../notebooks/02_eda_e_hipoteses.ipynb) e [`../notebooks/03_segmentacao_clusters.ipynb`](../notebooks/03_segmentacao_clusters.ipynb)
 
-| tratados   | controle   | horizonte_meses   | delta_retencao_assumido   | receita_liquida_mensal_assumida   | custo_servir_mensal   | custo_contato   | custo_oferta   | custo_api   | contribuicao_incremental   |
-|:-----------|:-----------|:------------------|:--------------------------|:----------------------------------|:----------------------|:----------------|:---------------|:------------|:---------------------------|
-| 200,00     | 200,00     | 3,00              | -0,02                     | 27,49                             | 4,20                  | 2,00            | 0,00           | 0,00        | -281,48                    |
-| 200,00     | 200,00     | 3,00              | 0,00                      | 27,49                             | 4,20                  | 2,00            | 0,00           | 0,00        | -2,00                      |
-| 200,00     | 200,00     | 3,00              | 0,02                      | 27,49                             | 4,20                  | 2,00            | 0,00           | 0,00        | 277,48                     |
-| 200,00     | 200,00     | 3,00              | 0,05                      | 27,49                             | 4,20                  | 2,00            | 0,00           | 0,00        | 696,70                     |
-
-Receita líquida mensal assumida R$ 27,49; custo de servir R$ 4,20; permanência incremental assumida de três meses. Não somar CAC evitado sem demonstrar redução real de aquisição. API e ofertas são zero porque este piloto é editorial. Uma expansão exige custo oficial de API e contabilização dos compromissos futuros.
-
-## Rastreabilidade
-
-Tabelas completas e QA em `semana5_consolidada/tabelas/`. Método e reprodução em `../notebooks/12_consolidacao_semana5.md`. Gráficos, modelos e números anteriores são históricos, não devem ser misturados com esta versão.
+- **Tabelas agregadas:** `semana5_consolidada/tabelas/`

@@ -1,0 +1,7 @@
+variavel,rotulo,n_validos,n_nulos,pct_nulos,n_zeros,pct_zeros,media,mediana,p25,p75,p99,maximo,assimetria_skew,entra_kmeans_adr027
+treinos_mes,Treinos/mês (84d),14753,0,0.0,916,6.21,9.579,8.878,4.711,13.407,30.8,91.312,1.279,True
+regularidade,Regularidade (% semanas),14753,0,0.0,916,6.21,0.725,0.833,0.583,1.0,1.0,1.0,-1.148,False
+pct_ar_livre,Proporção ao ar livre (praticantes),13837,916,6.21,827,5.61,0.542,0.714,0.163,0.833,1.0,1.0,-0.278,True
+n_modalidades_unif,Modalidades distintas (HIIT+Func),14753,0,0.0,916,6.21,3.422,4.0,3.0,4.0,5.0,5.0,-1.041,False
+dias_semana_pretendidos,Dias/semana pretendidos (onboarding),13006,1747,11.84,0,0.0,3.447,3.0,2.0,4.0,7.0,7.0,0.48,False
+log1p_p99_treinos_mes,Treinos/mês após p99 + log1p (usada no K-Means),14753,0,0.0,916,6.21,2.054,2.29,1.742,2.668,3.425,3.425,-0.98,True

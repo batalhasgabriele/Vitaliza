@@ -21,7 +21,7 @@ def main():
     etapas=[]
     env=os.environ.copy();env['PYTHONIOENCODING']='utf-8';env['OMP_NUM_THREADS']='2';env['OPENBLAS_NUM_THREADS']='2'
     scripts=['auditar_bronze','limpeza_qualidade_dados','processar_eda','analisar_eda_marcos',
-             'gerar_graficos_eda','consolidar_semana5','auditar_divergencias_semana5',
+             'gerar_graficos_eda','eda_carteira_kmeans','consolidar_semana5','auditar_divergencias_semana5',
              'atualizar_documentacao_semana5','fechar_qa_semana5']
     for script in scripts:
         print(f'Executando {script}',flush=True)

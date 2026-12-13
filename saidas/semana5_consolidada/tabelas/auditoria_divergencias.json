@@ -1,24 +1,44 @@
 {
+  "usr_008_emails_duplicados": {
+    "grupos_duplicados": 959,
+    "contas_afetadas": 1918,
+    "pessoas_canonicas_distintas": 63989,
+    "contas_duplicadas_com_assinatura": 472,
+    "contas_duplicadas_ativas_30_09": 202,
+    "pares_com_ambas_contas_ativas_30_09": 0,
+    "impacto_contagem_ativos_14753": 0,
+    "conclusao": "Zero pares têm ambas as contas ativas em 30/09/2026; impacto nulo na contagem oficial de 14.753 pagantes ativos e na segmentação."
+  },
   "renovacao": {
     "divergentes": 5,
+    "pct_ativos": 0.0339,
     "snapshot_ligada": 5,
     "eventos_ligada": 0,
     "renovaram_apos_ultimo_toggle": 5,
+    "toggles_invertidos_mesmo_dia": 4,
     "ultimo_evento": {
       "renovacao": 5
     },
     "toggles_por_tipo": {
       "renovacao_automatica_desligada": 6,
       "renovacao_automatica_religada": 5
-    }
+    },
+    "conclusao": "Em 5 de 5 casos houve renovação automática bem-sucedida após o último evento de desligamento (4 com religada/desligada no mesmo dia). Impacto de 0,03% dos ativos, sem efeito em churn ou priorização."
   },
   "abril": {
     "enunciado": 1154,
     "expiracoes_br": 1158,
+    "diferenca_absoluta": 4,
     "usuarios_distintos": 1158,
     "snapshot_data_fim_abril": 1158,
     "eventos_brutos_mes_textual": 1160,
+    "entrou_abril_utc_para_br": 1,
+    "saiu_abril_utc_para_br": 3,
     "internos_nos_brutos": 0,
+    "ativos_inicio_abril": 14237,
+    "taxa_abril_1158_pct": 8.134,
+    "taxa_abril_1154_pct": 8.106,
+    "impacto_pp": 0.028,
     "planos": {
       "mensal": 936,
       "anual": 222
@@ -29,6 +49,7 @@
       "falha_pagamento": 41,
       "chargeback": 7,
       "reembolso": 1
-    }
+    },
+    "conclusao": "1.160 expirações brutas com prefixo 2026-04 menos 3 que migram para 31/03 BR mais 1 de 01/05 UTC que entra em 30/04 BR = 1.158 (idêntico a data_fim em assinaturas). Diferença de 4 casos equivale a 0.028 p.p. (8.13% vs 8.11%, ambos arredondam para 8,1%)."
   }
 }

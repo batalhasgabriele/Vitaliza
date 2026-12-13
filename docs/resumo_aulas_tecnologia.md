@@ -1,6 +1,6 @@
 # Guia Consolidado — Aulas de Tecnologia (Módulo 2 MBA IA e Dados — Inteli)
 
-> Atualização cruzada em 12/11/2026: inclusão de `Negócio_M2_MBA_IA_Dados_Aula4.pdf`. O resumo completo está na abertura de `resumo_aulas_negocios.md`; implicações técnicas e conteúdo da nova aula seguem abaixo. O enunciado atual usa setembro/2026 e 14.753 ativos; a comparação antiga com narrativa de 2025 mais abaixo é histórica, não descreve o PDF vigente.
+> Atualização cruzada em 06/12/2026: inclusão das **Aulas 5, 6 e 8 de Tecnologia** (`Tech_M2_MBA_IA_Dados_Aula5.pdf`, `Aula6.pdf` e `Aula8.pdf`, Prof. Cesar Almiñana) e referência cruzada às Aulas 6–9 de Negócios (detalhadas em `resumo_aulas_negocios.md`). *(Nota: o arquivo `Tech_M2_MBA_IA_Dados_Aula7.pdf` ainda não foi adicionado à pasta `materiais-aulas/`, embora parte de sua avaliação apareça no recap da Aula 8).* O enunciado atual usa setembro/2026 e 14.753 ativos; a comparação antiga com narrativa de 2025 mais abaixo é histórica, não descreve o PDF vigente.
 
 ## Integração da Aula 4 de Negócios — storytelling e personas
 A aula (03/11/2026, Prof. Fábio Cássio-de-Souza) diferencia persona arquetípica de persona baseada em dados; exige avaliar separação e cobertura do churn e comunicar seis campos: setup, conflito, resolução, evidência, decisão e limite. O exemplo de Roberto demonstra que condição de entrada não mede efeito de mudança e que recortes pequenos não sustentam inferência. Cada atributo precisa de data de disponibilidade.
@@ -466,6 +466,117 @@ Nenhuma métrica decide sozinha o número de grupos $k$; a escolha combina **4 l
    - **Lloyd, S. P.** (1982) — *Least squares quantization in PCM* (*IEEE Transactions on Information Theory* — Algoritmo k-means).
    - **Rousseeuw, P. J.** (1987) — *Silhouettes: a graphical aid to the interpretation and validation of cluster analysis*.
    - **Soto, J. et al.** (2024) — *Sports center customer segmentation: a case study* (*arXiv:2405.17467*).
+
+---
+
+## Aula 5 — Feature Engineering & Dados Não Estruturados (`12/11/2026`)
+**Fonte:** `materiais-aulas/Tech_M2_MBA_IA_Dados_Aula5.pdf` (cópia idêntica em `Negócio_M2_MBA_IA_Dados_Aula6.pdf`), Prof. Cesar Almiñana.
+
+### 1. Recap: Dimensões Visuais de um Gráfico (Aula 4)
+Cada dimensão do desenho carrega uma variável (Cleveland & McGill, 1984):
+- **Eixo X / Eixo Y:** Posição horizontal/vertical (leitura mais precisa, para variáveis contínuas ou ordinais).
+- **Eixo Z:** Profundidade (perspectiva dificulta comparar valores).
+- **Cor:** Matiz para categorias ou intensidade de uma cor para variável contínua.
+- **Tamanho:** Área do ponto (menos precisa que posição).
+- **Opacidade:** Transparência (apoio para contínua/ordinal, ex.: dias sem treinar).
+- **Forma:** Símbolo para categórica com poucas classes.
+- **Tempo:** Pequenos múltiplos ou movimento entre períodos.
+- **Repertório de gráficos:** *Comparar* (Barras, Radar), *Compor* (Waterfall, Barras empilhadas), *Evoluir* (Linhas), *Relacionar* (Dispersão).
+
+### 2. Os Três Níveis de *Feature Engineering*
+Transformar dados estruturados, semiestruturados e não estruturados (texto e imagem) em colunas que o modelo lê (Zheng & Casari, 2018; Kuhn & Johnson, 2019; Domingos, 2012):
+1. **Nível 1 — Regra (Determinístico, custo zero por linha, 100% explicável):**
+   - *Estruturado/Semiestruturado (corte `31/07/2026`, saída até `29/09/2026`, média geral `10,5%`):*
+     - **Idade em gerações (Pew Research):** Boomers (`11,2%`), Geração X (`10,1%`), Millennials (`10,6%`), Geração Z (`11,5%`), nulo (`10,4%`).
+     - **Frequência em julho (`uso_mensal.csv`):** `parado` (`0` = `20,7%`), `baixo` (`1–10` = `8,9%`), `alto` (`>10` = `5,9%`).
+     - **Razão ar livre (`ar_livre_jul / atividades_jul`):** `nenhuma` (`8,8%`), `até metade` (`5,9%`), `mais da metade` (`7,8%`), `todas` (`11,3%`), `nulo` (`20,7%`).
+     - **Queda de uso (`atividades_jul < média(mai, jun)/2`):** `estável` (`6,7%`), `queda` (`16,8%`), `sem base` (`17,2%`).
+   - *Texto (`onboarding.csv`, `63.929` linhas):*
+     - **`dias_por_semana`:** Converter 22 grafias (`3`, `3x`, `3 vezes`, `todos`, vazio) para inteiro `1–7` (vazio vira **nulo, não zero**).
+     - **`resposta_util`:** `30,1%` (`19.235`) das respostas de `objetivo_texto` não têm conteúdo útil (`nada`, `sla`, `kkkk`, `ok`, `.`, `-`, `x`, `asdf`, `nao sei`, emoji, vazio).
+   - *Imagem (`heatmaps_90d/`, PNG):*
+     - **`fracao_rota_parque`:** Via `numpy` + `Pillow` + `scipy.ndimage.binary_dilation`: separar pixels laranja da rota (`r > 190 & r - b > 70 & g < 200`), achar verde do parque `(197, 226, 175)` (tolerância `< 12`), dilatar 2 pixels (`iterations=2`) e dividir `(rota & perto).sum() / rota.sum()`. Em 800 mapas de `30/09/2026`, mediana de `27%` no parque (`19%` sem trecho no parque). Quem não tem mapa fica **nulo, não zero**.
+2. **Nível 2 — Modelo (LLM com saída tipada / Visão, custo por chamada, sujeito a erro):**
+   - **Claude (`claude-haiku-5-5`) com `json_schema`:**
+     - *Texto (`onboarding.csv`):* Extrai `tema` (`saude | estetica | performance | social | mente | sem_resposta`), `cita_prova` (booleano) e `prazo` (texto). **Regra prática:** testar em amostra de `200` respostas úteis (`random_state=0`), estimar custo de tokens para toda a base (`44.694` úteis / `17.189` distintas), auditar 20 exemplos e verificar consistência em duas rodadas antes de rodar tudo.
+     - *Imagem (`heatmaps_90d/`):* Extrai `onde` (`parque | orla | ruas | misto | sem_rota`), `formato` (`circuito | ida_e_volta | espalhado`) e `intensidade` (`baixa | media | alta`).
+   - **Jev (`jev-latest`, Typesafe AI):** Avalia afirmações sobre a imagem devolvendo probabilidade (ex.: *"a linha laranja passa sobre as áreas verdes do mapa"*).
+3. **Nível 3 — Embedding (Espaço Latente, barato por item, sem significado isolado):**
+   - **Texto (`text-embedding-3-small`, OpenAI):** Converte cada frase em vetor de **`1.536` números**; frases semanticamente próximas (ex.: *"lose weight"* e *"perder peso"*) têm alta semelhança de cosseno (projetáveis em 2D via **t-SNE**).
+   - **Imagem (`CLIP ViT-B-32` / `voyage-multimodal-3.5`):** Converte mapas de calor em vetores de **`512` números** (CLIP) ou **`1.024` números** (Voyage), permitindo aritmética vetorial e projeção **UMAP** que separa naturalmente *Circuitos no parque*, *Orla e praia*, *Rotas pelas ruas* e *Pouca rota*.
+
+### 3. Rito de 6 Passos e Governança em `decisoes.md`
+1. `dias_por_semana` (regra) $\rightarrow$ 2. `resposta_util` (regra) $\rightarrow$ 3. `tema` por Claude na amostra (modelo) $\rightarrow$ 4. `rota_no_parque` nas pastas `2026-07-31` e `2026-09-30` (regra) $\rightarrow$ 5. Checar junção (`user_id`, sem multiplicar linhas, sem vazamento pós-corte) e taxa de saída por valor $\rightarrow$ 6. Registrar regra/prompt exato, nulos, custo de modelo e taxa de saída no `decisoes.md` (um commit por feature).
+
+---
+
+## Aula 6 — Classificação: Árvores de Decisão e Regressão Logística (`19/11/2026`)
+**Fonte:** `materiais-aulas/Tech_M2_MBA_IA_Dados_Aula6.pdf`, Prof. Cesar Almiñana.
+
+### 1. Embeddings como Feature e Formulação da Classificação
+- **De vetor a feature tabular (`grupo_rota`):** `12.426` mapas de pagantes ativos (`2026-07-31`) $\rightarrow$ CLIP (`512` dims) $\rightarrow$ K-Means ($k=4$) $\rightarrow$ 4 grupos com leitura direta de churn em 60d (média `9,4%`): *Circuitos no parque* (`9,0%`), *Orla e praia* (`9,0%`), *Rotas pelas ruas* (`9,4%`) e *Pouca rota* (`10,2%`).
+- **Paradigmas de Aprendizado:** Supervisionado (aprende com rótulo `saiu ∈ {0, 1}` — foco das Aulas 6–8), Não supervisionado (sem rótulo — Aula 3), Por reforço (fora do módulo) e Autossupervisionado (como LLMs aprendem).
+- **Regressão vs. Classificação:** Regressão prevê valor contínuo (ex.: minutos de treino); Classificação estima a **probabilidade** do rótulo `0` ou `1`.
+- **Base didática de modelagem (`31/07/2026` $\rightarrow$ saída até `29/09/2026`):** `14.032` pagantes ativos, taxa base de saída **`10,5%`** (`1.469` saídas). Divisão estratificada **70/30**: **Treino** = `9.822` contas (`1.028` saídas, `10,5%`); **Teste** = `4.210` contas (`441` saídas, `10,5%`) — guardado até a avaliação.
+
+### 2. Árvore de Decisão (CART / Impureza de Gini)
+- **Impureza de Gini:** $\text{Gini} = 1 - p(\text{sai})^2 - p(\text{fica})^2 \in [0;\, 0,5]$. Em cada nó, testa todos os cortes de todas as variáveis e escolhe o de **menor Gini ponderado**: $\frac{n_A}{n}\text{Gini}_A + \frac{n_B}{n}\text{Gini}_B$.
+- **Na base Vitaliza (profundidade 3, 8 folhas com $\ge 200$ contas):**
+  - 1º nó (maior queda de Gini): `dias_ativos_jul <= 0,5` (separa `21,0%` de saída vs. `8,1%`).
+  - **Descoberta automática de interação (folha crítica):** `dias_ativos_jul <= 0,5` E `9,95 < tempo_casa_meses <= 12,05` $\rightarrow$ **`81,1%` de saída** (`264` contas, das quais `255` são do plano anual na janela de renovação!).
+- **Risco de Overfitting (Árvore rasa vs. Sem limite):**
+  - *Profundidade 3:* `8` folhas, menor folha com `264` contas, `0` folhas extremas (`0%` ou `100%`).
+  - *Sem limite:* profundidade `25`, `1.233` folhas, menor folha com `1` conta, `1.213` folhas com `0%` ou `100%` — **decora o treino e perde generalização no teste**.
+
+### 3. Regressão Logística e Comparação com Árvores
+- **Por que não usar reta (regressão linear)?** Uma reta gera probabilidades inválidas abaixo de `0%` (ex.: `-11%` para 30 dias ativos). A **função logística (sigmoide)** garante $p \in (0, 1)$:
+  $$z = b_0 + b_1 x_1 + \dots + b_k x_k, \qquad p = \frac{1}{1 + e^{-z}}$$
+- **Interpretação por *Odds Ratio* (razão de chances por desvio-padrão):**
+  - Protetores (`< 1`): `dias_ativos_jul` (`0,53`), `tempo_casa_meses` (`0,89`), `resposta_util` (`0,95`).
+  - Risco (`> 1`): `idade` (`1,04`), `queda_uso` (`1,17`), `mensal` (`1,64`).
+- **A feature certa muda o que a logística enxerga:** Sem a feature `janela_renovacao`, a regressão logística dava apenas `11%` de risco para o assinante anual parado no 11º mês (`u_978c35a6`), enquanto a árvore já dava `81%`. Ao criar explicitamente `janela_renovacao` (`odds ratio = 6,25`), a logística passa a enxergar o fenômeno (`57%`).
+- **Resumo comparativo:** A Regressão Logística soma pesos (precisa de padronização para comparar pesos e exige criação manual de interações); a Árvore de Decisão gera regras *se/então* (independe de escala, descobre interações sozinha, mas decora o treino se crescer demais).
+
+---
+
+## Aula 8 — Bagging, Boosting, Deep Learning e Explicabilidade (`03/12/2026`)
+**Fonte:** `materiais-aulas/Tech_M2_MBA_IA_Dados_Aula8.pdf`, Prof. Cesar Almiñana. *(Nota: inclui recap das métricas da Aula 7 — Matriz de Confusão, Precisão, Recall, F1, Curva ROC-AUC, Lift nos top 10% de risco e métricas de regressão MAE, MSE, RMSE, $R^2$).*
+
+### 1. Recap de Avaliação no Teste (`4.210` contas, base `10,5%`)
+- **Simulador de Corte:** No corte `0,10` da Logística: Acurácia `59,0%`, VP `279`, FP `1.564`, FN `162`, VN `2.205`, Precisão `15,1%`, Recall `63,3%`, F1 `0,24`.
+- **Independe de corte (AUC e Top 10%):**
+  - *Regressão Logística:* ROC-AUC = **`0,664`**; nos 10% de maior risco (`421` contas), taxa de saída de `20,4%` (`2,0x` a base).
+  - *Árvore de Decisão rasa:* ROC-AUC = **`0,782`**; nos 10% de maior risco, taxa de saída de `38,7%` (`3,7x` a base).
+
+### 2. Explicabilidade vs. Performance (Mapa Completo na Base Vitaliza)
+Resultados comparados nas mesmas `4.210` contas de teste e mesmas 6 variáveis:
+
+| Categoria de Explicabilidade | Modelo | ROC-AUC (Teste) | Observação |
+| :--- | :--- | :---: | :--- |
+| **Equação legível** *(peso por variável)* | Naive Bayes | `0,640` | — |
+| **Equação legível** *(peso por variável)* | Regressão Logística | `0,664` | Sem feature de janela |
+| **Regras legíveis** *(cabem numa folha)* | **Árvore de decisão rasa** | **`0,782`** | Melhor equilíbrio transparência/acerto |
+| **Precisa de ferramenta** *(Importância / SHAP)* | Árvore sem limite | `0,663` | Overfitting severo |
+| **Precisa de ferramenta** | kNN | `0,771` | Baseado em vizinhos |
+| **Precisa de ferramenta** | Bagging de árvores | `0,863` | — |
+| **Precisa de ferramenta** | **Random Forest** | **`0,866`** | AUC treino `0,923`; Top 10%: `48,9%`; `0,28s` |
+| **Precisa de ferramenta** | Gradient Boosting | `0,883` | — |
+| **Precisa de ferramenta** | **XGBoost** | **`0,883`** | AUC treino `0,929`; Top 10%: `49,4%`; `0,13s` |
+| **Caixa-preta** *(explicação aproximada)* | SVM | `0,660` | — |
+| **Caixa-preta** *(explicação aproximada)* | **Rede Neural (MLP)** | **`0,852`** | 2 camadas (`32` e `16` neurônios, `769` parâmetros); AUC treino `0,889`; Top 10%: `45,6%`; `2,2s` |
+
+* **Quando exigir explicação (Rudin, 2019; Molnar, 2022):** Crédito, saúde, seguros/preços, seleção de pessoas.
+* **Quando o desempenho decide:** Recomendação de conteúdo, previsão de demanda, triagem de fraude com revisão humana, inspeção por imagem.
+
+### 3. Como Funcionam Bagging, Boosting e Deep Learning
+- **Bootstrap & Bagging (*Random Forest* — Breiman, 1996, 2001):**
+  - *Bootstrap:* Sorteio com reposição do mesmo tamanho do treino (`~63%` das linhas entram em cada amostra; `~37%` ficam *out-of-bag* para validação).
+  - *Bagging:* Muitas árvores **fundas** treinadas **em paralelo** (no Random Forest, cada nó sorteia também um subconjunto de variáveis, ex.: `2 de 6`), combinadas por **média ou voto simples**. **Reduz variância**; mais árvores não pioram o erro, apenas estabilizam (de `1` árvore `0,822` até `300` árvores `0,866`).
+- **Boosting (*XGBoost* — Friedman, 2001; Chen & Guestrin, 2016):**
+  - Árvores **rasas** (prof. `4`) treinadas **em sequência**, onde cada árvore nova corrige os erros (dando mais peso ou ajustando resíduos) das anteriores; previsão por **soma ponderada** (taxa de aprendizado `0,05`). **Reduz viés**; em excesso pode decorar o treino, exigindo **parada antecipada** (*early stopping*, estabiliza perto de `100` árvores com AUC `0,884`).
+- **Deep Learning (Perceptron $\rightarrow$ Rede Neural / MLP — Rosenblatt, 1957; Goodfellow et al., 2016):**
+  - Um neurônio artificial pondera entradas ($w_i x_i + b$), aplica ativação e atualiza pesos pelo erro ($\Delta w = \eta \cdot \varepsilon \cdot x$). Um único perceptron só traça **retas**; camadas ocultas aprendem **fronteiras não lineares** via **backpropagation** + descida do gradiente (`6` entradas $\rightarrow$ `32` $\rightarrow$ `16` $\rightarrow$ `1` saída = `769` parâmetros).
+  - **Onde redes neurais vencem árvores:** Imagem, áudio e texto (embeddings). **Em dados tabulares com poucas colunas, árvores combinadas (XGBoost / Random Forest) empatam ou vencem** em acurácia e tempo de treino (Grinsztajn, Oyallon & Varoquaux, 2022).
 
 ---
 

@@ -7,7 +7,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = '''auditar_bronze limpeza_qualidade_dados processar_eda analisar_eda_marcos
-gerar_graficos_eda consolidar_semana5 metricas_semana5 executar_semana5
+gerar_graficos_eda eda_carteira_kmeans consolidar_semana5 metricas_semana5 objetivo_onboarding executar_semana5
 auditar_divergencias_semana5 atualizar_documentacao_semana5 fechar_qa_semana5
 revisar_notebooks_semana5 segmentacao_clientes validar_entrega_semana5
 validar_engenharia_dados montar_pacote_semana5 validar_portabilidade_semana5'''.split()
@@ -18,7 +18,7 @@ REPORTS = ['customer_segmentation_report_semana5.md','mini_deck_eda_semana5.md',
            'eda_e_hipoteses_vitaliza.md','eda_etapa3_marcos_2026.md',
            'resolucao_case_vitaliza_semana5.md','qa_entrega_semana5.md']
 FIGURES = '''churn_mensal_2025_2026 marcos_2026 correlacao_controlada outliers_por_modalidade
-curva_sobrevivencia_lifetime ponto_cego_cancelamentos'''.split()
+ponto_cego_cancelamentos'''.split()
 TABLES = '''churn_mensal_2025_2026 churn_mensal_por_plano_2025_2026 pesquisa_saida_cobertura
 campanha_ago26_itt_30d outliers_por_modalidade correlacao_controlada cobertura_pesquisa_corrigida'''.split()
 
@@ -28,7 +28,7 @@ def sha(path):
 
 
 def fontes_codigo(root=ROOT):
-    paths = [Path('README.md'),Path('requirements-data.txt'),Path('requirements-notebooks.txt')]
+    paths = [Path('README.md'),Path('requirements.txt')]
     paths += [Path('src')/(s+'.py') for s in SCRIPTS]
     paths += [Path('src/verificar_html_semana5.cjs')]
     paths += [p.relative_to(root) for p in sorted((root/'tests').glob('test_*.py'))]

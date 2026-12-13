@@ -1,0 +1,34 @@
+dimensao,categoria_ou_metrica,contagem,pct_carteira,valor_numerico
+Plano,anual,8478,57.47,
+Plano,mensal,6275,42.53,
+Canal de cobrança,app_store,5395,36.57,
+Canal de cobrança,google_play,4964,33.65,
+Canal de cobrança,web_cartao,2994,20.29,
+Canal de cobrança,web_pix,1400,9.49,
+Canal de aquisição,organico,4634,31.41,
+Canal de aquisição,influenciador,2495,16.91,
+Canal de aquisição,meta_ads,2425,16.44,
+Canal de aquisição,indicacao,2228,15.1,
+Canal de aquisição,google_ads,1532,10.38,
+Canal de aquisição,parceria_corporativa,1439,9.75,
+Relógio conectado,nenhum,9118,61.8,
+Relógio conectado,garmin,2878,19.51,
+Relógio conectado,apple_watch,2757,18.69,
+Macrorregião,Sudeste,9982,67.66,
+Macrorregião,Sul,2267,15.37,
+Macrorregião,Nordeste,1297,8.79,
+Macrorregião,Centro-Oeste,1207,8.18,
+Renovação automática,ligada,12498,84.71,
+Renovação automática,desligada,2255,15.29,
+Atividade na janela 84d,com_treino,13837,93.79,
+Atividade na janela 84d,sem_treino,916,6.21,
+Idade (anos),mediana,13856,,47.0
+Idade (anos),media,13856,,47.99
+Idade (anos),p25,13856,,39.8
+Idade (anos),p75,13856,,55.23
+Idade (anos),n_ausentes,897,6.08,897.0
+Tempo de casa (meses),mediana,14753,,8.64
+Tempo de casa (meses),media,14753,,13.73
+Tempo de casa (meses),p25,14753,,3.98
+Tempo de casa (meses),p75,14753,,18.2
+Tempo de casa (meses),n_ausentes,0,0.0,0.0

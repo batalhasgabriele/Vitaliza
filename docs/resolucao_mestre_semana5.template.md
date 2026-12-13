@@ -1,311 +1,222 @@
-# Resolução mestre do case Vitaliza — Semana 5
+# Resolução Mestre do Case Vitaliza — Semana 5
 
-**Leitura consolidada de negócios e tecnologia.** Corte dos dados: 30/09/2026. Versão metodológica: ADRs 020 e 021. Este documento explica o problema, o caminho analítico, os resultados e a decisão proposta. Os números pertencem à consolidação atual; as versões anteriores permanecem no histórico do projeto.
+> **Documento principal único da entrega (Negócios + Tecnologia).** Corte oficial dos dados: `30/09/2026`. Consolidação metodológica: [ADR 020](../decisoes/020-consolidacao-temporal-semana5.md), [ADR 025](../decisoes/025-renomeacao-segmento-praticante-indoor-regular.md) e [ADR 027](../decisoes/027-populacao-segmentacao-84d-refinamento-etapa4.md). Os demais artefatos da entrega ([relatório executivo](semana5_consolidada/relatorio_executivo.pdf), [mini deck](semana5_consolidada/mini_deck.pdf), [resumo de segmentação](customer_segmentation_report_semana5.md), [EDA](eda_e_hipoteses_vitaliza.md) e [notebooks](../notebooks/)) derivam desta mesma base e apontam para este documento.
 
-## 1. Resposta executiva ao desafio
+---
 
-### Atendimento explícito ao guia da Semana 5
+## Sumário Executivo: Quem são os Assinantes da Vitaliza
 
-O problema central é o **churn: a perda de assinantes e os sinais de descontinuidade da assinatura**. Os segmentos organizam a investigação desse problema. Este quadro mostra onde cada requisito é respondido na própria resolução.
+A Vitaliza encerrou `30/09/2026` com **64.948 contas cadastradas** (**63.989 pessoas distintas** após identificar `959` pares de e-mails duplicados pela regra `USR-008`, sem nenhum par com ambas as contas ativas) e **14.753 assinantes pagantes ativos**, gerando **R$ 436.442,35** de receita líquida mensal em setembro (e **R$ 405.551,09/mês** em receita mensal equivalente da carteira ativa). A maioria dos pagantes está no plano anual (**57,5%**) e paga via lojas de aplicativos (**70,2%**: App Store e Google Play).
 
-| Área | Requisito do guia | Resposta nesta leitura |
-|---|---|---|
-| Negócios | 3–4 segmentos com cartões de persona | Seção 7: três personas, tamanho, comportamento, tensão, ação e limite |
-| Negócios | Hipóteses de drivers de churn por segmento | Seção 7.4: matriz de hipóteses, evidências, lacunas e testes |
-| Negócios | Priorização imediata versus monitoramento | Seção 10: públicos, gatilhos e ações preliminares |
-| Negócios | Visualizações da EDA | Gráficos incorporados nas seções 5, 7, 8 e 9 |
-| Negócios | Limitações da análise | Seção 12 e limites junto de cada achado |
-| Tecnologia | Código para carregar, limpar e visualizar | Seções 4 e 15: engenharia, código e reprodução |
-| Tecnologia | Padrões e correlações com churn | Seções 5 e 8: período, plano, comportamento e diferenças de saída; seção 9: campanha |
-| Tecnologia | Gráficos gerados pelo código | Seção 5.4: ligação entre pergunta, evidência e implementação |
-| Tecnologia | Sustentar empiricamente a segmentação | Seções 6–8: atributos, escolha de k, estabilidade, perfis e avaliação histórica |
-| Tecnologia | História analítica em mini deck | Seção 15: sequência dos cinco slides e acesso ao artefato |
+Antes de discutir retenção, a análise responde quem são essas pessoas e como utilizam a plataforma. A segmentação comportamental não supervisionada — construída **sem usar nenhuma variável de cancelamento ou saída** — divide toda a carteira ativa em **três perfis claros e altamente estáveis**:
 
-As hipóteses são **explicações candidatas para churn**, não causas comprovadas. Associação histórica ajuda a priorizar investigação, mas não demonstra, sozinha, que uma ação reduzirá perdas.
+| Segmento | Ativos (% carteira) | Sem treino (84d) | Treinos/mês (mediana) | Plano anual | Renovação desligada | Receita equiv. (R$/mês) |
+|:---|---:|---:|---:|---:|---:|---:|
+| **Atleta ao Ar Livre** | **6.928** (47,0%) | 0 | 10,51 | 50,0% | 340 (4,9%) | R$ 197.496,63 |
+| **Praticante Indoor Regular** | **5.253** (35,6%) | 0 | 9,78 | 48,8% | 309 (5,9%) | R$ 150.747,05 |
+| **Hábito Fraco** | **2.572** (17,4%) | 916 (35,6%) | 0,36 | 95,2% | 1.606 (62,4%) | R$ 57.307,41 |
+| **Carteira Ativa Total** | **14.753** (100,0%) | **916** (6,2%) | **8,88** | **57,5%** | **2.255** (15,3%) | **R$ 405.551,09** |
 
-A Vitaliza precisa entender por que seus assinantes deixam de perceber valor no serviço e organizar uma estratégia de retenção que possa ser testada. A resolução da Semana 5 é dividir a carteira atual em três perfis comportamentais, verificar como perfis semelhantes se relacionaram com a saída em um período histórico e propor ações coerentes com as evidências disponíveis.
+**Principais conclusões para a Vitaliza:**
+1. **Os segmentos refletem rotina e modalidade, não perfil demográfico ou canal:** modalidade principal, plano e renovação desligada separam fortemente os grupos; canal de cobrança, aquisição orgânica, uso de relógio, região e idade praticamente não variam entre eles.
+2. **Cada segmento demanda ações próprias de produto, conteúdo, comunicação e retenção:** rotas GPS e novos desafios pós-meta para o *Atleta ao Ar Livre*; progressão e curadoria de séries em ambiente fechado para o *Praticante Indoor Regular*; fluxo de retomada de baixa fricção e separação entre mensal e anual silencioso para o *Hábito Fraco*.
+3. **Na leitura de churn, olhar só a maior taxa induz erro de priorização:** entre maio e julho de 2026, a liderança em taxa de saída inverteu (Atleta liderou em maio com `19,6%`; Hábito Fraco liderou em julho com `24,8%`), mas o **Atleta ao Ar Livre respondeu por mais da metade do volume total de saídas em ambos os períodos (`64,8%` em maio e `51,1%` em julho)**.
+4. **Comparando Mensal × Anual sob a mesma régua contratual:** em 1 ano completo (`375` dias), o mensal perde `57,0%` contra `35,6%` no anual; porém, **no vencimento anual, `45,1%` não renovam** (`4×` o risco por ciclo mensal, `10,9%`), e `12,4%` dos anuais já desligam a renovação nos primeiros 90 dias.
 
-Encontramos **6.797 integrantes no perfil Atleta ao Ar Livre, 5.109 no perfil Treino em Casa Guiado e 2.847 no perfil Hábito Fraco**, totalizando os **14.753 pagantes ativos** no corte. O perfil de hábito fraco apresentou a maior taxa de saída composta na avaliação histórica, mas os outros perfis responderam pela maior parte das saídas em números absolutos. Portanto, priorizar retenção exige olhar conjuntamente comportamento, estado da assinatura e tamanho do público.
+### Atendimento ao Guia da Semana 5
 
-A recomendação é começar pelo diagnóstico de quem desligou a renovação, distinguir assinantes mensais com dificuldade de formar hábito dos demais públicos e testar ações pequenas antes de ampliar investimentos. O estudo não comprova o motivo individual da saída nem o retorno de uma campanha futura. Essa distinção orienta toda a resolução.
+| Área | Requisito do guia | Onde está respondido neste documento |
+|:---|:---|:---|
+| **Negócios** | 3–4 segmentos com cartões de persona (sem usar target) | Seções 3 e 4 (perfis externos + 3 cartões completos) |
+| **Negócios** | Hipóteses de drivers de churn por segmento | Seção 4.2 (matriz de hipóteses, evidências e testes) |
+| **Negócios** | Priorização preliminar (imediata vs. monitoramento) | Seção 6 (4 públicos mutuamente exclusivos + piloto) |
+| **Negócios** | Visualizações vindas da EDA | Gráficos incorporados nas Seções 1, 2, 3, 4, 5 e 6 |
+| **Negócios** | Limitações da análise | Seção 7.2 (bloco único consolidado de limitações) |
+| **Tecnologia** | Código para carregar, limpar e visualizar | Seções 7.1 e 8 + pipeline `src/` + 36 testes `pytest` |
+| **Tecnologia** | Padrões e correlações com churn e marcos de 2026 | Seção 5 (série mensal, maio × julho, planos, pesquisa e campanha) |
+| **Tecnologia** | Sustentar empiricamente a segmentação | Seções 2 e 3 (EDA 84d, `p99+log1p`, `k=2..8` e robustez `n=50`) |
+| **Tecnologia** | História analítica em mini deck | [mini_deck.pdf](semana5_consolidada/mini_deck.pdf) / [mini_deck.html](semana5_consolidada/mini_deck.html) (5 slides) |
 
-## 2. Empresa, problema e escopo da entrega
+---
 
-A Vitaliza é um aplicativo freemium brasileiro de bem-estar, com treinos ao ar livre, vídeos e recursos sociais. No retrato oficial, há **64.948 contas cadastradas** e **14.753 assinantes pagantes ativos**. A média de churn informada pelo enunciado aumenta de 5,6% ao mês em 2025 para 6,6% entre janeiro e setembro de 2026. Esse aumento torna necessário entender os padrões de uso e as diferenças entre clientes antes de escolher uma intervenção.
+## 1. Retrato da Carteira de Assinantes (`14.753` Pagantes Ativos)
 
-O plano mensal passou de R$ 34,90 para R$ 39,90 em 01/03/2026. O plano anual custa R$ 299,90, com possibilidade de preço promocional no primeiro ano. Além do preço, plano, canal de pagamento, tempo de relacionamento e frequência de treino podem influenciar a leitura dos dados. Um contrato anual, por exemplo, pode manter o acesso de alguém que já desligou a renovação futura.
+Antes de comparar quem permanece com quem cancela, descrevemos a carteira ativa em `30/09/2026` reconstruída pelos eventos contratuais (excluindo `60` contas internas `@vitaliza.com.br` e plano cortesia):
 
-A Semana 5 pede dois artefatos conectados: um relatório de segmentação com três ou quatro personas, hipóteses, prioridade e limitações; e uma EDA com código, visualizações e mini deck. Modelo supervisionado, aplicativo com IA generativa e ROI final são entregas da Semana 10. Esta resolução chega até a segmentação e a formulação de uma estratégia preliminar de aprendizado.
+- **Plano:** `57,5%` anual (`8.478`) e `42,5%` mensal (`6.275`).
+- **Canal de cobrança:** `36,6%` App Store, `33,6%` Google Play (`70,2%` em lojas), `20,3%` Web Cartão e `9,5%` Web Pix Automático.
+- **Canal de aquisição:** `31,4%` orgânico, `16,9%` influenciador, `16,4%` Meta Ads, `15,1%` indicação, `10,4%` Google Ads e `9,8%` parceria corporativa.
+- **Relógio conectado:** `61,8%` sem relógio, `19,5%` Garmin e `18,7%` Apple Watch (`38,2%` sincronizam treinos por relógio).
+- **Perfil demográfico e relacionamento:** `67,7%` no Sudeste (`15,4%` Sul, `8,8%` Nordeste, `8,2%` Centro-Oeste), idade mediana de `47,0` anos (IQR `39,8–55,2`; `897` ausentes/anômalos preservados como nulos) e tempo de casa mediano de `8,6` meses (IQR `4,0–18,2`).
+- **Atividade na janela recente de 84 dias:** `93,8%` (`13.837`) registraram ao menos 1 treino e `6,2%` (`916`) não registraram treinos na janela.
 
-## 3. Quais dados foram usados e por que existem populações diferentes
+![Retrato da carteira de pagantes ativos](semana5_consolidada/retrato_carteira_ativos.png)
 
-### Definição de churn e dos sinais relacionados
+---
 
-| Medida | Definição e denominador | Uso na resolução |
-|---|---|---|
-| Churn mensal por expiração | Expirações no mês ÷ ativos no início do mês | Subida de 2026 e reajuste; não é uma coorte fechada, pois pode incluir perdas de entradas do próprio mês |
-| Renovação desligada | Estado da renovação futura desligada no corte, mesmo com acesso ativo | Sinal para diagnóstico; não equivale a perda financeira já realizada |
-| Saída composta em 60 dias | Sem acesso **ou** renovação desligada ao fim, entre ativos com renovação ligada no início | Comparação histórica dos perfis em horizonte comum |
-| Expiração em 30 dias na campanha | Sorteados com expiração na janela ÷ todos os sorteados no braço | Comparação principal por intenção de tratar |
+## 2. Exploração das Variáveis Comportamentais (84 Dias) e Transformações
 
-Logo, **23,70% de saída composta no perfil Hábito Fraco em julho não significa 23,70% de churn mensal**, nem previsão desse percentual para setembro. Toda taxa deve ser acompanhada de desfecho, horizonte e população.
+As cinco variáveis comportamentais candidatas foram exploradas na **mesma população (`14.753` ativos)** e na **mesma janela fixa de 84 dias** usada na segmentação (restringida à vigência paga de cada assinatura, somando treinos de app e relógios deduplicados):
 
-### Fontes e populações
+| Variável candidata (84d) | Nulos | Zeros | Mediana | P99 | Máximo | Assimetria | Uso no K-Means (ADR 027) |
+|:---|---:|---:|---:|---:|---:|---:|:---|
+| `treinos_mes` | 0 | 916 | 8,88 | 30,80 | 91,31 | +1,28 | **Entra** (após `p99 + log1p`) |
+| `pct_ar_livre` *(praticantes)* | 916 | 827 | 0,71 | 1,00 | 1,00 | −0,28 | **Entra** (imputação neutra `0,542` p/ inativos) |
+| `regularidade` | 0 | 916 | 0,83 | 1,00 | 1,00 | −1,15 | Descritiva (Spearman `ρ = 0,884` c/ `treinos_mes`) |
+| `n_modalidades_unif` *(HIIT+Func)* | 0 | 916 | 4,00 | 5,00 | 5,00 | −1,04 | Descritiva (acompanha volume de treinos) |
+| `dias_semana_pretendidos` | 1.747 | 0 | 3,00 | 7,00 | 7,00 | +0,48 | Descritiva (mediana `3,0` em todos os segmentos) |
 
-O data room reúne usuários, assinaturas, eventos de assinatura, pagamentos, uso mensal, atividades, onboarding, amizades, publicações, suporte, pesquisa de saída e campanha de agosto, além dos arquivos de mapas de calor. Cada fonte responde a uma pergunta diferente: pagamentos ajudam a calcular receita; atividades descrevem comportamento; eventos reconstroem o estado contratual; campanha permite comparar grupos sorteados.
+**Três achados da EDA que definiram o pré-processamento:**
+1. **Redundância de frequência:** `treinos_mes` e `regularidade` têm correlação de Spearman **`ρ = 0,884`** (Pearson `r = 0,774`). Mantê-las juntas dava peso duplo à frequência e degradava a separação.
+2. **Inativos ≠ Indoor:** há **`916` assinantes sem treino na janela** e **`827` praticantes 100% indoor** (`pct_ar_livre = 0%`). Preencher os `916` nulos com `0,0` empurrava inativos para o polo indoor.
+3. **Cauda longa em `treinos_mes`:** a frequência bruta chega a `91,31` treinos/mês (`skew = +1,28`). O teto `p99` (ajustado somente no conjunto de treino `>= 30` dias) seguido de `log1p` comprime a cauda até `3,43`, evita que poucos extremos dominem o z-score e eleva a silhueta do agrupamento de `0,481` para `0,617`.
 
-As populações não são intercambiáveis:
+![Exploração das 5 variáveis candidatas do K-Means](semana5_consolidada/eda_variaveis_kmeans_84d.png)
 
-| População | Papel na resolução |
-|---|---|
-| 64.948 contas cadastradas | Contexto geral, incluindo usuários gratuitos |
-| 32.583 usuários da base histórica de EDA | Exploração de assinaturas após o tratamento das contas internas; inclui históricos que já saíram |
-| 14.753 pagantes ativos em setembro | Carteira atual que recebe os segmentos e a priorização preliminar |
-| 11.685 ativos com renovação ligada em julho | Público da avaliação histórica primária de saída composta em 60 dias |
-| 14.120 sorteados na campanha de agosto | Público da comparação principal da campanha |
+![Justificativa visual de corte p99 e log1p](semana5_consolidada/transformacao_log1p_p99.png)
 
-Quem já saiu não foi apagado da análise. Essas pessoas aparecem na EDA, nas coortes e nos desfechos históricos. A segmentação atual usa os ativos porque descreve a carteira sobre a qual uma ação de retenção poderia ser planejada no corte. Misturar antigos clientes com ativos em uma única contagem dificultaria interpretar o tamanho de cada público operacional.
+---
 
-## 4. Engenharia de dados: como a base se tornou confiável
+## 3. Segmentação Refinada (ADR 027), Seleção de `k` e Robustez
 
-O projeto adota arquitetura medalhão. A camada **Bronze**, em `dados/brutos/`, conserva os arquivos originais. A **Prata** guarda tabelas tratadas e padronizadas. A **Ouro** organiza atributos, segmentos e métricas para consumo analítico. Todo resultado deve poder ser reconstruído a partir da origem.
+O grupo decidiu formalmente na [ADR 027](../decisoes/027-populacao-segmentacao-84d-refinamento-etapa4.md) manter a **população de pagantes ativos na janela fixa de 84 dias (Opção A)** — preservando o foco operacional na carteira acionável pelo CRM e a validação temporal sem vazamento (maio → julho) — e incorporar a bateria de robustez e o retrato externo completo da revisão interna. Assinantes com menos de 30 dias (`1.119`) não ajustam os parâmetros do modelo, mas recebem classificação provisória e permanecem nas contagens e desfechos.
 
-O trabalho de ETL inclui leitura das fontes, exclusão das contas internas do universo de clientes, padronização de modalidades, tratamento de atividades inválidas e duplicadas, conversão de valores monetários e harmonização de horários para Brasília. Treinos indoor sem GPS são preservados: falta de GPS nessa modalidade não significa necessariamente erro. Distâncias devem ser interpretadas por modalidade; aplicar o mesmo limite a corrida e ciclismo pode remover observações legítimas.
+### 3.1 Ablação de variáveis e escolha de `k = 3` (ótimo global)
+Ao eliminar a redundância de `regularidade`, o ruído de `dias_semana_pretendidos` e o viés indoor sobre os `916` inativos (imputando `pct_ar_livre` dos inativos pela média neutra dos praticantes, `54,2%`), o modelo parcimonioso com **`log1p(treinos_mes)` + `pct_ar_livre`** tornou **`k = 3` o ótimo global em toda a faixa `k = 2..8`**:
 
-Na receita, cobranças aprovadas duplicadas pela regra de usuário, valor e dia são sinalizadas para evitar contagem em dobro. Essa regra é uma aproximação do ciclo de cobrança e continua documentada como limitação. Nas junções, as tabelas são agregadas na granularidade adequada para não multiplicar clientes ou receita.
+- **`k = 3` (escolhido):** **Silhueta `0,617`** (maior de toda a faixa), **Davies-Bouldin `0,596`** (menor de toda a faixa), queda acentuada da inércia (`14.961 → 6.493`, `-56,6%`) e menor grupo com `18,0%` no ajuste (`17,4%` da carteira total). Concordância de **`ARI = 0,931`** com os grupos anteriores da ADR 020.
+- **O que `k = 2` separa (`Silhueta 0,506`):** divide apenas Indoor (`38,0%`) vs. Ar Livre + Inativos misturados (`62,0%`), perdendo o segmento de baixo hábito.
+- **O que `k = 5` separa (`Silhueta 0,492`):** apenas fragmenta os praticantes regulares em subfaixas de intensidade (ex.: Atleta intenso `14,1/mês` vs. moderado `6,5/mês`), reduzindo a coesão sem criar personas de negócio distintas.
 
-Os controles de qualidade verificam presença de arquivos, contratos de colunas e chaves, duplicidades, datas, relacionamentos e integridade. Hashes permitem comprovar que a Bronze não foi alterada. O código reutilizável fica em `src/`; os notebooks explicam e demonstram as análises. A reprodução completa é responsabilidade do pipeline, não de executar células avulsas em uma ordem informal.
+![Seleção de k (2 a 8)](semana5_consolidada/selecao_k.png)
 
-## 5. O que a EDA mostrou
+### 3.2 Bateria completa de robustez (`robustez_segmentacao.csv`)
+| Teste de robustez | ARI médio | ARI mínimo | Silhueta |
+|:---|---:|---:|---:|
+| `StandardScaler + log1p` (referência) | `1,000` | `1,000` | `0,617` |
+| `RobustScaler + log1p` | **`0,962`** | `0,962` | `0,520` |
+| `MinMaxScaler + log1p` | **`0,948`** | `0,948` | `0,637` |
+| `StandardScaler` sem `log1p` | `0,507` | `0,507` | `0,481` |
+| Múltiplas sementes (`10` seeds) | **`1,000`** | `1,000` | — |
+| Bootstrap com refit completo (`n = 50`) | **`0,9986`** | `0,9916` | — |
 
-### 5.1 A subida de churn exige investigação, mas não identifica uma causa isolada
+---
 
-A reconstrução pelos eventos de expiração encontra média mensal de **5,68% em 2025** e **6,68% em janeiro–setembro de 2026**. Abril apresenta **1.158 perdas sobre 14.237 ativos no início do mês**, ou aproximadamente **8,13%**. O enunciado informa 1.154 perdas. A auditoria encontrou 1.158 usuários distintos tanto nos eventos quanto no cadastro; a diferença foi preservada como ressalva de fonte.
+## 4. Quem são as Pessoas em Cada Segmento (Perfis Externos e Personas)
+
+Cruzando os 3 segmentos com variáveis **externas ao K-Means** (`caracterizacao_externa_segmentos.csv` e `poder_discriminacao_variaveis_externas.csv`):
+- **O que diferencia fortemente os grupos:** modalidade principal (`V de Cramér = 0,765`), renovação automática desligada (`V = 0,602`) e plano anual vs. mensal (`V = 0,351`).
+- **O que diferencia moderadamente:** objetivo declarado no onboarding (`V = 0,168`) e objetivo com prazo/evento (`V = 0,104` — mais alto no Hábito Fraco, `25,2%`, e no Atleta, `18,0%`, vs. `13,6%` no Indoor).
+- **O que NÃO diferencia os grupos:** canal de cobrança (`V = 0,039`; ~70% lojas), aquisição (`V = 0,028`; ~31% orgânica), macrorregião (`V = 0,011`; ~68% Sudeste), uso de relógio (`V = 0,005`; ~38%), idade (`Eta² = 0,0004`; ~47 anos) e tempo de casa dentro do mesmo plano (no agregado o Hábito Fraco parece mais antigo — `10,8` meses — por ser `95,2%` anual; ao separar por plano, anuais empatam em `9,9–11,1` meses e mensalistas do Hábito Fraco caem para `0,5` mês).
+
+![Perfil externo dos segmentos](semana5_consolidada/perfil_externo_segmentos.png)
+
+### 4.1 Cartões de Persona (Produto, Conteúdo, Comunicação e Retenção)
+
+#### 1. Atleta ao Ar Livre — `6.928` ativos (`47,0%` da carteira · `R$ 197,5 mil/mês`)
+- **Quem é:** praticante frequente e regular (`10,5` treinos/mês; `91,7%` das semanas com treino; `80,8%` ao ar livre; modalidade principal `corrida` em `63,7%`). Equilibrado entre plano anual (`50,0%`) e mensal (`50,0%`), com baixa taxa atual de renovação desligada (`4,9%`, `340` pessoas), mas **concentra mais da metade do volume total de saídas nas coortes históricas**.
+- **Produto:** rotas GPS, desafios progressivos pós-meta e marcos de evolução de ritmo/distância.
+- **Conteúdo:** trilhas de preparação para novas provas e ciclos de manutenção pós-evento.
+- **Comunicação:** celebrar recordes e propor o próximo objetivo antes que a meta atual termine.
+- **Retenção:** para os `340` com renovação desligada, testar continuidade de meta/planilha versus controle sem desconto automático.
+
+#### 2. Praticante Indoor Regular — `5.253` ativos (`35,6%` da carteira · `R$ 150,7 mil/mês`)
+- **Quem é:** rotina igualmente frequente e consistente (`9,8` treinos/mês; `91,7%` das semanas com treino), porém em ambiente fechado (`14,3%` ao ar livre; modalidade principal `hiit` em `38,3%`, além de força, funcional e yoga). Mix de `48,8%` anual e `51,2%` mensal, com `5,9%` de renovação desligada (`309` pessoas) e menor proporção de objetivos atrelados a evento/prazo (`13,6%`).
+- **Produto:** recomendação de séries indoor e ciclos semanais de progressão de carga/intensidade.
+- **Conteúdo:** renovação frequente de blocos de força, mobilidade e treinos curtos (`15–20 min`) para dias corridos.
+- **Comunicação:** curadoria editorial alinhada à modalidade principal registrada.
+- **Retenção:** monitorar queda de regularidade e testar curadoria de novas séries versus controle para os `309` com renovação desligada.
+
+#### 3. Hábito Fraco — `2.572` ativos (`17,4%` da carteira · `R$ 57,3 mil/mês`)
+- **Quem é:** baixa frequência ou inatividade total na janela de 84 dias (`0,36` treino/mês; `8,3%` das semanas; engloba **100% dos `916` inativos**). É `95,2%` anual (apenas `124` mensalistas ativos, com mediana de `0,5` mês de casa), apresenta a maior parcela de objetivos ligados a prazo/evento (`25,2%`) e **concentra `71,2%` de todas as renovações desligadas da carteira (`1.606` de `2.255`)**.
+- **Produto:** fluxo de retomada guiada com meta mínima (`1–2` treinos/semana) e check-in de barreiras.
+- **Conteúdo:** sessões curtas de baixíssima fricção (`10–15 min`) focadas em recomeço.
+- **Comunicação:** segmentar estritamente três subgrupos — renovação já desligada (`1.606`), mensalistas em formação de hábito (`124`) e anuais silenciosos (avaliar risco de "não perturbe" antes de contatar).
+- **Retenção:** testar rotina inicial guiada nos elegíveis versus controle, medindo retomada em 30 dias e continuidade em 60 dias.
+
+### 4.2 Matriz de Hipóteses de Drivers de Churn por Segmento
+
+| Segmento | Hipótese principal de driver de churn | Evidência atual | Lacuna / Como validar |
+|:---|:---|:---|:---|
+| **Atleta ao Ar Livre** | Conclusão de prova/meta ou sazonalidade climática reduz valor percebido mesmo com alto engajamento | Lidera volume de saídas em maio (`64,8%`) e julho (`51,1%`); `18,0%` citam prazo/evento | Extração textual de datas requer validação humana + teste controlado pós-meta |
+| **Praticante Indoor Regular** | Monotonia do catálogo ou perda de encaixe na rotina diária | Menor taxa histórica nas duas coortes (`12,3%` maio; `10,0%` julho), mas ainda gera ~`29%` das saídas | Avaliar relação entre variedade de séries/catálogo e queda de regularidade |
+| **Hábito Fraco** | Dificuldade em consolidar rotina nos primeiros 30–60 dias; no anual, perda financeira fica adiada até o mês 12 | `62,4%` já desligaram a renovação; `95,2%` anual; taxa de `24,8%` em julho | Ausência de log não distingue lesão de treino fora do app; validar com piloto de retomada |
+
+---
+
+## 5. Leitura de Churn, Inversão Maio × Julho, Planos e Campanha
+
+### 5.1 Série mensal de 2025–2026 e cobertura da pesquisa de saída
+A reconstrução por eventos mostra média de churn mensal de **`5,68%` em 2025** para **`6,68%` em jan–set/2026**, com pico em abril (`1.158` expirações sobre `14.237` ativos = `8,13%`). O aumento coincide com o reajuste de março (`R$ 34,90 → R$ 39,90`), mas a série temporal sozinha não isola causalidade de preço frente a sazonalidade e mix de vencimentos. Na pesquisa de saída iniciada em junho, **`353` de `3.389` saídas (`10,4%`) responderam — 100% no canal Web**, deixando de fora os `70,2%` que pagam pelas lojas.
 
 ![Série mensal de churn](churn_mensal_2025_2026.png)
 
-No plano mensal, a média observada passou de 10,22% em janeiro–fevereiro para 12,97% em março–abril. Isso é compatível com uma hipótese de sensibilidade ao reajuste, mas não mede seu efeito causal: sazonalidade, composição dos clientes e vencimentos também mudam no período. A decisão adequada é investigar o preço junto dessas variáveis, sem atribuir toda a subida a ele.
+![Cobertura da pesquisa de saída](ponto_cego_cancelamentos.png)
 
-### 5.2 A pesquisa de saída tem uma cobertura limitada
+### 5.2 Inversão da ordem de risco entre Maio e Julho (validação temporal congelada)
+Com o modelo ajustado em maio (`2026-05-31`) e aplicado congelado a julho (`2026-07-31`) sobre ativos com renovação ligada (desfecho: perda de acesso ou desligamento da renovação em 60 dias):
+- **Coorte de Maio (`n = 11.963`):** **Atleta ao Ar Livre liderou em taxa (`19,58%`) e volume (`64,77%` das saídas)**, à frente de Hábito Fraco (`14,41%`; `7,03%` do volume) e Praticante Indoor Regular (`12,29%`; `28,21%`).
+- **Coorte de Julho (`n = 11.685`):** **Hábito Fraco assumiu a liderança em taxa (`24,84%`; `17,98%` do volume)**, enquanto **Atleta ao Ar Livre seguiu concentrando mais da metade do volume total (`51,09%`, taxa `12,35%`)** e Praticante Indoor Regular registrou `9,98%` (`30,93%` do volume).
+- **O que muda na priorização:** depender da taxa de uma única coorte levaria a concentrar esforços apenas em Hábito Fraco e ignorar `50%` a `90%` das novas saídas. A estratégia da Vitaliza precisa operar em **duas frentes** — hábito/diagnóstico + continuidade dos regulares — e avançar para escore individual na Semana 10.
 
-A pesquisa começou em junho. Entre junho e setembro, houve **3.389 saídas**; **353** dessas pessoas responderam, aproximadamente **10,4%**. Há **641 respondentes únicos no total**, mas 288 ainda estavam ativos no corte. Dividir todos os respondentes pelas saídas misturaria situações diferentes e exageraria a cobertura relevante para explicar perdas concluídas.
+![Inversão de risco entre Maio e Julho](semana5_consolidada/coorte_60d.png)
 
-Os motivos observados são concentrados no canal Web e não representam automaticamente quem paga pelas lojas de aplicativos. Responder à pesquisa também é uma escolha do usuário, o que cria viés de seleção. Os relatos ajudam a formular hipóteses, mas não autorizam generalizar um motivo para toda a carteira.
+### 5.3 Comparação justa Mensal × Anual sob mesma exposição contratual
+Comparar expiração em 90 dias distorce a realidade porque o plano anual não vence nesse prazo. Aplicando **três lentes comparáveis** (`comparacao_planos_justa.csv`):
+1. **Mesmo horizonte de 1 ano completo (`375` dias, cobrindo o 1º vencimento anual):** Mensal perde **`57,0%`** (`6.413 / 11.249`) vs. Anual **`35,6%`** (`2.873 / 8.067`) — diferença real de `21,4 p.p.` *(os 10 dias extras após o dia 365 capturam `92` perdas daquele mesmo 1º vencimento — `57` falhas de pagamento após carência/retentativas e `35` reembolsos na janela de 7 dias, evitando subestimar o churn anual em `0,8 p.p.`, `34,8%` vs. `35,6%`)*.
+2. **Por evento de vencimento/renovação programada (jan–set/2026):** no vencimento, o **Anual perde `45,1%`** (`2.371 / 5.260`), **4× acima** da perda por ciclo mensal (**`10,9%`**, `6.028 / 55.411`).
+3. **Decisão de saída em até 90 dias (opt-out OU expiração — ambos elegíveis):** Mensal **`23,4%`** vs. Anual **`12,4%`**, revelando que **1 em cada 8 anuais já desliga a renovação nos primeiros 90 dias**, criando risco silencioso até o mês 12.
 
-![Cobertura da pesquisa](ponto_cego_cancelamentos.png)
+![Comparação justa Mensal x Anual](semana5_consolidada/comparacao_planos_justa.png)
 
-### 5.3 Correlação e sobrevivência precisam de interpretação cuidadosa
+### 5.4 Campanha de agosto (`10/08/2026`, `n = 14.120` sorteados)
+Na análise por intenção de tratar em 30 dias completos (expiração entre `10/08` e `09/09`, com correção de Bonferroni para os três braços): Controle `5,48%`, Cupom `4,64%` (`-0,84 p.p.`, não significativo), Desafio `5,18%` (`-0,30 p.p.`) e Conteúdo `6,13%` (`+0,65 p.p.`). **Nenhum braço superou o controle com significância estatística**, o que impede atribuir efeito causal ao cupom ou escalar descontos antes de testar com segmentação e poder estatístico adequados na Semana 10.
 
-Entre contas com treino, sessões e minutos apresentam correlação bruta próxima de 0,88. Após controlar linearmente o número de atividades, ela cai para cerca de 0,02. Parte importante da associação reflete o volume de treinos, e não um efeito independente de abrir o aplicativo. Esse exemplo mostra por que correlação bruta não basta para escolher uma ação.
+![Resultado da campanha de agosto](semana5_consolidada/campanha.png)
 
-A coorte de entrada com 90 dias completos de acompanhamento encontrou saída em até 90 dias de **28,47% no mensal** e **0,86% no anual**. Clientes que saíram cedo continuam no denominador. Esses percentuais não são churn mensal nem demonstram que migrar para o anual evita a saída: duração contratual e composição dos grupos afetam a comparação. O plano nessa análise auxiliar é cadastral, e não uma intervenção sorteada.
+---
 
-Também foram retiradas interpretações de AUC retrospectiva como se fossem desempenho de previsão futura. Para prever, os atributos precisam estar disponíveis antes do desfecho e a avaliação deve respeitar o tempo.
+## 6. Priorização Operacional e Piloto Preliminar
 
-### 5.4 Padrões relacionados a churn: da pergunta à evidência
+Os `14.753` pagantes ativos são organizados em **quatro frentes mutuamente exclusivos** (combinando perfil comportamental, plano e estado da renovação):
+1. **Diagnóstico imediato da renovação desligada (`2.255` clientes · `R$ 51,1 mil/mês`, exatos `R$ 51.065,27`):** público que já sinalizou intenção de saída (`1.606` em Hábito Fraco, `340` em Atleta, `309` em Indoor).
+2. **Formação de hábito no mensal (`120` mensalistas em Hábito Fraco com renovação ligada):** atuação preventiva de curto prazo antes do próximo vencimento.
+3. **Investigar antes de acionar (`846` anuais em Hábito Fraco com renovação ligada):** avaliar risco de despertar cancelamento ("não perturbe") antes de enviar campanha proativa.
+4. **Monitorar continuidade e evoluir produto (`11.532` regulares com renovação ligada):** ações de produto/conteúdo por modalidade e alerta precoce de queda de rotina.
 
-| Pergunta | Evidência e interpretação | Código / visualização |
-|---|---|---|
-| As perdas aumentaram em 2026? | Média mensal reconstruída de 5,68% para 6,68%; investigar composição e marcos | `src/analisar_eda_marcos.py`; série da seção 5.1 |
-| O reajuste pode estar relacionado às perdas? | Aumento no mensal após março; antes/depois não isola causalidade | Mesmo script; EDA dos marcos |
-| A pesquisa explica todos os cancelamentos? | 353 respondentes entre 3.389 perdas de junho–setembro; viés de canal e seleção | `src/gerar_graficos_eda.py`; gráfico da seção 5.2 |
-| Quais perfis se associam à saída? | Na coorte de julho, saída composta de 12,25%, 9,80% e 23,70%; denominadores e intervalos na seção 8 | `src/consolidar_semana5.py`; gráfico histórico |
-| A campanha reduziu expiração? | Cupom com −0,84 p.p. versus controle, mas comparação ainda inconclusiva quanto a efeito diferente de zero | Mesmo script; gráfico da seção 9 |
+**Piloto proposto (ainda não executado):** randomizar `400` elegíveis com renovação desligada (`200` e-mails editoriais × `200` controle, custo direto de `R$ 2,00`, sem desconto, WhatsApp, CS ou API), medindo continuidade ativa com renovação ligada em 60 dias. Na Semana 10, a política completa de canais, ofertas, custos de API GenAI e ROI respeitará os tetos operacionais (`1.500` WhatsApp, `300` CS e `R$ 40.000/mês`).
 
-A correlação entre sessões e minutos da seção 5.3 avalia redundância de atributos; **não é uma correlação direta com churn**. A evidência específica sobre churn vem das comparações por período, plano e perfil e do experimento. A relação entre segmento e saída é uma associação entre grupos, não uma causa individual identificada.
+![Prioridades operacionais](semana5_consolidada/prioridades.png)
 
-## 6. Como os segmentos foram construídos
+---
 
-A segmentação usa cinco atributos comportamentais: dias de treino pretendidos no onboarding, treinos por mês observado, regularidade, número de modalidades e proporção de atividades ao ar livre. Churn, desligamento de renovação e desfecho futuro não entram no agrupamento.
+## 7. Engenharia de Dados, Qualidade e Limitações da Análise
 
-As atividades são medidas em uma janela comum de **84 dias**, limitada ao início da assinatura. A frequência considera os dias efetivamente observados. A regularidade representa a proporção dos blocos semanais observáveis com treino. Usar uma janela comum evita comparar livremente clientes observados por poucos dias com outros acompanhados por muitos meses.
+### 7.1 Pipeline Medalhão e Fechamento das Auditorias
+- **Arquitetura:** Bronze imutável (`dados/brutos/`), Prata limpa em Parquet (`dados/processados/prata/`) e Ouro analítico (`dados/processados/ouro/`), todos mantidos fora do Git ([ADR 002](../decisoes/002-governanca-seguranca-repositorio.md), [ADR 014](../decisoes/014-arquitetura-medalhao-dados.md) e [ADR 026](../decisoes/026-preservacao-historico-git-sem-filter-repo.md)).
+- **Reconciliações fechadas:** receita líquida de set/2026 = **R$ 436.442,35** (`93` cobranças duplicadas no mesmo dia removidas); `1.241.461` atividades válidas (`9.383` pares app+relógio deduplicados após ajuste UTC-3 do Garmin; `376.930` rótulos em inglês padronizados).
+- **Pendências encerradas na Etapa 2 (`auditoria_divergencias.json`):**
+  - **`USR-008` (e-mails duplicados):** `959` pares (`1.918` contas; `64.948` contas cadastradas → **`63.989` pessoas distintas**) sinalizados com `flag_email_duplicado` e `id_pessoa_canonico` em `usuarios_limpo.parquet`; **`0` pares têm ambas as contas ativas em `30/09/2026`**, confirmando impacto nulo sobre os `14.753` ativos e a segmentação.
+  - **`REC-021` (abril e renovação):** em abril, `1.160` expirações brutas UTC `− 3` (`31/03` BR) `+ 1` (`30/04` BR) = `1.158` (idêntico a `data_fim`, diferença de `4` casos = `0,028 p.p.`, `8,13%` vs. `8,11%`, ambos `8,1%`). Nas `5` divergências de renovação (`0,03%` dos ativos), **5 de 5 renovaram normalmente após o último desligamento** (`4` com toggles invertidos no mesmo dia), sem impacto em churn.
+  - **`USO-005` (`uso_mensal`):** documentado que `uso_mensal` omite treinos de relógio (Garmin/Apple Health); todas as métricas de frequência e regularidade leem diretamente `atividades_limpas.parquet`.
 
-O pré-processamento trata ausência de intenção com mediana, limita extremos selecionados no percentil 99, aplica `log1p` à frequência e padroniza as escalas com z-score. Padronizar torna os atributos comparáveis; clusterizar agrupa perfis semelhantes. São etapas diferentes. Quando não há treino, a proporção ao ar livre é preenchida com zero apenas na matriz do modelo; isso não deve ser interpretado isoladamente como preferência por ambiente fechado.
+### 7.2 Bloco Único de Limitações da Análise
+1. **Natureza descritiva e ausência de causalidade:** a Semana 5 não estima escore individual de churn nem prova efeito causal de preço, campanha ou intervenção; o modelo preditivo supervisionado, a modelagem de uplift e o ROI completo pertencem à Semana 10.
+2. **Cobertura parcial da pesquisa de saída:** apenas `10,4%` das saídas de jun–set responderam (`353 / 3.389`) e **100% são do canal Web**, não representando os `70,2%` que pagam via App Store e Google Play.
+3. **Observabilidade limitada do comportamento:** ausência de treino registrado na janela (`916` pessoas) não diferencia abandono real de lesão, férias ou prática fora do aplicativo/relógio.
+4. **Assinantes recentes (`< 30` dias):** `1.119` clientes tiveram janela curta de observação e receberam classificação provisória.
+5. **Extração textual exploratória:** classificações de objetivo/prazo do onboarding baseiam-se em expressões regulares sem validação manual; a extração auditada com IA generativa ocorrerá na Semana 10.
+6. **Regras de negócio aproximadas:** a deduplicação de cobranças por usuário/valor/dia aproxima o ciclo contábil; receitas equivalentes não representam margem nem caixa garantido.
 
-O K-Means foi comparado para diferentes números de grupos. Entre três e quatro grupos, elegíveis pelo guia, três favoreceram a parcimônia e a silhueta. A silhueta de aproximadamente **0,350** indica separação parcial, não perfis totalmente distintos. Cinco reamostragens bootstrap, reajustando todo o pré-processamento, apresentaram ARI médio de aproximadamente **0,998**. É evidência exploratória de estabilidade, não garantia de generalização.
+---
 
-Os **1.119 clientes com menos de 30 dias** recebem classificação provisória. Eles não ajustam os centroides, mas permanecem nas contagens e nos desfechos. Assim, a solução não melhora artificialmente seus números excluindo clientes com pouca observação.
+## 8. Mapa de Artefatos e Reprodutibilidade
 
-## 7. As três personas da carteira atual
-
-| Persona | Ativos | Provisórios | Treinos/mês, mediana | Semanas com treino | Renovação desligada |
-|---|---:|---:|---:|---:|---:|
-| Atleta ao Ar Livre | 6.797 | 524 | 10,54 | 91,67% | 319 |
-| Treino em Casa Guiado | 5.109 | 387 | 10,15 | 91,67% | 221 |
-| Hábito Fraco | 2.847 | 208 | 0,36 | 8,33% | 1.715 |
-
-![Tamanho dos segmentos atuais](semana5_consolidada/personas.png)
-
-### Atleta ao Ar Livre
-
-O perfil apresenta rotina de treino frequente e predominantemente ao ar livre. A tensão de negócio é que continuar treinando não garante perceber valor na assinatura. Uma hipótese é que a conclusão de uma meta reduza a necessidade percebida do serviço, mas essa motivação ainda não foi validada nos textos.
-
-A proposta é monitorar a continuidade de uso e investigar os casos de renovação desligada. Para elegíveis, testar uma proposta de continuidade de treino contra um grupo controle, sem desconto automático. O resultado a observar é a permanência com assinatura ativa e renovação ligada em 60 dias. O nome da persona descreve comportamento registrado; não define biografia, saúde ou motivação individual.
-
-### Treino em Casa Guiado
-
-O perfil reúne treinos registrados predominantemente em ambiente fechado, com frequência e regularidade elevadas. O nome é um rótulo executivo: os dados usados no agrupamento não comprovam que todo integrante treine em casa ou utilize orientação guiada.
-
-A hipótese de negócio é que conteúdo pouco relevante ou dificuldade em encaixar a rotina reduza a continuidade. Para pessoas elegíveis com queda de regularidade, pode-se testar seleção editorial de conteúdo. Retomada em 30 dias, saída em 60 dias e descadastro são medidas relevantes. A modalidade, sozinha, não comprova fadiga de catálogo ou falta de tempo.
-
-### Hábito Fraco
-
-O perfil apresenta pouca frequência e baixa regularidade nos registros. A hipótese é que a dificuldade de estabelecer uma rotina reduza o valor percebido. Entretanto, ausência de registro pode refletir atividade fora do aplicativo, cobertura incompleta ou outros fatores; não permite concluir lesão ou desinteresse pela atividade física.
-
-A ação precisa separar mensais em formação de hábito, pessoas que já desligaram a renovação e anuais que continuam renovando. Um teste de rotina inicial pode medir retomada em 30 dias e continuidade em 60 dias. O contrato anual também exige cuidado: acesso ativo pode persistir mesmo quando a intenção de renovar já mudou.
-
-### 7.4 Hipóteses de drivers de churn por segmento
-
-Cada hipótese distingue **evidência observada**, **mecanismo possível** e **validação necessária**. A taxa histórica do perfil não valida automaticamente o motivo proposto.
-
-| Persona | Hipótese de driver de churn | Evidência disponível | Limite da evidência | Ação e teste propostos |
-|---|---|---|---|---|
-| Atleta ao Ar Livre | **H1 — perda de valor após concluir uma meta:** continuar treinando não exige necessariamente manter a assinatura | Carteira atual: mediana de 10,54 treinos/mês e 319 renovações desligadas. Coorte de julho: 12,25% de saída composta | Não foi demonstrado que essas pessoas concluíram metas ou saíram por esse motivo | Validar motivos em amostra; para elegíveis com renovação desligada, testar continuidade de treino versus controle e medir permanência em 60 dias |
-| Treino em Casa Guiado | **H2 — conteúdo perde relevância ou deixa de caber na rotina**, reduzindo valor percebido | Carteira atual: mediana de 10,15 treinos/mês e 221 renovações desligadas. Coorte de julho: 9,80% de saída composta | Modalidade não mede fadiga de catálogo, falta de tempo ou uso guiado. Frequência elevada não prova queda individual | Confirmar consumo de conteúdo, queda de regularidade e motivos; testar seleção editorial entre elegíveis, medindo retomada, saída e descadastro |
-| Hábito Fraco | **H3 — dificuldade de formar hábito reduz valor percebido**, favorecendo descontinuidade | Carteira atual: 0,36 treino/mês, 8,33% de semanas com treino e 1.715 renovações desligadas. Coorte de julho: 23,70% de saída composta | Há associação entre perfil e saída, mas não prova do mecanismo; exercício fora do app e cobertura dos logs podem explicar parte do baixo uso | Verificar cobertura e separar plano/estado contratual; testar rotina inicial versus controle, com retomada em 30 dias e continuidade em 60 dias |
-
-**H4 — hipótese transversal de sensibilidade a preço:** o reajuste pode reduzir a relação entre valor percebido e custo, sobretudo no mensal. O aumento observado após março justifica investigação, mas não identifica a persona afetada nem valida desconto generalizado. Comparar coortes, canal, tempo de casa e vencimento; a campanha de cupom também mantém incerteza.
-
-As contagens atuais e as taxas históricas pertencem a **populações diferentes**, identificadas na tabela. H1 e H2 são mecanismos plausíveis ainda não validados. H3 tem associação observada com o perfil, mas a explicação causal permanece em aberto. Nenhuma das hipóteses deve ser apresentada como motivo comprovado de cancelamento.
-
-## 8. O que a avaliação histórica acrescenta
-
-Para verificar a relação entre perfis e saída sem usar o futuro para formar os grupos, ajustamos o modelo histórico em maio e aplicamos esse mesmo modelo aos clientes de julho. Depois observamos os 60 dias seguintes, até 29/09. O público primário são os ativos com renovação ligada no início.
-
-O desfecho é **saída composta**: estar sem acesso ou com renovação desligada ao fim do horizonte. Portanto, não é sinônimo de expiração financeira. Perda de acesso é analisada separadamente nas tabelas completas.
-
-| Perfil na coorte de julho | Pessoas | Saídas compostas | Taxa em 60 dias | IC95% | Participação nas saídas |
-|---|---:|---:|---:|---|---:|
-| Atleta ao Ar Livre | 5.957 | 730 | 12,25% | 11,45%–13,11% | 49,73% |
-| Treino em Casa Guiado | 4.458 | 437 | 9,80% | 8,96%–10,71% | 29,77% |
-| Hábito Fraco | 1.270 | 301 | 23,70% | 21,44%–26,12% | 20,50% |
-| Total | 11.685 | 1.468 | 12,56% | 11,97%–13,18% | 100,00% |
-
-![Saída composta na avaliação histórica](semana5_consolidada/coorte_60d.png)
-
-Hábito Fraco tem a maior taxa, mas responde por apenas 20,50% das saídas dessa coorte. Atleta ao Ar Livre responde por 49,73%, em parte por seu tamanho. Taxa e cobertura respondem a perguntas distintas: a primeira indica frequência relativa; a segunda mostra quanto do problema o público representa.
-
-O modelo de setembro foi ajustado separadamente para descrever a carteira atual. Não se deve multiplicar automaticamente a taxa de julho pelo segmento atual e chamar o resultado de previsão. O histórico também inclui as campanhas realmente realizadas, inclusive em agosto; não representa um cenário sem intervenção.
-
-## 9. O que aprendemos com a campanha de agosto
-
-
-A comparação principal usa todos os sorteados em 10/08, independentemente de terem aberto ou clicado na mensagem. Essa abordagem, chamada intenção de tratar, preserva a comparação criada pelo sorteio. O desfecho principal é expiração nos 30 dias de 10/08 até antes de 09/09.
-
-| Grupo | Sorteados | Expirações | Taxa | Diferença versus controle | p ajustado |
-|---|---:|---:|---:|---:|---:|
-| Controle | 3.579 | 196 | 5,48% | Referência | — |
-| Cupom | 3.472 | 161 | 4,64% | −0,84 p.p. | 0,32 |
-| Desafio | 3.515 | 182 | 5,18% | −0,30 p.p. | 1,00 |
-| Conteúdo | 3.554 | 218 | 6,13% | +0,66 p.p. | 0,71 |
-
-Os valores de p foram ajustados para as três comparações contra controle. Os intervalos individuais das diferenças incluem zero. O cupom apresentou a menor taxa observada, mas a evidência não sustenta afirmar um efeito diferente de zero a 5% nessas comparações. Isso também não prova equivalência ou ausência de efeito.
-
-![Comparação dos tratamentos](semana5_consolidada/campanha.png)
-
-Abertura e clique acontecem depois da atribuição do tratamento; selecionar somente essas pessoas mudaria a comparação. Também não é possível identificar com essa tabela quais indivíduos são persuadíveis ou seriam prejudicados pelo contato. As análises por plano, por desfecho composto e por 51 dias estão separadas como sensibilidades exploratórias.
-
-## 10. Priorização e proposta de ação
-
-### Imediata versus monitoramento, conforme o guia
-
-| Persona | Quando priorizar de imediato | Quando monitorar | Hipótese associada |
-|---|---|---|---|
-| Atleta ao Ar Livre | Renovação desligada: diagnosticar motivo, elegibilidade e preferência de contato | Renovação ligada e continuidade de uso: acompanhar sinais; não oferecer desconto automaticamente | H1 — possível perda de valor após uma meta |
-| Treino em Casa Guiado | Renovação desligada: diagnóstico; queda de regularidade confirmada pode motivar elegibilidade a teste | Renovação ligada e rotina preservada: acompanhar consumo e dificuldades | H2 — relevância de conteúdo e rotina |
-| Hábito Fraco | Renovação desligada: diagnóstico; mensal com renovação ligada: priorizar teste de formação de hábito | Anual com renovação ligada: investigar antes de contatar, pois baixo uso não prova urgência financeira | H3 — formação de hábito |
-
-**Prioridade imediata significa agir no diagnóstico e preparar um teste elegível**, não executar disparos indiscriminados. A tabela por persona traduz a decisão de negócio; os totais operacionais abaixo usam regras mutuamente exclusivas para evitar dupla contagem. A hipótese H4 de preço só justifica oferta financeira após validação adicional.
-
-A priorização atual é operacional. Primeiro vem o estado da renovação; depois, o perfil de hábito e o plano. As regras são aplicadas em ordem, sem colocar uma pessoa em dois públicos.
-
-| Prioridade | Público | Pessoas | Receita líquida equivalente mensal |
-|---|---|---:|---:|
-| 1 — Diagnóstico imediato | Renovação desligada, qualquer persona | 2.255 | R$ 51.065,27 |
-| 2 — Formação de hábito | Mensal, hábito fraco e renovação ligada | 208 | R$ 7.344,00 |
-| 3 — Investigar antes de contatar | Anual, hábito fraco e renovação ligada | 924 | R$ 20.015,80 |
-| 4 — Monitoramento | Demais ativos com renovação ligada | 11.366 | R$ 327.126,01 |
-
-Diagnóstico imediato não significa oferecer desconto a todos. É preciso verificar elegibilidade, preferências de contato e o motivo conhecido antes de agir. Da mesma forma, monitoramento não significa negar atendimento necessário. Essas prioridades não equivalem às classes causais de resposta a tratamento.
-
-Como primeiro aprendizado, propõe-se um piloto de viabilidade com até 400 elegíveis com renovação desligada, sorteados entre 200 e-mails editoriais e 200 controles, com estratificação por plano e persona. A medida primária é estar ativo com renovação ligada em 60 dias; retomada em 30 dias e reclamações são secundárias. Se faltarem elegíveis, ambos os braços devem ser reduzidos igualmente. A amostra precisa ser dimensionada antes de um teste confirmatório de pequenos efeitos.
-
-## 11. Viabilidade econômica e o que ainda não é ROI
-
-A receita equivalente usa o último pagamento aprovado não duplicado, líquido da taxa do canal; no anual, divide-se por 12. Há fallback de preço quando necessário. Essa medida permite comparar dimensão econômica, mas não é margem, receita em risco ou receita que uma campanha conseguiria salvar.
-
-O piloto proposto custa **R$ 2 em e-mails**, sem desconto, API, WhatsApp ou CS proativo. O orçamento geral do case é R$ 40 mil por mês, com limites de 1.500 mensagens de WhatsApp e 300 atendimentos de CS. Qualquer expansão deve contabilizar canais, ofertas, API e compromissos futuros no mesmo orçamento.
-
-Para mostrar como a hipótese de efeito afeta a economia, os cenários usam 200 tratados, receita líquida mensal assumida de R$ 27,49, custo de servir de R$ 4,20 e três meses de permanência incremental. A contribuição é calculada como `200 × efeito assumido × 3 × (27,49 − 4,20) − 2`.
-
-| Efeito de retenção assumido | Contribuição incremental do cenário |
-|---|---:|
-| −2 pontos percentuais | −R$ 281,48 |
-| Zero | −R$ 2,00 |
-| +2 pontos percentuais | R$ 277,48 |
-| +5 pontos percentuais | R$ 696,70 |
-
-Esses valores são cenários, não retorno comprovado. Também não somamos CAC evitado automaticamente: seria necessário demonstrar redução real de aquisição. Nenhuma campanha proposta neste trabalho foi executada.
-
-## 12. Limitações e decisões que precisam permanecer visíveis
-
-| Limitação | Consequência para a interpretação |
-|---|---|
-| Enunciado informa 1.154 perdas em abril; eventos e cadastro indicam 1.158 | Manter a divergência e confirmar a definição com a fonte |
-| Cinco registros divergem no estado de renovação | Há renovação após o último desligamento sem religamento explícito; eventos indicam 2.255 desligados, cadastro 2.250 |
-| Plano/canal sem evento usam fallback cadastral | A reconstrução histórica não é perfeita em todos os atributos |
-| Pesquisa concentrada em Web e respondentes voluntários | Motivos não representam automaticamente todos os cancelamentos |
-| Texto sem amostra humana validada | Extrações não orientam listas de ação ou inferências causais |
-| Deduplicação financeira por usuário/valor/dia | Aproxima o ciclo; um identificador de ciclo permitiria validação melhor |
-| Cinco bootstrap e separação parcial dos grupos | Estabilidade exploratória não garante generalização ou tipos fixos de pessoa |
-| Clientes novos têm menos observação | Atribuição provisória deve ser reavaliada posteriormente |
-| Sem desfecho futuro completo para o corte de setembro | Não declarar previsão supervisionada validada para essa carteira |
-
-Essas ressalvas não invalidam a entrega descritiva. Elas delimitam as conclusões e evitam que uma hipótese seja apresentada como fato ou que uma taxa de outra população seja usada como previsão individual.
-
-## 13. Como verificamos a resolução
-
-O fechamento da ADR 021 executou o projeto em diretório independente, começando com uma cópia da Bronze e sem Prata/Ouro anteriores, base histórica de segmentação ou histórico Git. Foram aprovados **28 testes** e executados os **três notebooks**. Os 14 arquivos brutos foram preservados; a Prata ficou idêntica; sete tabelas analíticas foram reproduzidas com equivalência numérica.
-
-Os mesmos 14.753 ativos mantiveram suas atribuições e receita em relação à consolidação ADR 020. Isso é diferente da mudança metodológica anterior: ao passar da proposta de 11/11 para a janela comum de 84 dias, a composição dos grupos mudou. O histórico está preservado, mas seus números não devem ser misturados com os atuais.
-
-O relatório executivo tem seis páginas e o mini deck cinco slides. Os PDFs foram renderizados e inspecionados, e seus hashes estão vinculados aos HTML correspondentes. O pacote de entrega inclui código, documentação e agregados, com notebooks sem outputs individuais e um manifesto de integridade.
-
-## 14. Resultado entregue e continuidade do trabalho
-
-A Semana 5 entrega uma base tratada e auditável, uma descrição coerente da carteira atual, três personas sustentadas por dados, uma avaliação histórica de saída, a leitura da campanha e uma priorização preliminar com hipóteses testáveis. A orientação de negócio é aprender antes de ampliar: usar os perfis para formular ações, verificar estado contratual e medir resultado incremental.
-
-Na Semana 10, será necessário construir e avaliar o modelo supervisionado de churn, testar o ganho de variáveis de texto/imagem, desenhar a política de intervenção, aprofundar a economia e integrar a personalização por GenAI ao aplicativo. Esses passos exigem validação própria; não estão automaticamente resolvidos pela segmentação.
-
-Para continuar com colegas ou outras IAs, manter as definições de população, janela e desfecho; consultar as ADRs vigentes; regenerar tabelas e apresentações juntas quando houver alteração; e nunca editar a Bronze. Publicação no Drive e submissão individual na Adalove são etapas externas, ainda não realizadas pelos scripts.
-
-## 15. Referências e reprodução
-
-### Como a tecnologia entrega a história analítica
-
-O mini deck segue cinco passos: (1) três perfis da carteira; (2) como a qualidade dos dados muda a interpretação; (3) diferenças históricas de saída e cobertura; (4) o que a campanha permite concluir; (5) prioridade operacional e próximo teste. A leitura mestre explica o racional desses slides, mas não substitui os arquivos de código e a apresentação exigidos pelo guia.
-
-| Parte da entrega técnica | Arquivo principal | Papel |
-|---|---|---|
-| Carga e qualidade | `src/auditar_bronze.py`, `src/limpeza_qualidade_dados.py` | Auditar e tratar entradas |
-| EDA e marcos | `src/processar_eda.py`, `src/analisar_eda_marcos.py` | Explorar padrões, distribuições, períodos e relações |
-| Segmentação e gráficos | `src/consolidar_semana5.py` | Formar perfis sem churn, avaliar coortes e gerar apresentações |
-| Notebooks | `notebooks/01_inventario_dados.ipynb`, `02_eda_e_hipoteses.ipynb`, `03_segmentacao_clusters.ipynb` | Demonstrar inventário, EDA e evidência dos segmentos |
-| Mini deck | [Cinco slides em PDF](semana5_consolidada/mini_deck.pdf) | Comunicar a história analítica |
-
-
-As bases conceituais são o guia oficial de artefatos, o enunciado e o dicionário da Vitaliza, além dos resumos das aulas mantidos no repositório. As fontes numéricas são os agregados da consolidação, a EDA dos marcos e os registros de QA. Este texto não usa a pontuação de avaliação da Semana 10 como se fosse uma nota já obtida na Semana 5.
-
-- [Relatório executivo](customer_segmentation_report_semana5.md) e [PDF](semana5_consolidada/relatorio_executivo.pdf).
-- [EDA dos marcos](eda_etapa3_marcos_2026.md) e [mini deck](semana5_consolidada/mini_deck.pdf).
-- [Método temporal](../notebooks/12_consolidacao_semana5.md) e [racional do fechamento](../notebooks/13_fechamento_entrega_semana5.md).
-- [Qualidade e impacto](qa_entrega_semana5.md), [requisitos](../docs/matriz_requisitos_semana5.md) e [índice de decisões](../decisoes.md).
-
-Para recalcular com acesso autorizado à Bronze, executar da raiz:
-
-```powershell
-uv run --with-requirements requirements-notebooks.txt python src/executar_semana5.py
-uv run --with-requirements requirements-notebooks.txt python src/revisar_notebooks_semana5.py
-```
-
-Para editar somente esta leitura consolidada, alterar `docs/resolucao_mestre_semana5.template.md` e executar `python src/atualizar_documentacao_semana5.py`. Depois, montar novamente o pacote com `python src/montar_pacote_semana5.py`. Se houver mudança numérica ou metodológica, revisar este texto e as demais entregas antes de distribuir uma nova versão.
+- **Artefatos executivos (linguagem de negócio):** [Relatório Executivo PDF (6 páginas)](semana5_consolidada/relatorio_executivo.pdf) · [Mini Deck PDF (5 slides)](semana5_consolidada/mini_deck.pdf) · [HTMLs autossuficientes](semana5_consolidada/) · [Resumo Markdown](customer_segmentation_report_semana5.md) · [Mini Deck Markdown](mini_deck_eda_semana5.md).
+- **Notebooks analíticos:** [02_eda_e_hipoteses.ipynb](../notebooks/02_eda_e_hipoteses.ipynb) · [03_segmentacao_clusters.ipynb](../notebooks/03_segmentacao_clusters.ipynb) · [12_consolidacao_semana5.md](../notebooks/12_consolidacao_semana5.md).
+- **Governança e registro:** [decisoes.md](../decisoes.md) (ADRs 001–027) · [registro_limpeza_tratamento_dados.md](../docs/registro_limpeza_tratamento_dados.md) · [qa_entrega_semana5.md](qa_entrega_semana5.md).
+- **Reprodução completa (da raiz do repositório):**
+  ```powershell
+  uv run --with-requirements requirements.txt python src/executar_semana5.py
+  .\.venv\Scripts\python.exe -m pytest -v
+  ```

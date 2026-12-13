@@ -1,0 +1,5 @@
+modelo,roc_auc,pr_auc,brier
+"logística, com vazamento",0.977,0.948,0.05
+"logística, sem vazamento",0.957,0.89,0.071
+"logística, sem vazamento e sem demografia",0.939,0.837,0.087
+"árvore rasa, sem vazamento e sem demografia",0.918,0.786,0.095

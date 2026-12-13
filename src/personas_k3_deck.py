@@ -37,7 +37,7 @@ CORTE = pd.Timestamp("2026-09-30 23:59:59")
 SEED = 42
 K = 3
 VARS = ["dias_semana_pretendidos", "treinos_mes", "regularidade", "n_modalidades", "pct_ar_livre"]
-ORD = ["Atleta ao Ar Livre", "Treino em Casa Guiado", "Hábito Fraco"]
+ORD = ["Atleta ao Ar Livre", "Praticante Indoor Regular", "Hábito Fraco"]
 CAC = 118.0
 
 
@@ -58,7 +58,7 @@ def segmentar(b: pd.DataFrame) -> tuple[pd.DataFrame, dict, np.ndarray]:
     nomes = {int(z["treinos_mes"].idxmin()): "Hábito Fraco"}
     resto = [i for i in range(K) if i not in nomes]
     nomes[max(resto, key=lambda i: z.loc[i, "pct_ar_livre"])] = "Atleta ao Ar Livre"
-    nomes[min(resto, key=lambda i: z.loc[i, "pct_ar_livre"])] = "Treino em Casa Guiado"
+    nomes[min(resto, key=lambda i: z.loc[i, "pct_ar_livre"])] = "Praticante Indoor Regular"
     b["persona"] = pd.Series(km.predict(esc.transform(base.matriz(b, VARS, par))), index=b.index).map(nomes)
 
     rng = np.random.default_rng(SEED)

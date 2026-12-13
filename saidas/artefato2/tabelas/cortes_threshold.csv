@@ -1,0 +1,8 @@
+score,corte,alcancados,pct_base,precisao_pct,recall_pct,falsos_positivos,falsos_negativos,novatos_sem_desafio_dentro_pct,veterano_parado_dentro_pct
+"arquivo (26,5%)",0.2,1576,39.4,62.2,92.5,595,80,99.7,0.0
+"arquivo (26,5%)",0.3,1375,34.4,68.0,88.1,440,126,99.1,0.0
+"arquivo (26,5%)",0.4,1208,30.2,72.7,82.8,330,183,97.0,0.0
+"arquivo (26,5%)",0.5,1048,26.2,77.6,76.6,235,248,94.4,0.0
+"arquivo (26,5%)",0.6,987,24.7,79.2,73.7,205,279,92.4,0.0
+"arquivo (26,5%)",0.6,885,22.1,80.9,67.5,169,345,89.4,0.0
+"arquivo (26,5%)",0.7,699,17.5,85.7,56.5,100,462,80.0,0.0
