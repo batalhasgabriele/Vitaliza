@@ -37,6 +37,11 @@ Como o projeto é desenvolvido de forma concorrente por **5 integrantes e múlti
 | **025** | Renomeação do Segmento para Praticante Indoor Regular | 12/12/2026 | Gabriele Batalha / Antigravity AI | `dev` | Aprovada / Implementada | [ADR 025](decisoes/025-renomeacao-segmento-praticante-indoor-regular.md) |
 | **026** | Preservação do Histórico Antigo do Git (Sem `git filter-repo`) | 12/12/2026 | Gabriele Batalha / Equipe | `dev` | Aprovada / Implementada | [ADR 026](decisoes/026-preservacao-historico-git-sem-filter-repo.md) |
 | **027** | Manutenção da População em 84 Dias (Opção A) e Refinamento da Etapa 4 | 12/12/2026 | Gabriele Batalha / Equipe | `dev` | Aprovada / Implementada | [ADR 027](decisoes/027-populacao-segmentacao-84d-refinamento-etapa4.md) |
+| **028** | Simulador local de retenção | 13/12/2026 | Codex a pedido de Igor | `dev` | Protótipo local | [ADR 028](decisoes/028-simulador-local.md) |
+| **029** | XGBoost para ordenar o piloto | 13/12/2026 | Codex a pedido de Igor | `dev` | Local | [ADR 029](decisoes/029-modelo-piloto.md) |
+| **030** | Teste de prevenção e retorno incremental | 13/12/2026 | Codex a pedido de Igor | `dev` | Proposta | [ADR 030](decisoes/030-piloto-retencao.md) |
+| **031** | Ficha integrada e API local de inferência | 13/12/2026 | Codex a pedido de Igor | `dev` | Local | [ADR 031](decisoes/031-api-local.md) |
+| **032** | Validação por perfil, custos e demonstração privada | 14/12/2026 | Codex a pedido de Igor | `dev` | Local | [ADR 032](decisoes/032-validacao-e-demonstracao.md) |
 
 ---
 

@@ -1,0 +1,173 @@
+"""Painel local de avaliação de retenção."""
+import json
+import os
+from pathlib import Path
+
+from dotenv import dotenv_values
+import pandas as pd
+
+import streamlit as st
+from motor import ARQUIVO, DIR, carregar_modelo, carteira, consultar
+
+st.set_page_config(page_title="Vitaliza · Retenção", page_icon="🌱", layout="wide")
+
+ENV = Path(__file__).resolve().parents[1] / ".env"
+chave_local = (dotenv_values(ENV, encoding="utf-8-sig", interpolate=False).get("GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
+st.markdown("""<style>
+.block-container{max-width:1240px;padding-top:3.6rem}
+[data-testid="stMetric"]{background:#eef6f3;padding:16px 20px;border-radius:14px;color:#123e36}
+h1,h2,h3{letter-spacing:-.035em}
+</style>""", unsafe_allow_html=True)
+
+
+def numero(n):
+    return f"{n:,}".replace(",", ".")
+
+
+def pct(x):
+    return f"{x:.1%}".replace(".", ",")
+
+
+@st.cache_resource
+def carregar(versao):
+    modelo, assinatura = carregar_modelo()
+    dados = carteira(modelo)
+    dados["plano"] = dados.mensal.map({1:"Mensal", 0:"Anual"})
+    dados["renovacao"] = dados.renovacao_desligada.map({1:"Desligada", 0:"Ligada"})
+    return dados, modelo, assinatura
+
+
+arquivos = [ARQUIVO, DIR/"carteira.parquet", DIR/"teste.json"]
+if not all(a.exists() for a in arquivos):
+    st.error("Prepare a carteira e o modelo com python src/preparar_app.py.")
+    st.stop()
+base, modelo, assinatura = carregar(tuple(a.stat().st_mtime_ns for a in arquivos))
+m = json.loads((DIR/"teste.json").read_text(encoding="utf8"))
+st.title("Vitaliza · Central de retenção")
+st.caption("Escolha um assinante para entender seu risco de perder acesso em 60 dias e decidir se vale enviar um convite.")
+if m.get("demo"):
+    st.info("Seis perfis fictícios. Validação e retorno usam os totais históricos.")
+with st.expander("Filtros e corte de risco"):
+    c1,c2,c3 = st.columns(3)
+    perfil = c1.selectbox("Perfil", ["Todos", *sorted(base.perfil.unique())])
+    plano = c2.selectbox("Plano", ["Todos","Mensal","Anual"])
+    corte = c3.slider("Corte de risco (%)",5,95,20,5)/100
+df = base
+if perfil != "Todos":
+    df = df[df.perfil == perfil]
+if plano != "Todos":
+    df = df[df.plano == plano]
+elegivel = df.mensal.eq(1) & df.renovacao_desligada.eq(0) & df.score.ge(corte)
+off = df.renovacao_desligada.eq(1)
+grupos = {"Prevenção":df[elegivel],"Recuperação":df[off],"Monitoramento":df[~off & ~elegivel],"Todos":df}
+grupo = st.radio("Fila",list(grupos),horizontal=True,format_func=lambda k:f"{k} · {numero(len(grupos[k]))}",label_visibility="collapsed")
+st.caption({"Prevenção":f"Mensais com renovação ligada e score de pelo menos {corte:.0%}. Podem participar do teste de push.",
+            "Recuperação":"Renovação já desligada. Revisar pedidos de ajuda sem disparar convites preventivos.",
+            "Monitoramento":"Anuais com renovação ligada e mensais ligados abaixo do corte. Sem contato no piloto.",
+            "Todos":"Toda a carteira filtrada, em ordem de risco. O score sozinho não define a ação."}[grupo])
+lista = grupos[grupo]
+esquerda,direita = st.columns([1,1.12],gap="medium")
+with esquerda:
+    st.subheader("1 · Escolha na fila")
+    busca = st.text_input("Buscar código",placeholder="Buscar código nesta fila",label_visibility="collapsed").strip().upper()
+    if busca:
+        lista = lista[lista.index.str.contains(busca,regex=False)]
+    if lista.empty:
+        st.info("Nenhum resultado. Apague a busca, escolha Todos ou revise os filtros.")
+    else:
+        fila = lista[["perfil","score"]].copy()
+        fila["score"] = (100*fila.score).round(1)
+        fila.columns = ["Perfil","Score (%)"]
+        fila.index.name = "Código"
+        evento = st.dataframe(fila,on_select="rerun",selection_mode="single-row",height=292,width="stretch",
+            key=str((assinatura,grupo,perfil,plano,corte,busca)))
+        selecao = evento.selection.rows
+        codigo = lista.index[selecao[0] if selecao else 0]
+        st.caption("A ficha mostra o primeiro da fila até você selecionar uma linha.")
+with direita:
+    if lista.empty:
+        st.info("A ficha aparecerá quando houver um assinante na fila.")
+    else:
+        p = lista.loc[codigo]
+        r = consultar(modelo,lista.loc[[codigo]],corte)
+        st.subheader(f"2 · {codigo} · {r['acao']}")
+        st.markdown(f"**{pct(p.score)} de score** · {p.perfil} · {p.plano} · Renovação {p.renovacao.lower()}")
+        st.progress(float(p.score))
+        st.caption(f"{p.treinos_mes:.1f} treinos/mês · {p.dias_sem_treinar:.0f} dias sem treino · {p.tempo_casa_meses:.1f} meses de assinatura")
+        if p.provisorio:
+            st.caption("Perfil provisório com menos de 30 dias observados.")
+        st.write("**O que pesou na previsão**")
+        for sinal,direcao in r["sinais"].items():
+            st.markdown(("↗ Aumenta" if direcao=="eleva" else "↘ Reduz")+f" o score · {sinal}")
+        st.caption("O modelo tende a superestimar o risco. Os sinais são associações, não causas.")
+        if r["acao"]=="Recuperação":
+            st.info("Renovação desligada. Respeite a saída e ofereça suporte sob demanda. Para testar o Gemini, escolha Prevenção.")
+        elif r["acao"]=="Monitoramento":
+            st.info("Acompanhar sem push. O piloto contempla só mensais com renovação ligada no corte ou acima.")
+        else:
+            convite = {"Atleta ao Ar Livre":"escolher um novo desafio ao ar livre", "Praticante Indoor Regular":"experimentar uma sessão curta em ambiente fechado", "Hábito Fraco":"começar com um treino curto no seu ritmo"}[p.perfil]
+            st.write("**Ação sugerida** · Testar um push sem desconto. Revise o texto antes de usar. Nenhum envio automático.")
+            from gemini import gerar, MODELO
+            st.caption(f"Google · {MODELO} · [Obter chave no AI Studio](https://aistudio.google.com/apikey)")
+            chave = chave_local or st.text_input("Chave Gemini para esta sessão",type="password")
+            contexto = dict(perfil=p.perfil,risco=round(float(p.score),2),plano=p.plano,
+                            sinais=r['sinais'],
+                            queda_de_uso=bool(p.queda_uso),convite=convite)
+            st.caption("Ao gerar, o contexto abaixo vai para a API. Pode haver cobrança.")
+            with st.expander("Conferir dados enviados"):
+                st.json(contexto)
+            if st.button("Gerar duas mensagens com Gemini",type="primary",width="stretch",disabled=not chave.strip()):
+                st.session_state.pop("geracao",None)
+                try:
+                    with st.spinner("Consultando Gemini…"):
+                        st.session_state.geracao = (codigo, *gerar(chave, contexto))
+                except RuntimeError as erro:
+                    st.error(str(erro))
+            resultado = st.session_state.get("geracao")
+            if resultado and resultado[0] == codigo:
+                st.caption("Gerado pelo Gemini · revisar antes de usar")
+                for linha in resultado[1]:
+                    st.text(linha)
+                if resultado[2]:
+                    st.caption(f"Consumo desta chamada · {resultado[2]} tokens")
+                st.download_button("Salvar exemplo para revisão", json.dumps(
+                    dict(modelo=MODELO, contexto=contexto, mensagens=resultado[1], tokens=resultado[2]),
+                    ensure_ascii=False, indent=2), "exemplo_gemini.json", "application/json")
+
+        if not os.getenv("K_SERVICE") and not os.getenv("VITALIZA_KEY_HASHES"):
+            st.link_button("Consultar este score na API local",f"http://127.0.0.1:8000/v1/assinantes/{codigo}?corte={corte}")
+with st.expander("Retorno financeiro do piloto"):
+    st.caption("Considera todos os elegíveis nos filtros de perfil, plano e corte, independentemente da fila ou busca.")
+    st.subheader("Quanto o piloto precisa reter?")
+    n = int(elegivel.sum())
+    if m.get("demo"):
+        n = 1963
+        st.info("Nesta demonstração o retorno usa a fila original de 1.963 pessoas no corte de 20%, independentemente dos filtros.")
+    tratados = n // 2
+    if not tratados:
+        st.info("Selecione pelo menos dois mensais com renovação ligada acima do corte para simular.")
+    else:
+        st.write(f"Divisão simulada · {numero(tratados)} com push e {numero(n-tratados)} sem contato. Nenhum envio será feito.")
+        ganho = st.slider("Ganho hipotético de retenção em pontos percentuais", -5.0, 8.0, 2.0, 0.1)
+        meses = st.slider("Meses adicionais por pessoa retida",1,6,3)
+        infra = st.number_input("Infraestrutura e extração no piloto (R$)",min_value=0.0,value=0.0,step=10.0)
+        margem = (35.7741110545 - 4.20) * meses
+        custo = 1200 + infra + tratados * (400 * 0.25 + 180 * 1.50) * 5.50 / 1e6
+        saldo = tratados * ganho / 100 * margem - custo
+        a, b, c = st.columns(3)
+        a.metric("Saldo no período", f"R$ {saldo:.2f}".replace(".", ","))
+        b.metric("Retorno sobre o custo", pct(saldo / custo))
+        c.metric("Ganho de equilíbrio", f"{100*custo/(tratados*margem):.3f}".replace(".", ",") + " p.p.")
+        st.caption("Cenário com a margem média do piloto original, R$ 1.200 de operação e uma geração por pessoa tratada. A margem fica fixa ao filtrar. O score não mede o efeito do push.")
+        st.write("Compare acesso aos 60 dias por grupo sorteado. Amplie somente se o limite inferior do intervalo de 95% superar o equilíbrio e não houver sinal de dano.")
+
+with st.expander("Validação, modelo e API"):
+    st.write("XGBoost · Carteira de 30/09/2026 · Previsão de perda de acesso até 29/11/2026.")
+    st.caption("Validação de julho. Cada linha representa um público anterior à seleção pelo score.")
+    for grupo, v in m["recortes"].items():
+        st.write(f"**{grupo}** · AUC {v['auc']:.3f} · AP {v['ap']:.3f} · previsto {pct(v['previsto'])} · observado {pct(v['observado'])}")
+    if os.getenv("K_SERVICE"):
+        st.caption("API separada com chave individual. Consulte a coleção do Postman.")
+    else:
+        st.write("Execute Iniciar API.cmd na raiz para habilitar as consultas. [Abrir documentação local](http://127.0.0.1:8000/docs)")
+    st.code("SHA-256 · "+assinatura)

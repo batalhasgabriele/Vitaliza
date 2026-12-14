@@ -9,6 +9,11 @@ dados/processados/
 /dados/validacao_engenharia_baseline/
 
 .env
+.env.*
+!.env.example
+/saidas/semana10/
+.streamlit/secrets.toml
+/modelos/
 
 # Python / Ambientes virtuais / Caches
 __pycache__/

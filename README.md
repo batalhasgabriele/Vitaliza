@@ -1,4 +1,8 @@
-# Vitaliza — Semana 5
+# Vitaliza — Retenção
+
+[Semana 10 · Decisão e validação](notebooks/18_semana10.ipynb) · [Plano de teste](decisoes/030-piloto-retencao.md) · Entrega local em `saidas/semana10/`.
+
+**Semana 10** · [Simulador local de retenção e instruções de execução](notebooks/17_app_local.md)
 
 ## Entrega atual (ADR 020 + ADR 025 + ADR 027)
 - **Documento principal único (comece por aqui):** [Resolução mestre — leitura consolidada do case](saidas/resolucao_case_vitaliza_semana5.md) *(Assinantes → EDA 84d → Segmentação → Personas → Risco Maio × Julho & Planos → Ações e Limitações)*.
