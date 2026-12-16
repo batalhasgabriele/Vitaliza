@@ -1,6 +1,6 @@
 # Vitaliza | Simulador local de retenção
 
-Abra **Iniciar Vitaliza.cmd**. A tela abre em **Prevenção**. Clique na linha para atualizar a ficha ao lado ou abaixo em telas estreitas. O primeiro assinante aparece por padrão. Use Todos para buscar qualquer código. Limpe a busca ao trocar de fila. Apenas Prevenção habilita a geração de duas mensagens pelo Gemini. Retorno e validação ficam abaixo da fila.
+Abra **Iniciar Vitaliza.cmd** (inicia em modo `--server.headless true`, evitando o pedido de e-mail do Streamlit em máquinas limpas, e abre automaticamente o navegador; caso não abra sozinho, acesse **http://localhost:8501**). Para revisão humana offline da amostra, use **Iniciar Revisao.cmd** (**http://localhost:8502**). A tela principal abre em **Prevenção**. Clique na linha para atualizar a ficha ao lado ou abaixo em telas estreitas. O primeiro assinante aparece por padrão. Use Todos para buscar qualquer código. Limpe a busca ao trocar de fila. Apenas Prevenção habilita a geração de duas mensagens pelo Gemini. Retorno e validação ficam abaixo da fila.
 
 ## API local de previsão
 
@@ -32,9 +32,15 @@ Indicadores usam 0 ou 1. Regularidade e proporção ao ar livre vão de 0 a 1. D
 
 O arquivo **dados/processados/ouro/app/modelo.joblib** guarda o classificador treinado. Só carregue arquivos confiáveis. Reinicie os processos após substituir a carteira ou o modelo e compare o SHA-256 no painel de validação e na API.
 
-## Gemini e simulação
+## Gemini, briefing de 7 campos e guardrails
 
-Preencha `GEMINI_API_KEY=` no .env da raiz e atualize a página. Abra Prevenção, confira o contexto e clique para gerar. Revise o texto antes de usar. Não há disparo automático.
+Preencha `GEMINI_API_KEY=` no `.env` da raiz e atualize a página. Abra **Prevenção**, confira o briefing estruturado (7 campos da Aula 9: persona-alvo, dados comportamentais + score + sinais TreeSHAP, objetivo observável de 7 dias, tom adaptado ao perfil, canal/formato push, limite de 120 caracteres e restrições) e clique para gerar. Nenhum identificador pessoal ou código interno é enviado à API.
+
+Após a resposta do `gemini-3.1-flash-lite`, `app/gemini.py` aplica validação programática (`validar_mensagens`) que recusa automaticamente textos fora do limite de 120 caracteres, variantes duplicadas ou violações de guardrails (descontos/cupons não autorizados, menção a score/churn/plano/rótulo interno de cluster ou termos invasivos de saúde/vigilância — LGPD Art. 11). Revise sempre o texto antes de usar; não há disparo automático. Na auditoria dos perfis sintéticos em Prevenção (`saidas/semana10/exemplos_gemini.json`, incluindo par comparativo `D001` recém-chegado × `D001_VET` veterano no mesmo segmento), o consumo real medido com o briefing comportamental enriquecido foi de **545 tokens médios por chamada (~R$ 0,001088/chamada, ou R$ 1,07 para 981 tratados)**; o simulador financeiro adota teto conservador de 400 entrada + 180 saída (~R$ 0,002035/tratado, R$ 2,00 para 981 tratados) para absorver eventuais regenerações durante a revisão humana.
+
+## Escolha de stack (Streamlit + FastAPI vs. Marimo sugerido)
+
+O Guia de Projeto lista Marimo como ferramenta sugerida de prototipagem, sem restringir framework na rubrica. Adotamos **Streamlit + FastAPI** compartilhando o mesmo motor congelado (`app/motor.py`, verificado por hash SHA-256) por três razões operacionais: (1) interface limpa e imediatamente navegável por usuário não técnico (filas operacionais, ficha com TreeSHAP, briefing transparente e simulador de ROI), (2) separação limpa para consumo via API REST (`POST /v1/prever`, validação Pydantic, autenticação SHA-256 em nuvem e coleção `Vitaliza.postman_collection.json` parametrizada com `D001`, `{{base_url}}` e `{{api_key}}` vazia) e (3) empacotamento direto em contêiner (`deploy/Dockerfile`) pronto para execução privada em Cloud Run + IAP.
 
 ## Reprodução na raiz do projeto
 
@@ -43,8 +49,9 @@ Com o ambiente Python 3.13 ativo, instale as dependências de requirements.txt. 
 ```powershell
 python src/limpeza_qualidade_dados.py
 python src/preparar_app.py
-python -m streamlit run app/app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+python -m streamlit run app/app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true --browser.gatherUsageStats false --browser.serverAddress localhost
 ```
+*(Depois, abra **http://localhost:8501** no navegador.)*
 
 O preparo usa março e maio para treino e julho para validação. O alvo é estar sem acesso no final de 60 dias. O painel aplica XGBoost à carteira de setembro. Os arquivos privados ficam em dados/processados/ouro/app. Carregue apenas modelos gerados localmente. Os códigos são posições da carteira ordenada, válidos nesta versão.
 

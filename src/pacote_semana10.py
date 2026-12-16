@@ -37,14 +37,15 @@ def main():
                 'saidas/artefato2/base_completa/comparacao_temporal.csv',
                 'saidas/artefato2/base_completa/uplift_campanha_grupos.csv']
     arquivos += ['src/'+x+'.py' for x in ('limpeza_qualidade_dados metricas_semana5 consolidar_semana5 objetivo_onboarding '
-        'modelo_referencia_artefato2 avaliar_modelos comparar_xgboost preparar_app validacao_final uplift_campanha_artefato2 auditar_piloto amostra_ia').split()]
-    arquivos += ['saidas/semana10/'+x for x in ['cortes.csv','mapas.csv','diagnostico.csv','curva_pr.csv','erros_perfil.csv','erros_plano.csv','shap.csv','ablacao.csv','economia_cortes.csv']]
+        'modelo_referencia_artefato2 avaliar_modelos comparar_xgboost preparar_app validacao_final uplift_campanha_artefato2 auditar_piloto amostra_ia experimentos_aula5_8 gerar_artefatos_app_semana10 gerar_roi_semana10').split()]
+    arquivos += ['tests/test_api_local.py', 'tests/test_chaves.py', 'tests/test_gemini_guardrails.py']
+    arquivos += ['saidas/semana10/'+x for x in ['cortes.csv','mapas.csv','diagnostico.csv','curva_pr.csv','erros_perfil.csv','erros_plano.csv','shap.csv','ablacao.csv','economia_cortes.csv','validacao_extracao_ia.csv','validacao_post_prompt_calibrado.csv','escada_modelos_treino_teste.csv','odds_ratios_logistica.csv','regras_arvore_rasa.txt','ablacao_features_aula5.csv','ablacao_individual_aula5.csv','ic_a2_vs_a0.csv','mapas_parque_aula5.csv','shap_piloto_limpo.csv']]
     dados = demo()
     ev = json.loads((OUT/'evidencia.json').read_text(encoding='utf8'))
     with zipfile.ZipFile(OUT/'Vitaliza_Semana10.zip','w',zipfile.ZIP_DEFLATED) as z:
         for nome in arquivos:
             z.write(ROOT/nome,nome)
-        for nome in ['00_LEIA-ME.md','01_Conselho.pdf','01_Conselho.html','02_ROI.xlsx','03_Anexos.md','Vitaliza.postman_collection.json','exemplos_gemini.json','validacao.png']:
+        for nome in ['00_LEIA-ME.md','01_Conselho.pdf','01_Conselho.html','02_ROI.xlsx','03_Anexos.md','Vitaliza.postman_collection.json','exemplos_gemini.json','validacao.png','auditoria_aulas5_8.png','extracao_ia.png']:
             z.write(OUT/nome,nome)
         for nome,conteudo in dados.items():
             z.writestr((APP/nome).as_posix(),conteudo)
