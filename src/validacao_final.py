@@ -53,6 +53,7 @@ def main():
         casos.append([linha.name,linha.perfil,float(linha.score),float(linha.treinos_mes)])
     print(casos)
     (OUT/'evidencia.json').write_text(json.dumps(dict(receita=media,casos=casos,perfis=eleg.perfil.value_counts().to_dict()),ensure_ascii=False),encoding='utf8')
+    (OUT/'resumo_carteira_v1.json').write_text(json.dumps(dict(receita=media,perfis=eleg.perfil.value_counts().to_dict()),ensure_ascii=False),encoding='utf8')
     # Congelar o ajuste de março antes de calibrar em maio.
     ref=candidatos()['XGBoost'].fit(marco[COMPLETO],marco.y)
     cal=maio[piloto(maio)]

@@ -1,0 +1,5 @@
+fonte,n_amostra,positivos_humano,acerto_regra,acerto_ia,ia_fp,ia_fn,custo_medio_item_brl,custo_14753_ativos_brl,custo_volume_total_brl,volume_total_base
+entrada,12,2,0.9166666666666666,1.0,0,0,5.7e-05,0.84,3.31,58462
+mapa,12,11,0.9166666666666666,0.9166666666666666,1,0,0.001552,22.9,20.25,13047
+post,12,2,0.8333333333333334,0.16666666666666666,10,0,6e-05,0.89,7.16,119187
+suporte,12,2,0.9166666666666666,1.0,0,0,5.9e-05,0.87,0.26,4422

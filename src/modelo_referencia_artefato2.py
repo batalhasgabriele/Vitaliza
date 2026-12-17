@@ -38,7 +38,7 @@ USO = ["mensal", "tempo_casa_meses", "anual_vence_60d", "treinos_mes", "regulari
 COMPLETO = USO + ["renovacao_desligada", "desligada_e_vence_60d"]
 
 
-def tabela(a, ev, at, onb, data):
+def tabela(a, ev, at, onb, data, *, calcular_desfecho=True):
     t = pd.Timestamp(data + " 23:59:59")
     b = cs.atributos(a, ev, at, onb, t)
     dias = (t.normalize() - b.inicio.dt.normalize()).dt.days
@@ -56,7 +56,7 @@ def tabela(a, ev, at, onb, data):
     ant = x[(d >= 30) & (d < 84)].groupby("user_id").size().reindex(b.index).fillna(0) * 30 / 54
     b["queda_uso"] = ((ant >= 1) & (u30 < ant / 2)).astype(int)
     b["pct_ar_livre"] = b.pct_ar_livre.fillna(0)
-    if data != ATUAL:
+    if calcular_desfecho and data != ATUAL:
         fim = t + pd.Timedelta(days=60)
         exp = ev[ev.evento.isin(["assinatura_expirada", "reembolso"]) & ev.data_hora_br.gt(t) & ev.data_hora_br.le(fim)].user_id.unique()
         b["y"] = (~estado_no_corte(a, ev, fim).ativa.reindex(b.index)).astype(int)

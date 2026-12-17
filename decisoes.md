@@ -42,6 +42,8 @@ Como o projeto é desenvolvido de forma concorrente por **5 integrantes e múlti
 | **030** | Teste de prevenção e retorno incremental | 13/12/2026 | Codex a pedido de Igor | `dev` | Proposta | [ADR 030](decisoes/030-piloto-retencao.md) |
 | **031** | Ficha integrada e API local de inferência | 13/12/2026 | Codex a pedido de Igor | `dev` | Local | [ADR 031](decisoes/031-api-local.md) |
 | **032** | Validação por perfil, custos e demonstração privada | 14/12/2026 | Codex a pedido de Igor | `dev` | Local | [ADR 032](decisoes/032-validacao-e-demonstracao.md) |
+| **033** | Fonte única v1, validação do piloto e pacote da Semana 10 | 17/12/2026 | Codex a pedido de Igor | `dev` | Local, estratégia sob revisão do grupo | [ADR 033](decisoes/033-fechamento-semana10-v1.md) |
+| **034** | Narrativa executiva e demonstração do Gemini | 17/12/2026 | Codex a pedido de Igor | `dev` | Implementada localmente | [ADR 034](decisoes/034-narrativa-conselho-e-demo-gemini.md) |
 
 ---
 

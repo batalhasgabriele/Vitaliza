@@ -1,10 +1,14 @@
-# Vitaliza — Retenção
+# Vitaliza · Retenção preditiva
 
-[Semana 10 · Decisão e validação](notebooks/18_semana10.ipynb) · [Plano de teste](decisoes/030-piloto-retencao.md) · Entrega local em `saidas/semana10/`.
+## Semana 10 · Case v1
 
-**Semana 10** · [Simulador local de retenção e instruções de execução](notebooks/17_app_local.md)
+[Plano de entrega e revisão do grupo](docs/plano_entrega_semana10.md) · [Notebook de decisão](notebooks/18_semana10.ipynb) · [Aplicativo e API](notebooks/17_app_local.md) · [Como reproduzir](notebooks/21_fechamento_semana10_v1.md) · [ADR 033](decisoes/033-fechamento-semana10-v1.md)
 
-## Entrega atual (ADR 020 + ADR 025 + ADR 027)
+Na máquina de preparação, abra `saidas/semana10/ENTREGA/01_Conselho.html`. No slide 5, compare o saldo com um, dois e três meses de retenção adicional. A pasta reúne o PDF, a planilha editável, os anexos e o ZIP com demonstração, sem a carteira de origem. O pacote não é publicado pelos scripts.
+
+Para executar no seu computador sem a base, extraia o ZIP e siga `00_LEIA-ME.md`. Para rever as contas no repositório, execute o notebook 18 com os agregados. Não use as projeções dos rascunhos anteriores para esta entrega.
+
+## Semana 5 · Histórico (ADR 020 + ADR 025 + ADR 027)
 - **Documento principal único (comece por aqui):** [Resolução mestre — leitura consolidada do case](saidas/resolucao_case_vitaliza_semana5.md) *(Assinantes → EDA 84d → Segmentação → Personas → Risco Maio × Julho & Planos → Ações e Limitações)*.
 - **Artefatos executivos (linguagem de negócio):**
   - [Relatório executivo PDF — 6 páginas](saidas/semana5_consolidada/relatorio_executivo.pdf) · [HTML](saidas/semana5_consolidada/relatorio_executivo.html) · [Markdown](saidas/customer_segmentation_report_semana5.md)

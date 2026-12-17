@@ -8,6 +8,9 @@ do Gemini 3.1 Flash-Lite, com 100% de fórmulas abertas em Excel.
 from __future__ import annotations
 
 import json
+import hashlib
+from copy import copy
+import textwrap
 import sys
 from pathlib import Path
 
@@ -49,8 +52,8 @@ BORDA_TOTAL = Border(
 
 FMT_INT = "#,##0"
 FMT_DEC2 = "#,##0.00"
-FMT_BRL = 'R$ #,##0.00;-R$ #,##0.00;"R$ 0,00"'
-FMT_BRL6 = 'R$ #,##0.000000'
+FMT_BRL = '"R$" #,##0.00;[Red]-"R$" #,##0.00;"R$ 0,00"'
+FMT_BRL6 = '"R$" #,##0.000000'
 FMT_PCT1 = "0.0%"
 FMT_PCT2 = "0.00%"
 
@@ -71,11 +74,17 @@ def coletar_dados_base() -> dict:
     desl = cart[cart.renovacao_desligada == 1]
 
     ab = pd.read_csv(ROOT / "saidas/artefato2/base_completa/uplift_campanha_grupos.csv")
-    rob = pd.read_csv(ROOT / "saidas/artefato2/base_completa/uplift_robustez.csv")
+    rob = pd.read_csv(ROOT / "saidas/semana10/uplift_xgb.csv")
     cortes = pd.read_csv(ROOT / "saidas/semana10/cortes.csv")
     econ = pd.read_csv(ROOT / "saidas/semana10/economia_cortes.csv")
     gem = json.loads((ROOT / "saidas/semana10/exemplos_gemini.json").read_text(encoding="utf8"))
     ext_ia = pd.read_csv(ROOT / "saidas/semana10/validacao_extracao_ia.csv").set_index("fonte")
+
+    assert hashlib.sha256((ROOT/"dados/processados/ouro/app/modelo.joblib").read_bytes()).hexdigest() == gem["modelo_sha256"]
+    assert len(cart) == 14753 and len(ml20) == 1963 and len(ml) == 6104
+    assert len(setb) == len(cart) and abs(setb.treinos_mes.to_numpy() - cart.treinos_mes.to_numpy()).max() < 1e-6
+    assert cart.index.tolist() == [f"V{i:05}" for i in range(1, len(cart) + 1)]
+    assert abs(ml20.receita.mean()-4.2-econ.loc[econ.corte.eq(.2), "margem_mensal"].item()) < .00001
 
     def pegar_ab(desf, grp, braco, col):
         return float(ab[(ab.desfecho == desf) & (ab.grupo == grp) & (ab.braco == braco)][col].iloc[0])
@@ -88,6 +97,8 @@ def coletar_dados_base() -> dict:
     corte20 = cortes[cortes.corte == 0.20].iloc[0]
 
     return {
+        "n_web": int(ml20.loja.eq(0).sum()),
+        "receita_web": float(ml20.loc[ml20.loja.eq(0), "receita"].mean()),
         "n_ativos": len(cart),
         "n_mensal_ligada": len(ml),
         "n_fila_20": len(ml20),
@@ -102,15 +113,15 @@ def coletar_dados_base() -> dict:
         "rec_media_carteira": float(cart.receita.mean()),
         "precisao_20_jul": float(corte20.precisao),
         "recall_20_jul": float(corte20.recall),
-        "des_pess": abs(pegar_ab("perdeu_acesso", "Mensal, renovação ligada", "desafio", "ic95_sup")) / 100.0,
-        "des_real": abs(pegar_ab("perdeu_acesso", "Mensal, renovação ligada", "desafio", "dif_pp")) / 100.0,
-        "des_otim": abs(pegar_ab("perdeu_acesso", "Mensal, renovação ligada", "desafio", "ic95_inf")) / 100.0,
-        "cup_todos": abs(pegar_ab("perdeu_acesso", "Mensal, renovação ligada", "cupom", "dif_pp")) / 100.0,
-        "des_20": abs(float(rob[(rob.recorte == "Mensal ligada, 0,20 ou mais") & (rob.braco == "desafio")]["dif_pp"].iloc[0])) / 100.0,
-        "cup_20": abs(float(rob[(rob.recorte == "Mensal ligada, 0,20 ou mais") & (rob.braco == "cupom")]["dif_pp"].iloc[0])) / 100.0,
+        "des_pess": -(pegar_ab("perdeu_acesso", "Mensal, renovação ligada", "desafio", "ic95_sup")) / 100.0,
+        "des_real": -(pegar_ab("perdeu_acesso", "Mensal, renovação ligada", "desafio", "dif_pp")) / 100.0,
+        "des_otim": -(pegar_ab("perdeu_acesso", "Mensal, renovação ligada", "desafio", "ic95_inf")) / 100.0,
+        "cup_todos": -(pegar_ab("perdeu_acesso", "Mensal, renovação ligada", "cupom", "dif_pp")) / 100.0,
+        "des_20": -(float(rob[(rob.recorte == "Mensal ligada, 0,20 ou mais") & (rob.braco == "desafio")]["dif_pp"].iloc[0])) / 100.0,
+        "cup_20": -(float(rob[(rob.recorte == "Mensal ligada, 0,20 ou mais") & (rob.braco == "cupom")]["dif_pp"].iloc[0])) / 100.0,
         "sd_rebote": sd_fora_media,
-        "prompt_real": round(prompt_real, 1),
-        "output_real": round(output_real, 1),
+        "prompt_real": prompt_real,
+        "output_real": output_real,
         "custo_mapa_item": float(ext_ia.loc["mapa", "custo_medio_item_brl"]),
         "n_mapas_set": int(ext_ia.loc["mapa", "volume_total_base"]),
         "cortes_df": cortes,
@@ -171,11 +182,11 @@ def construir_workbook(d: dict) -> openpyxl.Workbook:
     # =========================================================================
     ws_p = wb.active
     ws_p.title = "Premissas"
-    estilizar_titulo(ws_p, "A1", "VITALIZA · PREMISSAS DO ROI — 100% CASE v1 (14.753 PAGANTES EM 30/09/2026)", 4)
+    estilizar_titulo(ws_p, "A1", "VITALIZA · PREMISSAS DO ROI — CASE v1 (14.753 PAGANTES EM 30/09/2026)", 4)
     estilizar_subtitulo(
         ws_p, 2,
         "Azul = dado oficial do Case v1, medido na carteira pós-ADR 027 ou telemetria real do Gemini. "
-        "Laranja = premissa editável do grupo (alterar recalcula automaticamente todas as abas).",
+        "Laranja indica uma hipótese editável. Os valores estimados não são resultados de campanha.",
         4,
     )
     estilizar_cabecalho_tabela(ws_p, 4, ["Item", "Valor", "Tipo", "Fonte / Rastreabilidade"])
@@ -186,10 +197,10 @@ def construir_workbook(d: dict) -> openpyxl.Workbook:
         ("Assinantes pagantes ativos em 30/09/2026", d["n_ativos"], FMT_INT, "Oficial/Medido", "Enunciado Case v1 / carteira.parquet"),
         ("Mensalistas com renovação ligada em 30/09", d["n_mensal_ligada"], FMT_INT, "Oficial/Medido", "carteira.parquet (pós-ADR 027)"),
         ("Fila do Piloto: mensais ligados com score XGBoost ≥ 20%", d["n_fila_20"], FMT_INT, "Oficial/Medido", "cortes.csv / Notebook 18 (Bloco 2)"),
-        ("Sleeping Dogs: anuais ligados em Hábito Fraco (não contatar)", d["n_sleeping_dogs"], FMT_INT, "Oficial/Medido", "carteira.parquet (pós-ADR 027)"),
-        ("Assinantes com renovação já desligada (Recuperação)", d["n_renovacao_desligada"], FMT_INT, "Oficial/Medido", "carteira.parquet (705 vencem em 60d)"),
-        ("Participação de canais de loja (App Store + Google Play)", d["pct_loja"], FMT_PCT2, "Oficial/Medido", "carteira.parquet (ponto cego do Caminho A)"),
-        ("Participação de canais próprios web (Cartão + Pix)", d["pct_web"], FMT_PCT2, "Oficial/Medido", "carteira.parquet (único alcance do Caminho A)"),
+        ("Hábito Fraco · anuais com renovação ligada", d["n_sleeping_dogs"], FMT_INT, "Oficial/Medido", "carteira.parquet (pós-ADR 027)"),
+        ("Assinantes com renovação já desligada (Recuperação)", d["n_renovacao_desligada"], FMT_INT, "Oficial/Medido", "carteira.parquet · sem push de prevenção"),
+        ("Participação de canais de loja (App Store + Google Play)", d["pct_loja"], FMT_PCT2, "Oficial/Medido", "carteira.parquet · participação nos pagamentos"),
+        ("Participação de canais próprios web (Cartão + Pix)", d["pct_web"], FMT_PCT2, "Oficial/Medido", "carteira.parquet · mix da carteira completa"),
         ("Receita líquida média/mês — fila Piloto (score ≥ 20%)", d["rec_fila_20"], FMT_BRL, "Oficial/Medido", "evidencia.json (pós-taxas de loja/web)"),
         ("Receita líquida média/mês — todos os mensalistas ligados", d["rec_mensal_ligada"], FMT_BRL, "Oficial/Medido", "carteira.parquet (pós-taxas de loja/web)"),
         ("Receita líquida equivalente/mês — anual Sleeping Dog", d["rec_sleeping_dog"], FMT_BRL, "Oficial/Medido", "carteira.parquet (pós-taxas de loja/web)"),
@@ -211,38 +222,39 @@ def construir_workbook(d: dict) -> openpyxl.Workbook:
         ("Efeito desafio (mensais ligados) — limite inferior IC 95%", d["des_pess"], FMT_PCT2, "Oficial/Medido", "uplift_campanha_grupos.csv (p_Holm = 0,0079)"),
         ("Efeito desafio (mensais ligados) — estimativa central", d["des_real"], FMT_PCT2, "Oficial/Medido", "uplift_campanha_grupos.csv (exploratório 51d)"),
         ("Efeito desafio (mensais ligados) — limite superior IC 95%", d["des_otim"], FMT_PCT2, "Oficial/Medido", "uplift_campanha_grupos.csv"),
-        ("Efeito cupom (mensais ligados) — estimativa central", d["cup_todos"], FMT_PCT2, "Oficial/Medido", "uplift_campanha_grupos.csv (custo real não cobrado)"),
-        ("Efeito desafio no recorte score ≥ 20% (exploratório)", d["des_20"], FMT_PCT2, "Oficial/Medido", "uplift_robustez.csv (p = 0,0089)"),
-        ("Efeito cupom no recorte score ≥ 20% (exploratório)", d["cup_20"], FMT_PCT2, "Oficial/Medido", "uplift_robustez.csv (p = 0,0002)"),
-        ("Efeito rebote nos Sleeping Dogs (renovações desligadas a mais)", d["sd_rebote"], FMT_PCT2, "Oficial/Medido", "uplift_campanha_grupos.csv (média 3 ações, p_Holm=0)"),
+        ("Efeito cupom (mensais ligados) — estimativa central", d["cup_todos"], FMT_PCT2, "Oficial/Medido", "uplift_campanha_grupos.csv (sem atribuir resgates)"),
+        ("Efeito desafio no recorte score ≥ 20% (exploratório)", d["des_20"], FMT_PCT2, "Oficial/Medido", "uplift_xgb.csv · 54/438 vs. 83/430"),
+        ("Efeito cupom no recorte score ≥ 20% (exploratório)", d["cup_20"], FMT_PCT2, "Oficial/Medido", "uplift_xgb.csv · 46/429 vs. 83/430"),
+        ("Anuais pouco ativos · excesso em saída OU desligamento", d["sd_rebote"], FMT_PCT2, "Oficial/Medido", "uplift_campanha_grupos.csv (média simples das três ações)"),
         ("SECAO", "D. Custos Reais de IA Generativa (Gemini 3.1 Flash-Lite) e Operação"),
         ("Preço Gemini 3.1 Flash-Lite — entrada (US$ / 1M tokens)", 0.25, FMT_DEC2, "Oficial/Medido", "Tabela oficial Google AI (app/gemini.py)"),
         ("Preço Gemini 3.1 Flash-Lite — saída (US$ / 1M tokens)", 1.50, FMT_DEC2, "Oficial/Medido", "Tabela oficial Google AI (app/gemini.py)"),
-        ("Câmbio de referência (R$ por US$)", 5.50, FMT_DEC2, "Premissa Grupo", "Premissa de câmbio do grupo (alinhada ao app)"),
+        ("Câmbio de referência (R$ por US$)", 5.50, FMT_DEC2, "Hipótese", "Hipótese de câmbio (alinhada ao app)"),
         ("Tokens médios de entrada — medidos no app (exemplos_gemini.json)", d["prompt_real"], FMT_DEC2, "Oficial/Medido", "Medição real D001/D001_VET/D004/D006 (Etapa 3B)"),
         ("Tokens médios de saída — medidos no app (exemplos_gemini.json)", d["output_real"], FMT_DEC2, "Oficial/Medido", "Medição real D001/D001_VET/D004/D006 (Etapa 3B)"),
-        ("Teto conservador de entrada (simulador/regenerações)", 400, FMT_INT, "Premissa Grupo", "ADR 030 / Notebook 18 (folga p/ revisão)"),
-        ("Teto conservador de saída (simulador/regenerações)", 180, FMT_INT, "Premissa Grupo", "ADR 030 / Notebook 18 (folga p/ revisão)"),
+        ("Provisão de tokens de entrada (por tratado)", 520, FMT_INT, "Hipótese", "ADR 033 · provisão financeira por chamada"),
+        ("Provisão de tokens de saída (por tratado)", 160, FMT_INT, "Hipótese", "ADR 033 · provisão financeira por chamada"),
         ("Custo unitário Gemini Vision em heatmaps (descartado — Etapa 1)", d["custo_mapa_item"], FMT_BRL6, "Oficial/Medido", "validacao_extracao_ia.csv (pixels empatam a R$ 0)"),
         ("Volume de heatmaps em 30/09 (custo evitado por usar pixels)", d["n_mapas_set"], FMT_INT, "Oficial/Medido", "heatmaps_2026-09-30.zip"),
-        ("Horas de operação e revisão humana no Piloto (Onda 1)", 20, FMT_INT, "Premissa Grupo", "ADR 030 (8h operação + 12h revisão humana)"),
-        ("Custo hora de operação/revisão (R$/hora)", 60.00, FMT_BRL, "Premissa Grupo", "ADR 030 / Notebook 18"),
-        ("Infraestrutura incremental no Piloto local (R$)", 0.00, FMT_BRL, "Premissa Grupo", "ADR 032 (execução local; editar p/ simular nuvem)"),
-        ("Infraestrutura mensal em nuvem na Escala (Cloud Run + Secret Mgr)", 350.00, FMT_BRL, "Premissa Grupo", "Premissa do grupo p/ fase de escala privada"),
+        ("Horas de operação e revisão humana no Piloto (Onda 1)", 20, FMT_INT, "Hipótese", "ADR 030 (8h operação + 12h revisão humana)"),
+        ("Custo hora de operação/revisão (R$/hora)", 60.00, FMT_BRL, "Hipótese", "ADR 030 / Notebook 18"),
+        ("Infraestrutura incremental no Piloto local (R$)", 0.00, FMT_BRL, "Hipótese", "ADR 032 (execução local; editar p/ simular nuvem)"),
+        ("Infraestrutura mensal em nuvem na Escala (Cloud Run + Secret Mgr)", 350.00, FMT_BRL, "Hipótese", "Cenário ilustrativo p/ fase de escala privada"),
         ("SECAO", "E. Premissas de Desenho do Piloto, Escala e Caminho A (Editáveis)"),
-        ("Fração em grupo controle no Piloto (Onda 1 — A/B 50/50)", 0.50, FMT_PCT1, "Premissa Grupo", "ADR 030 (maximiza poder estatístico do teste)"),
-        ("Ganho hipotético realista no Piloto (p.p.)", 0.02, FMT_PCT2, "Premissa Grupo", "ADR 030 (conservador: metade do efeito de agosto)"),
-        ("Meses adicionais de permanência no Piloto (horizonte base)", 3, FMT_INT, "Premissa Grupo", "ADR 030 / Notebook 18 (sensibilidade 1 a 6 meses)"),
-        ("Fração em grupo controle na Escala (ondas recorrentes)", 0.20, FMT_PCT1, "Premissa Grupo", "Insumo Lorena (controle contínuo p/ medir uplift)"),
-        ("Ondas por ano na Escala (1 a cada 2 meses)", 6, FMT_INT, "Premissa Grupo", "Insumo Lorena (alinhado ao horizonte D+60)"),
-        ("Decaimento do efeito incremental a cada nova onda", 0.20, FMT_PCT1, "Premissa Grupo", "Insumo Lorena (fadiga conservadora entre ondas)"),
-        ("Churn mensal médio dos clientes retidos (sobrevivência 12m)", 0.10, FMT_PCT1, "Premissa Grupo", "Insumo Lorena (acima dos ~6,6% da base)"),
-        ("Horizonte de margem na Escala (meses)", 12, FMT_INT, "Premissa Grupo", "Insumo Lorena (visão anualizada pós-validação)"),
-        ("Horas de revisão/operação por onda na Escala", 16, FMT_INT, "Premissa Grupo", "Premissa do grupo (processo maduro pós-piloto)"),
-        ("Taxa média de recuperação reativa do Caminho A na web", 0.20, FMT_PCT1, "Premissa Grupo", "Premissa do grupo (ponto médio 15%–25%, só 29,8% web)"),
-        ("Taxa mensal equivalente de saída nos mensais ligados (julho)", round(1.0 - (1.0 - 612.0 / 5509.0) ** 0.5, 6), FMT_PCT2, "Oficial/Medido", "Conversão mensal de 612/5.509 (11,11% em 60d)"),
-        ("Custo mensal de operação/implantação do Caminho A (tela web)", 600.00, FMT_BRL, "Premissa Grupo", "Premissa do grupo (manutenção fluxo web + suporte)"),
-        ("Custo fixo antecipado adicional do Caminho B Pleno (12 meses)", 36000.00, FMT_BRL, "Premissa Grupo", "Premissa do grupo (plataforma/eng. antes da prova causal)"),
+        ("Fração em grupo controle no Piloto (Onda 1 — A/B 50/50)", 0.50, FMT_PCT1, "Hipótese", "ADR 030 (maximiza poder estatístico do teste)"),
+        ("Ganho incremental do piloto", 0.02, FMT_PCT2, "Hipótese", "ADR 030 (conservador: metade do efeito de agosto)"),
+        ("Meses adicionais de permanência no Piloto (horizonte base)", 3, FMT_INT, "Hipótese", "ADR 030 / Notebook 18 (sensibilidade 1 a 6 meses)"),
+        ("Fração em grupo controle na Escala (ondas recorrentes)", 0.20, FMT_PCT1, "Hipótese", "Cenário de escala (controle contínuo p/ medir uplift)"),
+        ("Ondas por ano na Escala (1 a cada 2 meses)", 6, FMT_INT, "Hipótese", "Cenário de escala (alinhado ao horizonte D+60)"),
+        ("Decaimento do efeito incremental a cada nova onda", 0.20, FMT_PCT1, "Hipótese", "Cenário de escala (fadiga conservadora entre ondas)"),
+        ("Churn mensal médio dos clientes retidos (sobrevivência 12m)", 0.10, FMT_PCT1, "Hipótese", "Cenário de escala (acima dos ~6,6% da base)"),
+        ("Horizonte de margem na Escala (meses)", 12, FMT_INT, "Hipótese", "Cenário de escala (visão anualizada pós-validação)"),
+        ("Horas de revisão/operação por onda na Escala", 16, FMT_INT, "Hipótese", "Cenário ilustrativo (processo maduro pós-piloto)"),
+        ("Análise de A · mensalistas web na fila de 20%", d["n_web"], FMT_INT, "Oficial/Medido", "carteira.parquet · subconjunto da fila"),
+        ("Receita líquida mensal da fila web", d["receita_web"], FMT_BRL, "Oficial/Medido", "Pós-taxas de cartão e Pix"),
+        ("A · operação da tela de cancelamento por onda", 600, FMT_BRL, "Hipótese", "Hipótese ilustrativa para uma onda, sem cotação"),
+        ("A · cupons resgatados integralmente", 10, FMT_INT, "Hipótese", "Exemplo para comparar exposição e ponto de equilíbrio"),
+        ("A · fração de resgates que evita uma saída", .50, FMT_PCT1, "Hipótese", "Hipótese sem medição. Testar com controle na web."),
     ]
 
     ref = {}
@@ -258,7 +270,7 @@ def construir_workbook(d: dict) -> openpyxl.Workbook:
         ws_p.cell(r, 3, tipo)
         ws_p.cell(r, 4, fonte)
         c_val.number_format = fmt
-        is_edit = tipo == "Premissa Grupo"
+        is_edit = tipo == "Hipótese"
         for col in range(1, 5):
             cel = ws_p.cell(r, col)
             cel.border = BORDA_FINA
@@ -287,28 +299,28 @@ def construir_workbook(d: dict) -> openpyxl.Workbook:
         5,
     )
 
-    estilizar_secao(ws_pil, 4, "1. Resultado Financeiro da Onda 1 em 3 Cenários (Pessimista / Realista / Otimista)", 5)
-    estilizar_cabecalho_tabela(ws_pil, 5, ["Indicador", "Pessimista (0 p.p.)", "Realista (+2,0 p.p.)", "Otimista (+4,05 p.p.)", "Fórmula / Premissa"])
+    estilizar_secao(ws_pil, 4, "1. Resultado do piloto em três cenários", 5)
+    estilizar_cabecalho_tabela(ws_pil, 5, ["Indicador", "Sem efeito", "Hipótese central", "Referência de agosto", "Fórmula / Premissa"])
 
     pil_rows = [
         ("Fila elegível no corte 20% (set/2026)", f"={P('Fila do Piloto: mensais ligados com score XGBoost ≥ 20%')}", FMT_INT, "Mensais com renovação ligada e score ≥ 20%"),
-        ("Clientes tratados com push + GenAI", f"=INT(B6*(1-{P('Fração em grupo controle no Piloto (Onda 1 — A/B 50/50)')}))", FMT_INT, "50% sorteados para receber 1 push personalizado"),
+        ("Tratados com um push personalizado", f"=INT(B6*(1-{P('Fração em grupo controle no Piloto (Onda 1 — A/B 50/50)')}))", FMT_INT, "50% sorteados para receber 1 push personalizado"),
         ("Clientes em grupo controle (sem contato)", "=B6-B7", FMT_INT, "50% sem mensagem para medir uplift causal em D+60"),
-        ("Ganho hipotético de retenção (p.p.)", [0.0, f"={P('Ganho hipotético realista no Piloto (p.p.)')}", f"={P('Efeito desafio (mensais ligados) — estimativa central')}"], FMT_PCT2, "0 p.p. | +2,0 p.p. (conservador) | +4,05 p.p. (agosto)"),
-        ("Cancelamentos evitados (clientes retidos)", "=B7*B9", FMT_DEC2, "Tratados × ganho incremental (nunca 100%!)"),
-        ("Margem mensal líquida por assinante (pós-taxas e R$ 4,20)", f"={P('Receita líquida média/mês — fila Piloto (score ≥ 20%)')}-{P('Custo de servir por assinante ativo/mês')}", FMT_BRL, "R$ 35,77 − R$ 4,20 = R$ 31,57/mês"),
+        ("Ganho incremental na taxa de retenção", [0.0, f"={P('Ganho incremental do piloto')}", f"={P('Efeito desafio (mensais ligados) — estimativa central')}"], FMT_PCT2, "0 p.p. | +2,0 p.p. (hipótese) | +4,05 p.p. (agosto)"),
+        ("Cancelamentos evitados (clientes retidos)", "=B7*B9", FMT_DEC2, "Valor esperado em relação ao controle."),
+        ("Margem mensal líquida por assinante (pós-taxas e R$ 4,20)", f"={P('Receita líquida média/mês — fila Piloto (score ≥ 20%)')}-{P('Custo de servir por assinante ativo/mês')}", FMT_BRL, "Receita líquida da fila menos serviço mensal"),
         ("Margem preservada no horizonte do piloto (3 meses)", f"=B10*B11*{P('Meses adicionais de permanência no Piloto (horizonte base)')}", FMT_BRL, "Retidos × margem mensal × meses adicionais"),
         ("Custo de canais (push sem desconto)", f"=B7*{P('Custo por push (limite: 1 por semana/assinante)')}", FMT_BRL, "Push = R$ 0,00 (máx. 1/semana)"),
-        ("Custo operacional e revisão humana (20h × R$ 60/h)", f"={P('Horas de operação e revisão humana no Piloto (Onda 1)')}*{P('Custo hora de operação/revisão (R$/hora)')}", FMT_BRL, "8h operação + 12h revisão (~44s/msg em 981 msgs)"),
-        ("Custo de IA — teto conservador Gemini (400 in / 180 out)", f"=B7*({P('Teto conservador de entrada (simulador/regenerações)')}*{P('Preço Gemini 3.1 Flash-Lite — entrada (US$ / 1M tokens)')}+{P('Teto conservador de saída (simulador/regenerações)')}*{P('Preço Gemini 3.1 Flash-Lite — saída (US$ / 1M tokens)')})/1000000*{P('Câmbio de referência (R$ por US$)')}", FMT_BRL, "Absorve regenerações durante curadoria humana"),
-        ("  [Informativo] Custo de IA real medido (496 in / 49 out)", f"=B7*({P('Tokens médios de entrada — medidos no app (exemplos_gemini.json)')}*{P('Preço Gemini 3.1 Flash-Lite — entrada (US$ / 1M tokens)')}+{P('Tokens médios de saída — medidos no app (exemplos_gemini.json)')}*{P('Preço Gemini 3.1 Flash-Lite — saída (US$ / 1M tokens)')})/1000000*{P('Câmbio de referência (R$ por US$)')}", FMT_BRL, "Medição real Etapa 3B: R$ 0,001088/chamada (~R$ 1,07)"),
+        ("Custo operacional e revisão humana", f"={P('Horas de operação e revisão humana no Piloto (Onda 1)')}*{P('Custo hora de operação/revisão (R$/hora)')}", FMT_BRL, "8h operação + 12h revisão (~44s/msg em 981 msgs)"),
+        ("Provisão de IA para os tratados", f"=B7*({P('Provisão de tokens de entrada (por tratado)')}*{P('Preço Gemini 3.1 Flash-Lite — entrada (US$ / 1M tokens)')}+{P('Provisão de tokens de saída (por tratado)')}*{P('Preço Gemini 3.1 Flash-Lite — saída (US$ / 1M tokens)')})/1000000*{P('Câmbio de referência (R$ por US$)')}", FMT_BRL, "Provisão. Recalcular com o consumo efetivo."),
+        ("  [Informativo] Custo de IA projetado (média das 4 chamadas)", f"=B7*({P('Tokens médios de entrada — medidos no app (exemplos_gemini.json)')}*{P('Preço Gemini 3.1 Flash-Lite — entrada (US$ / 1M tokens)')}+{P('Tokens médios de saída — medidos no app (exemplos_gemini.json)')}*{P('Preço Gemini 3.1 Flash-Lite — saída (US$ / 1M tokens)')})/1000000*{P('Câmbio de referência (R$ por US$)')}", FMT_BRL, "Projeção da média de exemplos_gemini.json"),
         ("Custo de infraestrutura incremental no piloto", f"={P('Infraestrutura incremental no Piloto local (R$)')}", FMT_BRL, "R$ 0 local (editável em Premissas p/ simular nuvem)"),
-        ("Custo total do Piloto (usando teto conservador de IA)", "=B13+B14+B15+B17", FMT_BRL, "Soma operação + teto IA + infra (exclui informativo)"),
+        ("Custo total do piloto com provisão de IA", "=B13+B14+B15+B17", FMT_BRL, "Soma operação + teto IA + infra (exclui informativo)"),
         ("Saldo líquido no período (Margem preservada − Custo)", "=B12-B18", FMT_BRL, "Reconcilia ao centavo com Notebook 18 (+R$ 656,46)"),
         ("ROI do Piloto ((Margem − Custo) ÷ Custo)", "=B19/B18", FMT_PCT1, "Retorno sobre o custo total da Onda 1"),
         ("Ganho mínimo de equilíbrio (break-even em p.p.)", f"=B18/(B7*B11*{P('Meses adicionais de permanência no Piloto (horizonte base)')})", FMT_PCT2, "Uplift mínimo para empatar o investimento (+1,29 p.p.)"),
-        ("Payback estimado (meses de margem dos retidos)", "=IF(B10>0,B18/(B10*B11),0)", FMT_DEC2, "Meses de permanência necessários p/ pagar o piloto"),
-        ("% do orçamento mensal global de CRM (R$ 40.000/mês)", f"=B18/{P('Orçamento global mensal de CRM + descontos + IA')}", FMT_PCT2, "Baixíssima exposição financeira (~3,0% do teto mensal)"),
+        ("Payback estimado (meses de margem dos retidos)", "=IF(B10>0,B18/(B10*B11),\"Sem retorno\")", FMT_DEC2, "Meses de permanência necessários p/ pagar o piloto"),
+        ("% do orçamento mensal global de CRM (R$ 40.000/mês)", f"=B18/{P('Orçamento global mensal de CRM + descontos + IA')}", FMT_PCT2, "Proporção do teto antes de outras campanhas"),
     ]
 
     for idx, (label, formula, fmt, nota) in enumerate(pil_rows, start=6):
@@ -337,8 +349,8 @@ def construir_workbook(d: dict) -> openpyxl.Workbook:
             elif idx % 2 == 1:
                 c.fill = PatternFill("solid", fgColor=COR_CINZA)
 
-    # Tabela 2: Sensibilidade de permanência adicional (1 a 6 meses) no cenário realista (+2 p.p.)
-    estilizar_secao(ws_pil, 25, "2. Análise de Sensibilidade — Meses Adicionais de Permanência (Cenário Realista +2,0 p.p.)", 5)
+    # Tabela 2: Sensibilidade de permanência adicional (1 a 6 meses) no cenário de referência (+2 p.p.)
+    estilizar_secao(ws_pil, 25, "2. Análise de Sensibilidade — Meses Adicionais de Permanência (hipótese central)", 5)
     estilizar_cabecalho_tabela(ws_pil, 26, ["Permanência adicional", "Margem preservada", "Custo total piloto", "Saldo líquido", "ROI (%)"])
     for i, m in enumerate([1, 2, 3, 4, 6], start=27):
         ws_pil.cell(i, 1, m).number_format = '0" mês(es)"'
@@ -359,9 +371,9 @@ def construir_workbook(d: dict) -> openpyxl.Workbook:
     estilizar_cabecalho_tabela(ws_pil, 34, ["Métrica experimental", "Valor", "Interpretação para o Conselho", "", ""])
     ws_pil.merge_cells("C34:E34")
     mde_rows = [
-        ("Taxa de referência de perda na fila (precisão jul)", f"={P('Precisão histórica do XGBoost no corte 20% (julho)')}", FMT_PCT2, "Referência histórica de perda de acesso em 60d no corte 20%"),
-        ("Efeito mínimo detectável (MDE · α=5%, poder=80%)", "=2.8*SQRT(B35*(1-B35)*(1/$C$7+1/$C$8))", FMT_PCT2, "Uma onda sozinha (981 vs. 982) só detecta efeitos ≥ 4,81 p.p. com 80% de poder"),
-        ("Regra de decisão (Go / No-Go)", "2ª onda se inconclusivo", "@", "Só escalar se limite inferior do IC 95% > equilíbrio e sem alta de desligamentos/descadastros"),
+        ("Taxa de perda na fila em julho", f"={P('Precisão histórica do XGBoost no corte 20% (julho)')}", FMT_PCT2, "Referência histórica de perda de acesso em 60d no corte 20%"),
+        ("Efeito mínimo detectável (MDE · α=5%, poder=80%)", "=2.8*SQRT(B35*(1-B35)*(1/$C$7+1/$C$8))", FMT_PCT2, "Referência no desenho inicial de 981 contra 982. O valor recalcula com a divisão."),
+        ("Regra de decisão", "2ª onda se inconclusivo", "@", "Só escalar se limite inferior do IC 95% > equilíbrio e sem alta de desligamentos/descadastros"),
     ]
     for i, (lbl, fml, fmt, desc) in enumerate(mde_rows, start=35):
         ws_pil.cell(i, 1, lbl)
@@ -376,17 +388,17 @@ def construir_workbook(d: dict) -> openpyxl.Workbook:
             c.alignment = Alignment(horizontal="right" if col == 2 else "left", vertical="center", wrap_text=True)
 
     # Tabela 4: Economia por Corte de Risco (10% a 40%)
-    estilizar_secao(ws_pil, 39, "4. Trade-off por Corte de Score (Fila de Setembro · Revisão Humana · Saldo a +2,0 p.p.)", 5)
-    estilizar_cabecalho_tabela(ws_pil, 40, ["Corte de score", "Tratados (50% fila)", "Seg./msg (em 12h)", "Equilíbrio (p.p.)", "Saldo a +2,0 p.p."])
+    estilizar_secao(ws_pil, 39, "4. Trade-off por Corte de Score (Fila de Setembro · Revisão Humana · Saldo central)", 5)
+    estilizar_cabecalho_tabela(ws_pil, 40, ["Corte de score", "Tratados", "Seg./msg (em 12h)", "Equilíbrio (p.p.)", "Saldo central"])
     econ_df = d["econ_df"].sort_values("corte")
     for idx_e, row_e in enumerate(econ_df.itertuples(), start=41):
         ws_pil.cell(idx_e, 1, float(row_e.corte)).number_format = FMT_PCT1
-        ws_pil.cell(idx_e, 2, int(row_e.tratados)).number_format = FMT_INT
-        ws_pil.cell(idx_e, 3, f"=12*3600/B{idx_e}").number_format = '0" s"'
-        custo_f = f"({P('Horas de operação e revisão humana no Piloto (Onda 1)')}*{P('Custo hora de operação/revisão (R$/hora)')}+{P('Infraestrutura incremental no Piloto local (R$)')}+B{idx_e}*({P('Teto conservador de entrada (simulador/regenerações)')}*{P('Preço Gemini 3.1 Flash-Lite — entrada (US$ / 1M tokens)')}+{P('Teto conservador de saída (simulador/regenerações)')}*{P('Preço Gemini 3.1 Flash-Lite — saída (US$ / 1M tokens)')})/1000000*{P('Câmbio de referência (R$ por US$)')})"
+        ws_pil.cell(idx_e, 2, f"=INT({int(d['cortes_df'].loc[d['cortes_df'].corte.eq(row_e.corte), 'fila_setembro'].item())}*(1-{P('Fração em grupo controle no Piloto (Onda 1 — A/B 50/50)')}))").number_format = FMT_INT
+        ws_pil.cell(idx_e, 3, f"=MAX(0,{P('Horas de operação e revisão humana no Piloto (Onda 1)')}-8)*3600/B{idx_e}").number_format = '0" s"'
+        custo_f = f"({P('Horas de operação e revisão humana no Piloto (Onda 1)')}*{P('Custo hora de operação/revisão (R$/hora)')}+{P('Infraestrutura incremental no Piloto local (R$)')}+B{idx_e}*({P('Provisão de tokens de entrada (por tratado)')}*{P('Preço Gemini 3.1 Flash-Lite — entrada (US$ / 1M tokens)')}+{P('Provisão de tokens de saída (por tratado)')}*{P('Preço Gemini 3.1 Flash-Lite — saída (US$ / 1M tokens)')})/1000000*{P('Câmbio de referência (R$ por US$)')})"
         marg_linha = float(row_e.margem_mensal)
         ws_pil.cell(idx_e, 4, f"={custo_f}/(B{idx_e}*{marg_linha:.6f}*{P('Meses adicionais de permanência no Piloto (horizonte base)')})").number_format = FMT_PCT2
-        ws_pil.cell(idx_e, 5, f"=B{idx_e}*{P('Ganho hipotético realista no Piloto (p.p.)')}*{marg_linha:.6f}*{P('Meses adicionais de permanência no Piloto (horizonte base)')}-{custo_f}").number_format = FMT_BRL
+        ws_pil.cell(idx_e, 5, f"=B{idx_e}*{P('Ganho incremental do piloto')}*{marg_linha:.6f}*{P('Meses adicionais de permanência no Piloto (horizonte base)')}-{custo_f}").number_format = FMT_BRL
         is_20 = abs(float(row_e.corte) - 0.20) < 1e-6
         for col in range(1, 6):
             c = ws_pil.cell(idx_e, col)
@@ -399,228 +411,163 @@ def construir_workbook(d: dict) -> openpyxl.Workbook:
     ajustar_larguras(ws_pil, {1: 46, 2: 20, 3: 20, 4: 20, 5: 44})
 
     # =========================================================================
-    # ABA 3: Acao_x_Publico_e_Escala (Estrutura Lorena + XGBoost + Gemini real)
-    # =========================================================================
-    ws_ae = wb.create_sheet("Acao_x_Publico_e_Escala")
-    estilizar_titulo(ws_ae, "A1", "FASE 2 · AÇÃO × PÚBLICO, SLEEPING DOGS E PROJEÇÃO DE ESCALA (12 MESES · CASE v1)", 8)
-    estilizar_subtitulo(
-        ws_ae, 2,
-        "Aproveita a estrutura analítica de Ação × Público e Sleeping Dogs (insumo Lorena), atualizada para XGBoost (1.963 na fila ≥ 20%), "
-        "segmentação pós-ADR 027 (846 Sleeping Dogs), custos reais do Gemini 3.1 Flash-Lite e teto de R$ 40.000/mês do Case v1.",
-        8,
-    )
+    # Toda a comparação A/B usa uma onda e o mesmo horizonte de margem.
+    ws_pil["A1"] = "VITALIZA   /   Custo, retorno e decisão do piloto"
+    ws_pil["A2"] = "Mensais com renovação ligada e score a partir de 20%. Para testar outros cenários, altere as células laranja em Premissas. Comece por B54 e B55."
+    ws_pil["E7"] = "Sorteados para receber um único convite."
+    ws_pil["E8"] = "Controle sem convite para medir retenção incremental."
+    ws_pil["E9"] = "A coluna D usa os 51 dias de agosto como referência exploratória."
+    ws_pil["E14"] = "O desenho inicial prevê 8 h de operação e 12 h de revisão."
+    ws_pil["A24"] = "Receita incremental após taxas, antes de servir"
+    ws_pil["E24"] = "Receita menos o custo de servir gera a margem da linha 12."
+    for col in "BCD":
+        ws_pil[col+"24"] = f"={col}10*Premissas!B13*Premissas!B55"
+        ws_pil[col+"24"].number_format = FMT_BRL
+    ws_pil["A12"] = "Margem incremental no horizonte escolhido"
+    ws_pil["E19"] = "A projeção vira resultado só após medir a diferença contra o controle."
+    ws_pil["B37"] = "Decidir em D+60"
+    ws_pil["E21"] = "Exige margem suficiente para cobrir operação, IA e canal."
+    ws_pil["A39"] = "4. Corte, tempo de revisão e resultado com o mesmo ganho hipotético por faixa"
+    ws_pil["C40"] = "Revisão por push"
+    ws_pil["A47"] = "Capacidade"
+    ws_pil.merge_cells("B47:E47")
+    ws_pil["B47"] = "Reserve 8 h para operar. Cronometre a revisão antes do envio. O saldo não inclui horas extras."
+    ws_p["D39"].hyperlink = ws_p["D40"].hyperlink = "https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite"
+    ws_p["D39"] = ws_p["D40"] = "Google AI Studio · tarifa padrão · 17/12/2026 ↗"
+    ws_p["A15"] = "Receita equivalente / mês · anuais de hábito fraco"
+    ws_p["D54"] = "Cerca da metade do efeito exploratório de agosto. Sem garantia de repetição."
+    ws_p["D46"] = "Bloco 5 · custo por imagem arredondado"
+    ws_p["A47"] = "Quantidade de mapas no retrato de setembro"
+    ws_p["D61"] = "Simulação de processo assistido, condicionada à validação de capacidade"
 
-    # Subbloco 1: Projeção de Escala 12 meses (6 ondas, condicionada à aprovação do Piloto)
-    estilizar_secao(ws_ae, 4, "1. Projeção de Escala (12 meses · 6 ondas · Mensais ligados · Somente se Piloto validar ganho > equilíbrio)", 8)
-    estilizar_cabecalho_tabela(ws_ae, 5, ["Indicador (Visão 12 meses — pós-piloto)", "Pessimista (1,86 p.p.)", "Realista (4,05 p.p.)", "Otimista (6,24 p.p.)", "Conta / Observação", "", "", ""])
-    ws_ae.merge_cells("E5:H5")
+    def linha(ws, n, titulo, valores, fmt, nota, destaque=False):
+        ws.cell(n, 1, titulo)
+        for c, v in enumerate(valores, 2):
+            ws.cell(n, c, v).number_format = fmt
+        ws.cell(n, 5, nota)
+        for cel in ws[n]:
+            cel.border = BORDA_FINA
+            cel.font = Font(name="Calibri", size=10, bold=destaque, color=COR_DESTAQUE if destaque else "18394A")
+            cel.fill = PatternFill("solid", fgColor=COR_SUAVE if destaque else (COR_CINZA if n % 2 else "FFFFFF"))
 
-    esc_rows = [
-        ("Clientes acionados por onda (80% tratados, 20% controle)", f"={P('Mensalistas com renovação ligada em 30/09')}*(1-{P('Fração em grupo controle na Escala (ondas recorrentes)')})", FMT_INT, "6.104 mensais ligados × (1 − 20% controle contínuo)"),
-        ("Saídas evitadas por cliente acionado (1ª onda)", [f"={P('Efeito desafio (mensais ligados) — limite inferior IC 95%')}", f"={P('Efeito desafio (mensais ligados) — estimativa central')}", f"={P('Efeito desafio (mensais ligados) — limite superior IC 95%')}"], FMT_PCT2, "IC 95% da campanha de 10/08/2026 (exploratório 51d)"),
-        ("Saídas evitadas na 1ª onda", "=B6*B7", FMT_DEC2, "Clientes acionados × efeito da 1ª onda"),
-        ("Ondas equivalentes no ano (com decaimento de 20%/onda)", f"=(1-(1-{P('Decaimento do efeito incremental a cada nova onda')})^{P('Ondas por ano na Escala (1 a cada 2 meses)')})/{P('Decaimento do efeito incremental a cada nova onda')}", FMT_DEC2, "Soma geométrica: 6 ondas com 20% de fadiga equivalem a 3,69 ondas cheias"),
-        ("Saídas evitadas acumuladas em 12 meses", "=B8*B9", FMT_DEC2, "1ª onda × ondas equivalentes"),
-        ("Margem esperada por cliente retido (sobrevivência 12m)", f"=({P('Receita líquida média/mês — todos os mensalistas ligados')}-{P('Custo de servir por assinante ativo/mês')})*(1-(1-{P('Churn mensal médio dos clientes retidos (sobrevivência 12m)')})^{P('Horizonte de margem na Escala (meses)')})/{P('Churn mensal médio dos clientes retidos (sobrevivência 12m)')}", FMT_BRL, "Margem mensal (R$ 31,21) × 7,18 meses esperados sob churn 10%/mês"),
-        ("Margem preservada em 12 meses (R$)", "=B10*B11", FMT_BRL, "Retidos no ano × LTV marginal (12m)"),
-        ("Custo anual de IA — Gemini 3.1 Flash-Lite (medido real)", f"=B6*{P('Ondas por ano na Escala (1 a cada 2 meses)')}*({P('Tokens médios de entrada — medidos no app (exemplos_gemini.json)')}*{P('Preço Gemini 3.1 Flash-Lite — entrada (US$ / 1M tokens)')}+{P('Tokens médios de saída — medidos no app (exemplos_gemini.json)')}*{P('Preço Gemini 3.1 Flash-Lite — saída (US$ / 1M tokens)')})/1000000*{P('Câmbio de referência (R$ por US$)')}", FMT_BRL, "545 tokens médios × 6 ondas (~R$ 32/ano! Custo irrisório)"),
-        ("Custo anual de operação/revisão humana (6 ondas)", f"={P('Ondas por ano na Escala (1 a cada 2 meses)')}*{P('Horas de revisão/operação por onda na Escala')}*{P('Custo hora de operação/revisão (R$/hora)')}", FMT_BRL, "6 ondas × 16h × R$ 60/h (governança human-in-the-loop)"),
-        ("Custo anual de infraestrutura em nuvem (Cloud Run + Secret Mgr)", f"={P('Infraestrutura mensal em nuvem na Escala (Cloud Run + Secret Mgr)')}*12", FMT_BRL, "Infraestrutura privada dedicada na fase de escala"),
-        ("Custo anual opcional de WhatsApp no teto (1.500/mês)", f"={P('Custo por mensagem de WhatsApp')}*{P('Teto operacional mensal de WhatsApp (mensagens)')}*12", FMT_BRL, "Sem ganho extra atribuído (conservador; só para reforço de alto risco)"),
-        ("Custo total anual da Escala (Caminho B Faseado)", "=SUM(B13:B16)", FMT_BRL, "Inclui IA + operação + nuvem + WhatsApp (zero desconto)"),
-        ("Resultado líquido anual (Margem preservada − Custo total)", "=B12-B17", FMT_BRL, "Lucro líquido incremental em 12 meses"),
-        ("ROI anual da Escala (%)", "=B18/B17", FMT_PCT1, "(Margem preservada − Custo total) ÷ Custo total"),
-        ("Payback da Escala (meses)", "=B17/(B12/12)", FMT_DEC2, "Meses de margem preservada para cobrir o investimento anual"),
-        ("% do orçamento anual global de CRM (R$ 480.000/ano)", f"=B17/({P('Orçamento global mensal de CRM + descontos + IA')}*12)", FMT_PCT2, "Folga superior a 95% do orçamento de CRM do Case v1"),
-    ]
+    def bloco(sheet, linhas, inicio):
+        for i, (rotulo, formula, fmt, nota) in enumerate(linhas, inicio):
+            valores = [formula.replace("@", col) for col in "BCD"] if isinstance(formula, str) else formula
+            linha(sheet, i, rotulo, valores, fmt, nota, i in (10, 13, 15, 16, 28, 29))
 
-    for idx, (label, formula, fmt, nota) in enumerate(esc_rows, start=6):
-        ws_ae.cell(idx, 1, label)
-        ws_ae.cell(idx, 5, nota)
-        ws_ae.merge_cells(start_row=idx, start_column=5, end_row=idx, end_column=8)
-        is_total = label.startswith(("Custo total", "Resultado líquido", "ROI anual"))
-        for col_i, col_l in enumerate(["B", "C", "D"], start=2):
-            if isinstance(formula, list):
-                val = formula[col_i - 2]
-            else:
-                val = formula
-                for r_ref in range(6, 21):
-                    val = val.replace(f"B{r_ref}", f"{col_l}{r_ref}")
-            cel = ws_ae.cell(idx, col_i, val)
-            cel.number_format = fmt
-            cel.alignment = Alignment(horizontal="right", vertical="center")
-        for col in range(1, 9):
-            c = ws_ae.cell(idx, col)
-            c.border = BORDA_TOTAL if is_total else BORDA_FINA
-            c.font = Font(name="Calibri", size=10, bold=is_total, color=COR_DESTAQUE if is_total else "1F2933")
-            if is_total:
-                c.fill = PatternFill("solid", fgColor=COR_SUAVE)
-            elif idx % 2 == 1:
-                c.fill = PatternFill("solid", fgColor=COR_CINZA)
+    ae = wb.create_sheet("Acao_x_Publico_e_Escala")
+    estilizar_titulo(ae, "A1", "VITALIZA   /   Qual intervenção vale testar?", 5)
+    estilizar_subtitulo(ae, 2, "Campanha de 10/08. Perda de acesso até 30/09. Os efeitos são exploratórios. A simulação testa a economia, sem projetar o efeito como certo.", 5)
+    estilizar_secao(ae, 4, "1. Sensibilidade por público e oferta   ·   um envio por tratado", 5)
+    estilizar_cabecalho_tabela(ae, 5, ["Referência de agosto", "Desafio · mensais ligados", "Desafio · corte 20%", "Cupom · corte 20%", "Como ler"])
+    bloco(ae, [
+        ("Redução observada na perda de acesso", ["=Premissas!B32","=Premissas!B35","=Premissas!B36"], FMT_PCT2, "Colunas C e D usam o XGBoost da aplicação em 09/08."),
+        ("Margem por cliente no horizonte do piloto", ["=(Premissas!B14-Premissas!B16)*Premissas!B55","=Piloto_Imediato!C11*Premissas!B55","=C7"], FMT_BRL, "Após taxas e custo de servir."),
+        ("Custo de oferta por pessoa", [0,0,"=Premissas!B26"], FMT_BRL, "Limite superior com 100% de resgate do cupom."),
+        ("Custo por tratado incluindo a operação", "=@8+Piloto_Imediato!C18/Piloto_Imediato!C7", FMT_BRL, "Mesmo rateio do piloto para isolar a diferença de oferta."),
+        ("Ganho de equilíbrio", "=@9/@7", FMT_PCT2, "Quanto de retenção adicional é necessário."),
+        ("Saldo por tratado se o efeito se repetisse", "=@6*@7-@9", FMT_BRL, "Não mede o resgate histórico. O cupom também pode subsidiar quem ficaria."),
+    ], 6)
+    estilizar_secao(ae, 13, "2. Limites para uma onda com 981 tratados   ·   canais alternativos, sem empilhar contatos", 5)
+    estilizar_cabecalho_tabela(ae, 14, ["Alternativa","Preço de contato","Capacidade / mês","Cabe na fila?","Condição"])
+    for i,(meio,preco,cap,regra) in enumerate([
+        ("Push",20,"Uma vez / semana","Uma única variante aprovada por pessoa no piloto."),
+        ("E-mail",21,"Sem teto prático","Alternativa sujeita à permissão do assinante."),
+        ("WhatsApp",22,"=Premissas!B23","O limite é da empresa. Checar a capacidade livre."),
+        ("Atendimento ativo",24,"=Premissas!B25","Só para situações selecionadas, fora do piloto.")],15):
+        linha(ae,i,meio,[f"=Premissas!B{preco}",cap,f'=IF(OR(ISTEXT(C{i}),C{i}>=Piloto_Imediato!C7),"Sim","Não")'],"General",regra)
+        ae[f"B{i}"].number_format = FMT_BRL
+    estilizar_secao(ae,20,"3. Se o piloto funcionar   ·   simulação de coortes futuras, sem compromisso de investimento",5)
+    estilizar_cabecalho_tabela(ae,21,["Carteira elegível por onda","Sem efeito","Hipótese central","Referência de agosto","Premissa"])
+    bloco(ae, [
+        ("Tratados por onda", "=INT(Premissas!B8*(1-Premissas!B56))",FMT_INT,"Repõe a fila com pessoas novas. Deduplicar antes de projetar."),
+        ("Ganho na primeira onda", [0,"=Premissas!B54","=Premissas!B32"],FMT_PCT2,"Manter controle. Resultado de agosto é só referência."),
+        ("Ondas equivalentes com fadiga", "=IF(Premissas!B58=0,Premissas!B57,(1-(1-Premissas!B58)^Premissas!B57)/Premissas!B58)",FMT_DEC2,"Cada onda repete uma fração do efeito da anterior."),
+        ("LTV marginal por retido", "=Piloto_Imediato!C11*IF(Premissas!B59=0,Premissas!B60,(1-(1-Premissas!B59)^Premissas!B60)/Premissas!B59)",FMT_BRL,"Soma das margens com sobrevivência mensal. Sem somar CAC."),
+        ("Custo no mês com envio", "=Premissas!B61*Premissas!B49+Premissas!B51+@22*(Piloto_Imediato!C15/Piloto_Imediato!C7+Premissas!B20)",FMT_BRL,"IA, operação, canal e infraestrutura. Checar outras ações do mês."),
+        ("Custo das ondas e 12 meses de infraestrutura", "=@26*Premissas!B57+(12-Premissas!B57)*Premissas!B51",FMT_BRL,"Pressupõe no máximo uma onda no mês."),
+        ("Valor líquido das coortes", "=@22*@23*@24*@25-@27",FMT_BRL,"Inclui margem futura depois do ano de envio. Não representa caixa anual."),
+        ("Folga mensal antes de outros projetos", "=Premissas!B19-@26",FMT_BRL,"Sem aprovar escala, mesmo que haja folga."),
+    ],22)
+    estilizar_secao(ae,31,"4. Despesas fora do piloto",5)
+    linha(ae,32,"Processamento de mapas por API",["=Premissas!B46*Premissas!B47","Por lote","Excluído"],"General","Projeção com custo unitário arredondado. Em 12 mapas, empate com pixels.")
+    ae["B32"].number_format=FMT_BRL
+    linha(ae,33,"Mês grátis no anual",["=Premissas!B27","Por oferta","Excluído"],"General","O piloto contempla apenas mensais com renovação ligada.")
+    ae["B33"].number_format=FMT_BRL
+    linha(ae,34,"Pausa de até 60 dias",["Receita adiada","Por adesão","Excluída"],"General","Sem custo direto. Não antecipar receita.")
 
-    # Subbloco 2: Ação × Público (1 onda: Desafio vs Cupom — todos mensais vs score >= 20%)
-    estilizar_secao(ws_ae, 23, "2. Uma Onda: Desafio/Push vs. Cupom (30% × 3 meses = R$ 35,91) por Público", 8)
-    estilizar_cabecalho_tabela(
-        ws_ae, 24,
-        ["Ação e público", "Clientes", "Efeito (p.p.)", "Saídas evitadas", "Margem preservada", "Custo direto (100% resgate)", "Resultado líquido", "Custo / saída evitada"],
-    )
-    ap_rows = [
-        ("Desafio por push + GenAI · todos mensais ligados", f"={P('Mensalistas com renovação ligada em 30/09')}", f"={P('Efeito desafio (mensais ligados) — estimativa central')}", "PUSH"),
-        ("Desafio por push + GenAI · fila XGBoost ≥ 20%", f"={P('Fila do Piloto: mensais ligados com score XGBoost ≥ 20%')}", f"={P('Efeito desafio no recorte score ≥ 20% (exploratório)')}", "PUSH"),
-        ("Cupom 30%×3m · todos mensais ligados", f"={P('Mensalistas com renovação ligada em 30/09')}", f"={P('Efeito cupom (mensais ligados) — estimativa central')}", "CUPOM"),
-        ("Cupom 30%×3m · fila XGBoost ≥ 20%", f"={P('Fila do Piloto: mensais ligados com score XGBoost ≥ 20%')}", f"={P('Efeito cupom no recorte score ≥ 20% (exploratório)')}", "CUPOM"),
-    ]
-    custo_ia_unit = f"({P('Tokens médios de entrada — medidos no app (exemplos_gemini.json)')}*{P('Preço Gemini 3.1 Flash-Lite — entrada (US$ / 1M tokens)')}+{P('Tokens médios de saída — medidos no app (exemplos_gemini.json)')}*{P('Preço Gemini 3.1 Flash-Lite — saída (US$ / 1M tokens)')})/1000000*{P('Câmbio de referência (R$ por US$)')}"
-    for i, (nome_a, f_n, f_ef, tipo_c) in enumerate(ap_rows, start=25):
-        ws_ae.cell(i, 1, nome_a)
-        ws_ae.cell(i, 2, f_n).number_format = FMT_INT
-        ws_ae.cell(i, 3, f_ef).number_format = FMT_PCT2
-        ws_ae.cell(i, 4, f"=B{i}*C{i}").number_format = FMT_DEC2
-        ws_ae.cell(i, 5, f"=D{i}*$C$11").number_format = FMT_BRL
-        ws_ae.cell(i, 6, f"=B{i}*{custo_ia_unit}" if tipo_c == "PUSH" else f"=B{i}*{P('Custo do cupom mensal (30% de desconto por 3 meses)')}").number_format = FMT_BRL
-        ws_ae.cell(i, 7, f"=E{i}-F{i}").number_format = FMT_BRL
-        ws_ae.cell(i, 8, f"=F{i}/D{i}").number_format = FMT_BRL
-        for col in range(1, 9):
-            c = ws_ae.cell(i, col)
-            c.border = BORDA_FINA
-            c.font = Font(name="Calibri", size=10, bold=(i == 26), color=COR_DESTAQUE if i == 26 else "1F2933")
-            if i == 26:
-                c.fill = PatternFill("solid", fgColor=COR_SUAVE)
-            c.alignment = Alignment(horizontal="left" if col == 1 else "right", vertical="center")
-
-    ws_ae.cell(29, 1, "Custo adicional do cupom por saída evitada A MAIS que o desafio (fila score ≥ 20%)")
-    ws_ae.merge_cells("A29:E29")
-    c_inc = ws_ae.cell(29, 6, "=(F28-F26)/(D28-D26)")
-    c_inc.number_format = FMT_BRL
-    ws_ae.cell(29, 7, "Custo marginal > margem preservada (R$ 224) e > CAC (R$ 118)!")
-    ws_ae.merge_cells("G29:H29")
-    for col in range(1, 9):
-        c = ws_ae.cell(29, col)
-        c.border = BORDA_FINA
-        c.fill = PatternFill("solid", fgColor=COR_ALERTA_BG)
-        c.font = Font(name="Calibri", size=10, bold=(col in (1, 6)), color=COR_ALERTA_TXT)
-
-    # Subbloco 3: Efeito mínimo (break-even) por canal/oferta (Escada de Intervenção)
-    estilizar_secao(ws_ae, 31, "3. Escada de Intervenção — Efeito Mínimo (Break-Even) por Canal e Oferta", 8)
-    estilizar_cabecalho_tabela(ws_ae, 32, ["Canal / Oferta", "Custo unitário (R$)", "Uplift mínimo (LTV 12m)", "Uplift mínimo (3 meses)", "Teto mensal (Case v1)", "Papel na estratégia", "", ""])
-    ws_ae.merge_cells("F32:H32")
-    escada_canais = [
-        ("Push + GenAI (medido real)", f"={custo_ia_unit}", "1/semana/assinante", "Canal principal do Piloto e Fase 2 (escala barata)"),
-        ("E-mail", f"={P('Custo por e-mail')}", "Sem limite prático", "Canal complementar sem risco de orçamento"),
-        ("WhatsApp", f"={P('Custo por mensagem de WhatsApp')}", "1.500 msgs/mês", "Reforço seletivo pós-piloto (somente se uplift validado)"),
-        ("Time de CS (ligação/chat)", f"={P('Custo por atendimento ativo do time de CS')}", "300 atend./mês", "Uso restrito a suporte reativo/alto valor (exige ≥ 8 p.p.)"),
-        ("Cupom 30% × 3 meses", f"={P('Custo do cupom mensal (30% de desconto por 3 meses)')}", "Dentro de R$ 40k/mês", "Descartado em massa (exige ~16 p.p. em 12m ou ~38 p.p. em 3m)"),
-    ]
-    for i, (cn, fc, teto, papel) in enumerate(escada_canais, start=33):
-        ws_ae.cell(i, 1, cn)
-        ws_ae.cell(i, 2, fc).number_format = FMT_BRL6 if i == 33 else FMT_BRL
-        ws_ae.cell(i, 3, f"=B{i}/$C$11").number_format = FMT_PCT2
-        ws_ae.cell(i, 4, f"=B{i}/(Piloto_Imediato!$C$11*{P('Meses adicionais de permanência no Piloto (horizonte base)')})").number_format = FMT_PCT2
-        ws_ae.cell(i, 5, teto)
-        ws_ae.cell(i, 6, papel)
-        ws_ae.merge_cells(start_row=i, start_column=6, end_row=i, end_column=8)
-        for col in range(1, 9):
-            c = ws_ae.cell(i, col)
-            c.border = BORDA_FINA
-            c.font = Font(name="Calibri", size=10, bold=(i == 33))
-            c.alignment = Alignment(horizontal="right" if col in (2, 3, 4) else "left", vertical="center")
-
-    # Subbloco 4: Custo de acordar Sleeping Dogs + Economia de IA em Heatmaps
-    estilizar_secao(ws_ae, 39, "4. Proteção de Margem — Custo de Acordar Sleeping Dogs e Economia de IA em Heatmaps", 8)
-    estilizar_cabecalho_tabela(ws_ae, 40, ["Risco evitado / Decisão de proteção", "Valor calculado", "Fórmula / Evidência empírica", "", "", "", "", ""])
-    ws_ae.merge_cells("C40:H40")
-    prot_rows = [
-        ("Renovações desligadas a mais se contatar os 846 Sleeping Dogs (1 onda)", f"={P('Sleeping Dogs: anuais ligados em Hábito Fraco (não contatar)')}*{P('Efeito rebote nos Sleeping Dogs (renovações desligadas a mais)')}", FMT_DEC2, "846 anuais ligados em Hábito Fraco × +20,11 p.p. de efeito rebote (campanha 10/08, p_Holm=0)"),
-        ("Margem anual por cliente Sleeping Dog (12 meses pós-taxas e R$ 4,20)", f"=({P('Receita líquida equivalente/mês — anual Sleeping Dog')}-{P('Custo de servir por assinante ativo/mês')})*12", FMT_BRL, "(R$ 21,69 − R$ 4,20) × 12 = R$ 209,82/ano"),
-        ("Margem destruída evitada ao BLOQUEAR Sleeping Dogs (por onda)", "=B41*B42", FMT_BRL, "Guardrail obrigatório: não contatar anuais de baixa frequência protege ~R$ 35,7 mil/onda"),
-        ("Custo de IA evitado por usar contagem de pixels nos 13.047 heatmaps", f"={P('Custo unitário Gemini Vision em heatmaps (descartado — Etapa 1)')}*{P('Volume de heatmaps em 30/09 (custo evitado por usar pixels)')}", FMT_BRL, "Etapa 1 provou empate técnico (91,7% vs 91,7% pixels a R$ 0) — 27× mais caro na Vision API"),
-    ]
-    for i, (lbl, fml, fmt, desc) in enumerate(prot_rows, start=41):
-        ws_ae.cell(i, 1, lbl)
-        ws_ae.cell(i, 2, fml).number_format = fmt
-        ws_ae.cell(i, 3, desc)
-        ws_ae.merge_cells(start_row=i, start_column=3, end_row=i, end_column=8)
-        is_hl = i == 43
-        for col in range(1, 9):
-            c = ws_ae.cell(i, col)
-            c.border = BORDA_TOTAL if is_hl else BORDA_FINA
-            c.font = Font(name="Calibri", size=10, bold=(is_hl or col == 2), color=COR_ALERTA_TXT if is_hl else "1F2933")
-            if is_hl:
-                c.fill = PatternFill("solid", fgColor=COR_ALERTA_BG)
-            c.alignment = Alignment(horizontal="right" if col == 2 else "left", vertical="center")
-
-    ajustar_larguras(ws_ae, {1: 46, 2: 18, 3: 18, 4: 18, 5: 18, 6: 22, 7: 18, 8: 20})
-
-    # =========================================================================
-    # ABA 4: Caminho_A_vs_B (Comparação simétrica no mesmo horizonte — 100% Case v1)
-    # =========================================================================
-    ws_ab = wb.create_sheet("Caminho_A_vs_B")
-    estilizar_titulo(ws_ab, "A1", "COMPARAÇÃO ESTRUTURADA · CAMINHO A × CAMINHO B FASEADO (12 MESES · 100% CASE v1)", 5)
-    estilizar_subtitulo(
-        ws_ab, 2,
-        "Comparação justa no mesmo horizonte anual (12 meses) usando exclusivamente as premissas do Case v1 (14.753 ativos; orçamento R$ 40k/mês).",
-        5,
-    )
-    estilizar_cabecalho_tabela(
-        ws_ab, 4,
-        ["Dimensão / Métrica (12 meses)", "Caminho A (Reativo na tela web)", "Caminho B Faseado (RECOMENDADO)", "Caminho B Pleno Antecipado (Descartado)", "Base de cálculo / Critério"],
-    )
-
-    # Simetria estrita de 12 meses:
-    # - Caminho A: 12 meses na tela web (29,78% da carteira; ponto cego de 70,22% nas lojas)
-    # - Caminho B Faseado: Onda 1 Piloto (meses 1-2) + 5 ondas de Escala (meses 3-12) = 12 meses exatos
-    # - Caminho B Pleno Antecipado: 6 ondas em 12 meses + custo fixo antecipado antes da prova causal
-    ondas_5_eq = f"((1-(1-{P('Decaimento do efeito incremental a cada nova onda')})^({P('Ondas por ano na Escala (1 a cada 2 meses)')}-1))/{P('Decaimento do efeito incremental a cada nova onda')})"
-    frac_5_ondas = f"(({P('Ondas por ano na Escala (1 a cada 2 meses)')}-1)/{P('Ondas por ano na Escala (1 a cada 2 meses)')})"
-    ab_rows = [
-        ("Cobertura da carteira de pagantes (canais alcançados)", f"={P('Participação de canais próprios web (Cartão + Pix)')}", 1.0, 1.0, FMT_PCT1, "A não vê 70,2% das lojas Apple/Google; B atua antes da loja"),
-        ("Proteção explícita contra Sleeping Dogs (846 anuais)", "Não precisa (reativo)", "Sim (guardrail ativo)", "Alto risco sem piloto", "@", "Bloqueio no app evita ~R$ 35,7 mil/onda de margem destruída"),
-        ("Prazo até 1º resultado mensurável", "4 semanas", "4 semanas (Piloto) → S10 Go/No-Go", "10+ semanas (infra antes da prova)", "@", "B faseado não trava custo fixo antes da evidência causal"),
-        ("Investimento inicial comprometido antes da prova causal", f"={P('Custo mensal de operação/implantação do Caminho A (tela web)')}*3", "=Piloto_Imediato!C18", f"=Acao_x_Publico_e_Escala!C17+{P('Custo fixo antecipado adicional do Caminho B Pleno (12 meses)')}", FMT_BRL, "B faseado arrisca apenas R$ 1.202 na Onda 1 (3% do mês)"),
-        ("Custo anual estimado (12 meses exatos — cenário realista)", f"={P('Custo mensal de operação/implantação do Caminho A (tela web)')}*12+B10*{P('Custo do cupom mensal (30% de desconto por 3 meses)')}", f"=Piloto_Imediato!C18+Acao_x_Publico_e_Escala!C17*{frac_5_ondas}", f"=Acao_x_Publico_e_Escala!C17+{P('Custo fixo antecipado adicional do Caminho B Pleno (12 meses)')}", FMT_BRL, "A: operação web + cupons; B faseado: 1 onda Piloto + 5 ondas Escala (12m); B pleno: 6 ondas + fixo"),
-        ("Saídas evitadas estimadas em 12 meses (realista)", f"=({P('Mensalistas com renovação ligada em 30/09')}*{P('Participação de canais próprios web (Cartão + Pix)')}*{P('Taxa mensal equivalente de saída nos mensais ligados (julho)')}*12)*{P('Taxa média de recuperação reativa do Caminho A na web')}", f"=Piloto_Imediato!C10+Acao_x_Publico_e_Escala!C8*{ondas_5_eq}", "=Acao_x_Publico_e_Escala!C10", FMT_DEC2, "A: 20% sobre saídas web (29,8% da base); B faseado: Onda 1 Piloto + 5 ondas Escala; B pleno: 6 ondas"),
-        ("Margem preservada em 12 meses (cenário realista)", "=B10*Acao_x_Publico_e_Escala!C11", f"=Piloto_Imediato!C12+Acao_x_Publico_e_Escala!C8*{ondas_5_eq}*Acao_x_Publico_e_Escala!C11", "=Acao_x_Publico_e_Escala!C12", FMT_BRL, "Mesma base de margem líquida em 12 meses (pós-taxas e R$ 4,20 de servir)"),
-        ("Resultado líquido em 12 meses (realista)", "=B11-B9", "=C11-C9", "=D11-D9", FMT_BRL, "Margem preservada − Custo anual total"),
-        ("ROI estimado em 12 meses (realista)", "=B12/B9", "=C12/C9", "=D12/D9", FMT_PCT1, "(Margem − Custo) ÷ Custo"),
-        ("Posicionamento frente ao Strava (Laços de Berry)", "Laço Financeiro (desconto copiável)", "Laço Estrutural/Social (hábito + GenAI)", "Laço Estrutural (com alto risco fixo)", "@", "Retenção por hábito/conteúdo protege margem e valuation"),
-        ("Decisão recomendada ao Conselho", "Apenas suporte/pausa web secundário", "ESCOLHIDO · Aprovar Piloto (R$ 1.202)", "DESCARTADO antes de prova causal", "@", "Máximo aprendizado com risco financeiro mínimo"),
-    ]
-
-    for idx, (dim, va, vb, vbp, fmt, crit) in enumerate(ab_rows, start=5):
-        ws_ab.cell(idx, 1, dim)
-        for col_i, val in enumerate([va, vb, vbp], start=2):
-            cel = ws_ab.cell(idx, col_i, val)
-            if fmt != "@" and not (isinstance(val, str) and not val.startswith("=")):
-                cel.number_format = fmt
-            cel.alignment = Alignment(horizontal="center" if (fmt == "@" or isinstance(val, str) and not val.startswith("=")) else "right", vertical="center", wrap_text=True)
-        ws_ab.cell(idx, 5, crit).alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
-        is_hl = idx in (12, 13, 15)
-        for col in range(1, 6):
-            c = ws_ab.cell(idx, col)
-            c.border = BORDA_TOTAL if is_hl else BORDA_FINA
-            c.font = Font(
-                name="Calibri", size=10,
-                bold=(is_hl or col == 3 and idx == 15),
-                color=COR_DESTAQUE if (col == 3 and idx in (12, 13, 15)) else "1F2933",
-            )
-            if col == 3:
-                c.fill = PatternFill("solid", fgColor=COR_SUAVE)
-            elif is_hl:
-                c.fill = PatternFill("solid", fgColor=COR_CINZA)
-        ws_ab.row_dimensions[idx].height = 24
-
-    ajustar_larguras(ws_ab, {1: 42, 2: 26, 3: 28, 4: 26, 5: 44})
-
+    ab = wb.create_sheet("Caminho_A_vs_B")
+    estilizar_titulo(ab, "A1", "VITALIZA   /   A ou B? Uma onda, o mesmo horizonte de margem", 5)
+    estilizar_subtitulo(ab, 2, "A simula 10 cupons e 5 retenções adicionais. B simula 2 pontos de retenção. Compare a exposição e o mínimo necessário. As conversões não foram medidas.",5)
+    estilizar_cabecalho_tabela(ab,4,["Pergunta","A · tela web","B · prevenção","B · sem efeito","Leitura"])
+    bloco(ab,[
+        ("Em que momento?",["Pedido de saída","Antes do aviso","Antes do aviso"],"General","A inclui apenas o canal próprio. B exige permissão de push."),
+        ("Pessoas no recorte inicial",["=Premissas!B62","=Premissas!B8","=C6"],FMT_INT,"Mesma fila de score ≥ 20%. A ainda depende de um pedido na web."),
+        ("Resgates em A ou tratados em B",["=Premissas!B65","=Piloto_Imediato!C7","=C7"],FMT_INT,"Hipótese de dez resgates em A. O número de solicitações é desconhecido."),
+        ("Retenções adicionais esperadas",["=B7*Premissas!B66","=Piloto_Imediato!C10",0],FMT_DEC2,"Uma pessoa que ficaria mesmo sem incentivo também pode resgatar."),
+        ("Custo total da onda",["=Premissas!B64+B7*Premissas!B26","=Piloto_Imediato!C18","=C9"],FMT_BRL,"A subsidia todos os resgates. B inclui revisão e API."),
+        ("Margem adicional por retido",["=(Premissas!B63-Premissas!B16)*Premissas!B55","=Piloto_Imediato!C11*Premissas!B55","=C10"],FMT_BRL,"Mesmo horizonte. O mix de taxas difere entre canais."),
+        ("Margem incremental", "=@8*@10",FMT_BRL,"Desconto deduzido no custo da onda."),
+        ("Saldo", "=@11-@9",FMT_BRL,"Cenários de planejamento. Sem efeito, o custo vira perda."),
+        ("ROI", "=IFERROR(@12/@9,0)",FMT_PCT1,"Saldo dividido pelo custo da onda."),
+        ("Mínimo de retidos para cobrir o custo", "=ROUNDUP(@9/@10,0)",FMT_INT,"Para a quantidade de resgates ou contatos fixada na linha 7."),
+        ("Se todos os resgates de A fossem adicionais", ["=B7*B10-B9","—","—"],FMT_BRL,"Limite otimista de A. Não usar como previsão."),
+        ("Cabe no orçamento do mês?",['=IF(B9<=Premissas!B19,"Sim","Não")','=IF(C9<=Premissas!B19,"Sim","Não")','=IF(D9<=Premissas!B19,"Sim","Não")'],"General","Antes de outras campanhas. Conferir o disponível."),
+    ],5)
+    estilizar_subtitulo(ab,18,"Deliberação proposta   /   B em uma onda. A pode ser rentável com alta adicionalidade ou baixo custo de implantação. Medir com um controle na própria tela antes de conceder cupom.",5)
+    ws_pil["A48"]="Leitura do experimento"
+    ws_pil.merge_cells("B48:E48")
+    ws_pil["B48"]="Se o intervalo cruzar o equilíbrio, manter a escala suspensa. Encerrar se o limite superior ficar abaixo dele ou houver dano."
+    for sheet, larguras in zip(wb, [[55,18,18,56],[45,20,20,20,47],[43,20,20,20,47],[41,20,20,20,49]]):
+        ajustar_larguras(sheet,dict(enumerate(larguras,1)))
+        sheet.sheet_view.showGridLines=False
+        sheet.sheet_view.zoomScale=85
+        sheet.freeze_panes="B5" if sheet != ws_pil else "B6"
+        sheet.sheet_properties.pageSetUpPr.fitToPage = True
+        sheet.page_setup.orientation="landscape" if sheet == ab else "portrait"
+        sheet.print_options.horizontalCentered=True
+        sheet.page_setup.paperSize=sheet.PAPERSIZE_A4
+        sheet.page_setup.fitToWidth=1
+        sheet.page_setup.fitToHeight=1 if sheet in (ab,ae) else 2
+        sheet.sheet_properties.tabColor=COR_DESTAQUE if sheet==ws_pil else COR_PRIMARIA
+        sheet.print_title_rows="1:2"
+        sheet.oddFooter.center.text="Vitaliza  /  Case v1      •      &A      •      &P"
+        for row in sheet:
+            h = 11
+            for c in row:
+                if c.value is None:continue
+                alg=copy(c.alignment)
+                alg.wrap_text=True
+                alg.vertical="center"
+                c.alignment=alg
+                largura=larguras[c.column-1]
+                for merged in sheet.merged_cells.ranges:
+                    if c.coordinate in merged:
+                        largura=sum(larguras[merged.min_col-1:merged.max_col])
+                n=1 if c.data_type=="f" else len(textwrap.wrap(str(c.value),max(8,int(largura*.87))))
+                h=max(h,n*15+9)
+            rd=sheet.row_dimensions[row[0].row]
+            rd.height=max(h,rd.height or 0)
+    from openpyxl.worksheet.datavalidation import DataValidation
+    for tipo,lo,hi,adresses in [
+            ('decimal',0,1,'B58:B59 B66'),('decimal',.01,.95,'B53 B56'),
+            ('decimal',-.5,.5,'B54'),('whole',1,6,'B55 B57'),('whole',1,36,'B60'),
+            ('whole',0,d['n_web'],'B65'),('decimal',0,100000,'B41 B44:B45 B48:B51 B61 B64')]:
+        dv=DataValidation(type=tipo,operator="between",formula1=str(lo),formula2=str(hi),showErrorMessage=True)
+        dv.error=f"Use um valor entre {lo} e {hi}."
+        ws_p.add_data_validation(dv)
+        for addr in adresses.split():
+            dv.add(addr)
+    wb.active=1
     return wb
 
 
 def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    dados = coletar_dados_base()
-    wb = construir_workbook(dados)
+    dados=coletar_dados_base()
+    wb=construir_workbook(dados)
     wb.save(OUT)
-    print(f"Planilha oficial gerada com sucesso: {OUT}")
-    print(f"Abas: {wb.sheetnames}")
+    print(OUT, {k:dados[k] for k in ["n_web","receita_web","des_20","cup_20"]})
 
 
 if __name__ == "__main__":

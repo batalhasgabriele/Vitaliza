@@ -1,6 +1,9 @@
 # Diretrizes para Agentes de IA - Projeto Vitaliza (Módulo 2 MBA Inteli)
 
 ## 1. Contexto do Projeto
+
+> **Fonte única do case.** Usar sempre e exclusivamente a versão 1 do case Vitaliza, inclusive em análises futuras, notebooks, app e materiais de entrega. O enunciado está em `instrucoes-case/Vitaliza - Enunciado do case.pdf`. Em conflitos com outros materiais, prevalecem os dados e as restrições do case v1. O guia e as aulas orientam o método e o formato. Ver ADR 033 e `docs/plano_entrega_semana10.md`.
+
 - **Empresa:** Vitaliza (app freemium brasileiro de bem-estar, treinos ao ar livre com GPS, vídeos guiados e rede social).
 - **Desafio:** Arquitetura da Retenção Preditiva (VP de Crescimento e Retenção).
 - **Data de corte oficial:** 30/09/2026.
@@ -57,7 +60,7 @@
 
 ## 4. Cronograma, Entregáveis e Critérios de Avaliação (Guia de Projeto)
 - **Padrão e Local de Entrega:** Submissão individual na plataforma Adalove (`https://adalove.inteli.edu.br/`) enviando apenas o link de uma pasta no Google Drive com compartilhamento público.
-- **Foco Atual — Entregáveis da Semana 5 (Prazo: `15/11/2026 até 23:59` | Avaliação Formativa / Feedback):**
+- **Histórico — Entregáveis da Semana 5 (Prazo: `15/11/2026 até 23:59` | Avaliação Formativa / Feedback):**
   - **Artefato de Negócios (`Customer Segmentation Report`):** Relatório executivo descritivo contendo:
     1. 3 a 4 segmentos descritos com **cartões de persona** (clusterização construída sem usar a informação de quem saiu);
     2. Hipóteses de *drivers* de churn por segmento;
@@ -70,7 +73,7 @@
     3. Gera os gráficos que entram no relatório;
     4. Sustenta empiricamente a segmentação;
     5. Conta a história analítica em um **mini deck**.
-- **Horizonte Futuro — Entregáveis da Semana 10 (Prazo: `20/12/2026 até 23:59` | Avaliação Somativa — Meta: Excepcional 9–10):**
+- **Foco atual — Entregáveis da Semana 10 (Prazo: `20/12/2026 até 23:59` | Avaliação Somativa — Meta: Excepcional 9–10):**
   - **Artefato de Negócios (`Plano de Intervenção de Risco / Churn`):**
     - *Segmentação e Estratégia de Intervenção (40%):* Estratégia altamente personalizada por segmento cruzando risco preditivo e *uplift* incremental (separando persuadíveis, garantidos, perdidos e "não perturbe" via experimento de 10/08/2026), com hipóteses claras de driver de churn e mecanismos de teste/aprendizado embutidos.
     - *Racional Financeiro / ROI da Retenção (40%):* Modelo financeiro realista considerando LTV líquido, custo de servir, CAC, custos de contato/ofertas, **custos de IA (tokens e infraestrutura)** e KPIs claros (taxa de retenção, uplift, payback) respeitando os tetos de canais e os R$ 40.000/mês.
@@ -119,6 +122,7 @@
 
 ## 7. Como trabalhar
 - antes de uma tarefa com mais passos, apresente um plano e espere aprovação
+- **controle de etapas da Semana 10** — consultar e atualizar [o plano da Semana 10](docs/plano_entrega_semana10.md) a cada etapa e respeitar as pendências de autoria e revisão coletiva.
 - **controle de etapas da Semana 5:** consultar e atualizar obrigatoriamente o arquivo [`docs/plano_entrega_semana5.md`](docs/plano_entrega_semana5.md) **SEMPRE** que finalizarmos uma etapa e/ou quando iniciarmos uma nova etapa da construção dos artefatos da Semana 5, mantendo o status de cada passo atualizado para nunca perdermos o rumo
 - **propagação de mudanças e consistência cruzada:** se houver mudança em algum arquivo, base processada ou critério técnico/negócio que impacte outros documentos do projeto (notebooks, gráficos, relatórios em `saidas/`, ADRs em `decisoes/` ou guias em `docs/`), **todos os documentos impactados devem ser obrigatoriamente atualizados** para evitar números divergentes
 - consultar sempre que necessário os resumos consolidados das aulas de negócios ([`docs/resumo_aulas_negocios.md`](docs/resumo_aulas_negocios.md)) e de tecnologia ([`docs/resumo_aulas_tecnologia.md`](docs/resumo_aulas_tecnologia.md)) como base conceitual, técnica e metodológica (sem se restringir a eles)

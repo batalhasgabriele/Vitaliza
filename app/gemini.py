@@ -32,6 +32,7 @@ GUARDRAILS_PROIBIDOS = (
     ("oferta_nao_autorizada", re.compile(r"\b(desconto|cupom|gr[aá]tis|gratuit\w*|promo[cç][aã]o|mensalidade)\b|%\s*off", re.I)),
     ("vazamento_modelo_ou_plano", re.compile(r"\b(score|probabilidade|algoritmo|modelo|churn|cancel\w*|renova[cç][aã]o|plano\s+(mensal|anual))\b", re.I)),
     ("vazamento_rotulo_interno", re.compile(r"\b(h[aá]bito\s+fraco|praticante\s+indoor|atleta\s+ao\s+ar\s+livre)\b", re.I)),
+    ("suposicao_sem_evidencia", re.compile(r"\b(voc[eê] (planejou|combinou|marcou|agendou|prometeu)|sua trilha favorita|previs[aã]o do tempo|dia ensolarado|tempo est[aá] [oó]timo|sem chuva|clima perfeito)\b", re.I)),
     ("vigilancia_ou_culpa_lgpd", re.compile(r"\b(sa[uú]de|doen[cç]a|les[aã]o|m[eé]dic\w*|emagrec\w*|dias\s+sem\s+treinar|parou\s+de\s+treinar|queda\s+de\s+uso|sumiu|sentimos\s+sua\s+falta)\b", re.I)),
 )
 
@@ -116,6 +117,23 @@ def montar_contexto(
     }
 
 
+def convite_local(contexto):
+    """Prévia determinística para revisão na máquina, independente da API."""
+    opcoes = {
+        "Atleta ao Ar Livre": (
+            "Volte no seu ritmo. Experimente um percurso curto ao ar livre nesta semana.",
+            "Experimente variar o percurso no próximo treino ao ar livre."),
+        "Praticante Indoor Regular": (
+            "Retome no seu tempo com uma sessão curta de movimento em casa.",
+            "Experimente uma sequência curta em casa quando couber na sua rotina."),
+        "Hábito Fraco": (
+            "Recomece com alguns minutos de movimento, no seu ritmo.",
+            "Escolha um movimento simples e comece com poucos minutos."),
+    }
+    mensagens = opcoes[contexto["persona_alvo"]]
+    return mensagens[0 if contexto["queda_de_uso"] else 1]
+
+
 def gerar_detalhado(chave, contexto):
     """Chama a API do Gemini, aplica guardrails programáticos e retorna mensagens e telemetria real."""
     corpo = {
@@ -126,7 +144,7 @@ def gerar_detalhado(chave, contexto):
             "Personalize cada texto combinando estagio_jornada, variedade_treino, ritmo_recente, sinais_comportamentais e tema_convite:\n"
             "- Variante 1: convite concreto de ação/novidade ou variação coerente com a variedade e jornada do cliente.\n"
             "- Variante 2: convite motivacional curto focado em ritmo, autonomia ou retomada leve (especialmente se queda_de_uso=true).\n"
-            "Uma única ação por texto. "
+            "Convide a uma só ação de treino concreta e opcional. Nunca invente planos, preferências, percursos conhecidos, histórico individual ou condições externas. "
             "RESTRIÇÕES ABSOLUTAS: nunca mencione classificação/segmento interno, plano, renovação, risco, score, cancelamento, "
             "saúde, doença, emagrecimento, descontos, cupons, gratuidade, promessas, culpa, local, clima, horário ou dias sem treinar/queda de uso. "
             "Responda somente com um array JSON de duas strings."

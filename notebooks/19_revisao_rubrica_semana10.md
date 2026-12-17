@@ -1,5 +1,7 @@
 # Semana 10 | Revisão interna antes da publicação
 
+> Registro histórico anterior à consolidação. Para a situação atual, consulte o [plano da Semana 10](../docs/plano_entrega_semana10.md) e o [registro 21](21_fechamento_semana10_v1.md).
+
 13/12/2026 · dev · revisão de Codex a pedido de Igor. Esta análise não constitui aprovação do grupo, nota prevista ou documento a incluir no ZIP.
 
 ## O que precisa ser demonstrado

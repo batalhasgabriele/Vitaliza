@@ -11,7 +11,32 @@ dados/processados/
 .env
 .env.*
 !.env.example
-/saidas/semana10/
+# Agregados públicos e exemplos sintéticos para reproduzir o notebook 18.
+/saidas/semana10/*
+!/saidas/semana10/00_LEIA-ME.md
+!/saidas/semana10/Vitaliza.postman_collection.json
+!/saidas/semana10/ablacao.csv
+!/saidas/semana10/ablacao_features_aula5.csv
+!/saidas/semana10/ablacao_individual_aula5.csv
+!/saidas/semana10/cortes.csv
+!/saidas/semana10/curva_pr.csv
+!/saidas/semana10/diagnostico.csv
+!/saidas/semana10/economia_cortes.csv
+!/saidas/semana10/erros_perfil.csv
+!/saidas/semana10/erros_plano.csv
+!/saidas/semana10/escada_modelos_treino_teste.csv
+!/saidas/semana10/exemplos_gemini.json
+!/saidas/semana10/ic_a2_vs_a0.csv
+!/saidas/semana10/mapas.csv
+!/saidas/semana10/mapas_parque_aula5.csv
+!/saidas/semana10/odds_ratios_logistica.csv
+!/saidas/semana10/previa_push.png
+!/saidas/semana10/resumo_carteira_v1.json
+!/saidas/semana10/shap.csv
+!/saidas/semana10/shap_piloto_limpo.csv
+!/saidas/semana10/uplift_xgb.csv
+!/saidas/semana10/validacao_extracao_ia.csv
+!/saidas/semana10/validacao_post_prompt_calibrado.csv
 .streamlit/secrets.toml
 /modelos/
 
@@ -40,3 +65,6 @@ saidas/entrega_semana5/
 saidas/entrega_semana5.zip
 saidas/entrega_semana5_com_resolucao_mestre.zip
 saidas/entrega_semana5_alinhada_ao_guia.zip
+
+!/saidas/semana10/04_Validar_Gemini.md
+!/saidas/semana10/validacao_gemini_1712.json

@@ -1,0 +1,201 @@
+{
+  "info": {
+    "name": "Vitaliza · API de Retenção (Semana 10)",
+    "description": "Coleção pronta para testes locais (127.0.0.1:8000) ou nuvem privada. Usa perfis sintéticos (D001–D006) e mantém api_key vazia por segurança.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "api_key",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Saúde e versão SHA-256 do modelo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/saude",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "saude"
+          ]
+        },
+        "description": "Verifica disponibilidade e hash SHA-256 do XGBoost carregado."
+      }
+    },
+    {
+      "name": "2. Consultar D001 (Prevenção · Atleta ao Ar Livre)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/assinantes/D001?corte=0.20",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "assinantes",
+            "D001"
+          ],
+          "query": [
+            {
+              "key": "corte",
+              "value": "0.20"
+            }
+          ]
+        },
+        "description": "Perfil sintético em Prevenção (score ~36,9%, corte 20%)."
+      }
+    },
+    {
+      "name": "3. Consultar D005 (Recuperação · Renovação desligada)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/assinantes/D005?corte=0.20",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "assinantes",
+            "D005"
+          ],
+          "query": [
+            {
+              "key": "corte",
+              "value": "0.20"
+            }
+          ]
+        },
+        "description": "Demonstra por que score alto (99,7%) com renovação desligada vai para Recuperação e não dispara push."
+      }
+    },
+    {
+      "name": "4. Prever por atributos (POST /v1/prever · D001)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/prever?corte=0.20",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "prever"
+          ],
+          "query": [
+            {
+              "key": "corte",
+              "value": "0.20"
+            }
+          ]
+        },
+        "description": "Inferência stateless usando os 12 atributos estruturados.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mensal\": 1,\n  \"tempo_casa_meses\": 3.0,\n  \"anual_vence_60d\": 0,\n  \"treinos_mes\": 5.0,\n  \"regularidade\": 0.4,\n  \"n_modalidades\": 2,\n  \"pct_ar_livre\": 0.9,\n  \"dias_sem_treinar\": 15,\n  \"queda_uso\": 1,\n  \"loja\": 1,\n  \"renovacao_desligada\": 0,\n  \"desligada_e_vence_60d\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Erro esperado 404 (código inexistente)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/assinantes/INEXISTENTE",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "assinantes",
+            "INEXISTENTE"
+          ]
+        },
+        "description": "Valida tratamento de erro 404."
+      }
+    },
+    {
+      "name": "6. Erro esperado 422 (entrada incoerente)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/prever",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "prever"
+          ]
+        },
+        "description": "Valida rejeição Pydantic quando mensal=1 e anual_vence_60d=1.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mensal\": 1,\n  \"tempo_casa_meses\": 3.0,\n  \"anual_vence_60d\": 1,\n  \"treinos_mes\": 5.0,\n  \"regularidade\": 0.4,\n  \"n_modalidades\": 2,\n  \"pct_ar_livre\": 0.9,\n  \"dias_sem_treinar\": 15,\n  \"queda_uso\": 1,\n  \"loja\": 1,\n  \"renovacao_desligada\": 0,\n  \"desligada_e_vence_60d\": 0\n}"
+        }
+      }
+    }
+  ]
+}

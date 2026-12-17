@@ -1,0 +1,13 @@
+variavel,shap_abs_medio_global,shap_variacao_piloto_mad,shap_desvio_piloto_std,constante_no_piloto
+tempo_casa_meses,0.21641336,0.21761523,0.30734175,False
+dias_sem_treinar,0.21113959,0.20088801,0.28016967,False
+pct_ar_livre,0.15321775,0.15352598,0.1658575,False
+treinos_mes,0.15199406,0.15169027,0.19076853,False
+loja,0.069375925,0.06821502,0.07902126,False
+queda_uso,0.06125582,0.062327676,0.10793278,False
+mensal,0.9943484,0.054214254,0.06900856,False
+n_modalidades,0.0457858,0.046257954,0.07461953,False
+regularidade,0.030417034,0.027651487,0.03733245,False
+desligada_e_vence_60d,0.44241312,0.010972957,0.013865094,False
+anual_vence_60d,0.1028512,0.003974425,0.0045535928,False
+renovacao_desligada,0.0024212115,0.00014481152,0.00020387777,False

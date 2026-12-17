@@ -31,3 +31,6 @@ openpyxl==3.1.5
 fastapi==0.168.0
 uvicorn==0.56.0
 httpx==0.29.0
+
+# Exportação local dos slides e anexos da Semana 10
+playwright==1.66.0

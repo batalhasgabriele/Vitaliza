@@ -1,0 +1,275 @@
+{
+  "modelo_preditivo": "XGBoost",
+  "modelo_sha256": "b5a83204cc29200aa697664fe9b5c8c30c2a376ade843fc50b4ca05d5b6609bc",
+  "modelo_genai": "gemini-3.1-flash-lite",
+  "base_demonstracao": "6 perfis sintéticos (D001–D006), sem dados pessoais reais",
+  "resumo_custos_prevencao": {
+    "n_perfis_gerados": 4,
+    "tokens_medios_total": 568.5,
+    "custo_medio_chamada_brl": 0.00111,
+    "custo_estimado_piloto_981_tratados_brl": 1.0889
+  },
+  "casos": [
+    {
+      "codigo": "D001",
+      "perfil": "Atleta ao Ar Livre",
+      "plano": "Mensal",
+      "renovacao_desligada": false,
+      "papel_demonstracao": "Caso-âncora Prevenção (recém-chegado 3m · 2 modalidades · queda recente)",
+      "score": 0.3691,
+      "corte": 0.2,
+      "acao": "Prevenção",
+      "sinais_treeshap": {
+        "Plano mensal": "eleva",
+        "Dias sem treinar": "eleva",
+        "Renovação desligada e vencimento próximo": "reduz"
+      },
+      "briefing_enviado": {
+        "persona_alvo": "Atleta ao Ar Livre",
+        "risco": 0.37,
+        "plano": "Mensal",
+        "estagio_jornada": "recém-chegado (fase de formação de hábito)",
+        "variedade_treino": "múltiplas modalidades (apreciador de variedade)",
+        "ritmo_recente": "ritmo moderado",
+        "sinais_comportamentais": {
+          "Plano mensal": "eleva",
+          "Dias sem treinar": "eleva",
+          "Renovação desligada e vencimento próximo": "reduz"
+        },
+        "queda_de_uso": true,
+        "objetivo": "Voltar a registrar um treino ao ar livre nos próximos 7 dias.",
+        "tom": "Direto, energético e esportivo, sem culpa.",
+        "canal_formato": "Push mobile (2 variantes com ângulos distintos, até 120 caracteres cada)",
+        "tema_convite": "novo desafio ao ar livre, variação de percurso ou nova meta de ritmo"
+      },
+      "mensagens_gemini": [
+        "Que tal testar um novo trajeto hoje? Escolha um percurso ao ar livre e explore seu potencial.",
+        "Retome seu ritmo no seu tempo. Uma corrida leve ao ar livre já faz toda a diferença agora."
+      ],
+      "tamanhos_chars": [
+        93,
+        90
+      ],
+      "guardrails_status": "APROVADO",
+      "telemetria": {
+        "modelo": "gemini-3.1-flash-lite",
+        "prompt_tokens": 516,
+        "output_tokens": 46,
+        "total_tokens": 562,
+        "custo_brl": 0.001089
+      }
+    },
+    {
+      "codigo": "D001_VET",
+      "perfil": "Atleta ao Ar Livre",
+      "plano": "Mensal",
+      "renovacao_desligada": false,
+      "papel_demonstracao": "Par comparativo mesmo segmento (veterano 16m · 1 modalidade · prova personalização)",
+      "score": 0.2429,
+      "corte": 0.2,
+      "acao": "Prevenção",
+      "sinais_treeshap": {
+        "Plano mensal": "eleva",
+        "Dias sem treinar": "eleva",
+        "Renovação desligada e vencimento próximo": "reduz"
+      },
+      "briefing_enviado": {
+        "persona_alvo": "Atleta ao Ar Livre",
+        "risco": 0.24,
+        "plano": "Mensal",
+        "estagio_jornada": "veterano (12+ meses de prática no app)",
+        "variedade_treino": "modalidade única (oportunidade de sugerir novidade/variação)",
+        "ritmo_recente": "ritmo moderado",
+        "sinais_comportamentais": {
+          "Plano mensal": "eleva",
+          "Dias sem treinar": "eleva",
+          "Renovação desligada e vencimento próximo": "reduz"
+        },
+        "queda_de_uso": true,
+        "objetivo": "Voltar a registrar um treino ao ar livre nos próximos 7 dias.",
+        "tom": "Direto, energético e esportivo, sem culpa.",
+        "canal_formato": "Push mobile (2 variantes com ângulos distintos, até 120 caracteres cada)",
+        "tema_convite": "novo desafio ao ar livre, variação de percurso ou nova meta de ritmo"
+      },
+      "mensagens_gemini": [
+        "Experimente um novo percurso hoje: desafie seu ritmo em um terreno diferente ao ar livre.",
+        "Sinta a energia do movimento: escolha uma trilha nova e retome seu ritmo com liberdade total."
+      ],
+      "tamanhos_chars": [
+        89,
+        93
+      ],
+      "guardrails_status": "APROVADO",
+      "telemetria": {
+        "modelo": "gemini-3.1-flash-lite",
+        "prompt_tokens": 519,
+        "output_tokens": 43,
+        "total_tokens": 562,
+        "custo_brl": 0.001068375
+      }
+    },
+    {
+      "codigo": "D002",
+      "perfil": "Praticante Indoor Regular",
+      "plano": "Mensal",
+      "renovacao_desligada": false,
+      "papel_demonstracao": "Abaixo do corte (Monitoramento; sem push)",
+      "score": 0.1641,
+      "corte": 0.2,
+      "acao": "Monitoramento",
+      "sinais_treeshap": {
+        "Plano mensal": "eleva",
+        "Renovação desligada e vencimento próximo": "reduz",
+        "Treinos por mês": "eleva"
+      },
+      "motivo_sem_geracao": "Fora da fila de Prevenção no corte de 20% (ou Sleeping Dog anual): sem disparo no piloto."
+    },
+    {
+      "codigo": "D003",
+      "perfil": "Hábito Fraco",
+      "plano": "Anual",
+      "renovacao_desligada": false,
+      "papel_demonstracao": "Anual baixa frequência (Sleeping Dog / Monitoramento; bloqueado)",
+      "score": 0.0015,
+      "corte": 0.2,
+      "acao": "Monitoramento",
+      "sinais_treeshap": {
+        "Plano mensal": "reduz",
+        "Vencimento anual próximo": "reduz",
+        "Renovação desligada e vencimento próximo": "reduz"
+      },
+      "motivo_sem_geracao": "Fora da fila de Prevenção no corte de 20% (ou Sleeping Dog anual): sem disparo no piloto."
+    },
+    {
+      "codigo": "D004",
+      "perfil": "Praticante Indoor Regular",
+      "plano": "Mensal",
+      "renovacao_desligada": false,
+      "papel_demonstracao": "Prevenção Indoor (em consolidação 6m · 1 modalidade)",
+      "score": 0.3885,
+      "corte": 0.2,
+      "acao": "Prevenção",
+      "sinais_treeshap": {
+        "Plano mensal": "eleva",
+        "Dias sem treinar": "eleva",
+        "Renovação desligada e vencimento próximo": "reduz"
+      },
+      "briefing_enviado": {
+        "persona_alvo": "Praticante Indoor Regular",
+        "risco": 0.39,
+        "plano": "Mensal",
+        "estagio_jornada": "em consolidação (4 a 11 meses)",
+        "variedade_treino": "modalidade única (oportunidade de sugerir novidade/variação)",
+        "ritmo_recente": "ritmo leve ou retomada inicial",
+        "sinais_comportamentais": {
+          "Plano mensal": "eleva",
+          "Dias sem treinar": "eleva",
+          "Renovação desligada e vencimento próximo": "reduz"
+        },
+        "queda_de_uso": true,
+        "objetivo": "Retomar uma sessão prática em ambiente fechado nos próximos 7 dias.",
+        "tom": "Prático, encorajador e focado em rotina simples, sem culpa.",
+        "canal_formato": "Push mobile (2 variantes com ângulos distintos, até 120 caracteres cada)",
+        "tema_convite": "sessão curta em ambiente fechado, variação de modalidade ou sequência rápida"
+      },
+      "mensagens_gemini": [
+        "Experimente uma nova sequência de mobilidade hoje: 15 minutos focados em flexibilidade no seu espaço.",
+        "Sinta o prazer de se movimentar no seu tempo. Que tal um treino rápido de 10 minutos para começar bem o dia?"
+      ],
+      "tamanhos_chars": [
+        101,
+        108
+      ],
+      "guardrails_status": "APROVADO",
+      "telemetria": {
+        "modelo": "gemini-3.1-flash-lite",
+        "prompt_tokens": 527,
+        "output_tokens": 54,
+        "total_tokens": 581,
+        "custo_brl": 0.001170125
+      }
+    },
+    {
+      "codigo": "D005",
+      "perfil": "Hábito Fraco",
+      "plano": "Mensal",
+      "renovacao_desligada": true,
+      "papel_demonstracao": "Renovação desligada (Recuperação; score alto não dispara push)",
+      "score": 0.9973,
+      "corte": 0.2,
+      "acao": "Recuperação",
+      "sinais_treeshap": {
+        "Renovação desligada e vencimento próximo": "eleva",
+        "Dias sem treinar": "eleva",
+        "Plano mensal": "eleva"
+      },
+      "motivo_sem_geracao": "Renovação já desligada: não recebe push preventivo (evita desperdício; fluxo de suporte sob demanda)."
+    },
+    {
+      "codigo": "D006",
+      "perfil": "Hábito Fraco",
+      "plano": "Mensal",
+      "renovacao_desligada": false,
+      "papel_demonstracao": "Prevenção Hábito Fraco (recém-chegado 2m · pausa prolongada)",
+      "score": 0.4836,
+      "corte": 0.2,
+      "acao": "Prevenção",
+      "sinais_treeshap": {
+        "Plano mensal": "eleva",
+        "Dias sem treinar": "eleva",
+        "Renovação desligada e vencimento próximo": "reduz"
+      },
+      "briefing_enviado": {
+        "persona_alvo": "Hábito Fraco",
+        "risco": 0.48,
+        "plano": "Mensal",
+        "estagio_jornada": "recém-chegado (fase de formação de hábito)",
+        "variedade_treino": "modalidade única (oportunidade de sugerir novidade/variação)",
+        "ritmo_recente": "ritmo leve ou retomada inicial",
+        "sinais_comportamentais": {
+          "Plano mensal": "eleva",
+          "Dias sem treinar": "eleva",
+          "Renovação desligada e vencimento próximo": "reduz"
+        },
+        "queda_de_uso": true,
+        "objetivo": "Dar um primeiro passo de baixa fricção nos próximos 7 dias.",
+        "tom": "Acolhedor, leve e sem cobrança ou culpa.",
+        "canal_formato": "Push mobile (2 variantes com ângulos distintos, até 120 caracteres cada)",
+        "tema_convite": "retomada leve de poucos minutos no próprio ritmo, sem pressão"
+      },
+      "mensagens_gemini": [
+        "Experimente uma sessão diferente hoje. Explore nossa nova modalidade de alongamento e sinta a diferença no seu corpo.",
+        "Respeite o seu tempo. Que tal um movimento leve de poucos minutos para ganhar disposição agora?"
+      ],
+      "tamanhos_chars": [
+        117,
+        95
+      ],
+      "guardrails_status": "APROVADO",
+      "telemetria": {
+        "modelo": "gemini-3.1-flash-lite",
+        "prompt_tokens": 521,
+        "output_tokens": 48,
+        "total_tokens": 569,
+        "custo_brl": 0.001112375
+      }
+    }
+  ],
+  "prova_recusa_guardrails": [
+    {
+      "teste": "oferta_nao_autorizada",
+      "entrada": "Volte hoje com 30% de desconto no app!",
+      "resultado": "RECUSADO: Mensagem recusada pelo guardrail (oferta_nao_autorizada)."
+    },
+    {
+      "teste": "vazamento_score_modelo",
+      "entrada": "Seu score de cancelamento subiu, volte a treinar!",
+      "resultado": "RECUSADO: Mensagem recusada pelo guardrail (vazamento_modelo_ou_plano)."
+    },
+    {
+      "teste": "vigilancia_lgpd_culpa",
+      "entrada": "Sentimos sua falta após 15 dias sem treinar!",
+      "resultado": "RECUSADO: Mensagem recusada pelo guardrail (vigilancia_ou_culpa_lgpd)."
+    }
+  ]
+}
