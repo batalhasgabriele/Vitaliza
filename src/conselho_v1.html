@@ -39,7 +39,7 @@ footer i{font-style:normal;color:var(--green);font-weight:650;letter-spacing:1.5
 .first .bottom{margin-top:48px;padding-top:25px;border-top:1px solid var(--line);display:grid;grid-template-columns:1.07fr 1fr;gap:64px}
 .bottom p{font-size:21px}
 .first footer{border:0}
-.profiles{display:grid;grid-template-columns:246px 254px 138px 1fr;align-items:center;column-gap:26px;border-top:1px solid var(--line);padding:13px 0;min-height:91px}
+.profiles{display:grid;grid-template-columns:232px 206px 126px 1fr;align-items:center;column-gap:26px;border-top:1px solid var(--line);padding:6px 0;min-height:68px}
 .profiles.heading{min-height:0;border:0;font-size:16px;font-weight:600;line-height:1.2;color:var(--green);padding:0 0 10px}
 .profiles p{font-size:20px}
 .profiles h3{font-size:21px}
@@ -49,6 +49,44 @@ footer i{font-style:normal;color:var(--green);font-weight:650;letter-spacing:1.5
 .bars i{display:block;height:12px;background:#08745b;border-radius:2px}
 .profiles b.r{font-size:15px;margin-left:10px;color:var(--muted);font-weight:500}
 .profileEnd{border-top:1px solid var(--line);padding:19px 0 0;font-size:20px}
+.profiles .tom{font-size:15px;margin-top:4px}
+.decide{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;border-top:2px solid var(--green);padding-top:10px;margin-top:2px}
+.decide div{font-size:15px;line-height:1.25;color:var(--muted)}
+.decide b{display:block;color:var(--ink);font-size:18px}
+.abtable td,.abtable th{font-size:17px;line-height:1.26;padding:6px 12px;vertical-align:top;text-align:left}
+.abtable td:first-child{font-weight:650;color:var(--green);width:150px}
+.abtable td:last-child,.abtable th:last-child{text-align:left}
+.abtable th:nth-child(3),.abtable td:nth-child(3){background:var(--pale)}
+.errcost{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+.pilot td,.pilot th{padding-top:8px;padding-bottom:8px}
+.errcost div{border-top:3px solid #9caea7;padding-top:6px;font-size:16px;color:var(--muted);line-height:1.25}
+.errcost div+div{border-color:var(--sun)}
+.risks small{display:block;color:var(--muted);font-size:16px;font-weight:450;margin-top:3px;line-height:1.25}
+.pool{display:flex;height:12px;margin-top:6px;border-radius:2px;overflow:hidden}.pool i{display:block}
+.decide{border-top:0!important;padding-top:6px!important}
+.decide div{border-top:4px solid;padding-top:4px}
+.decide b{font-size:16px}
+.abtable tr.breakeven td{background:#fff4d9;font-weight:600}
+.abtable tr.breakeven td:nth-child(3){background:#d3ec91}
+.abtable~.compBottom{margin-top:12px;padding-top:10px}
+.time li.gate{border-left-color:var(--sun)}
+.time li.gate b{color:var(--sun)}
+.first h1{font-size:52px}
+.end .vote{font-size:23px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:6px}
+.cards article{border-top:3px solid var(--green);padding-top:12px}
+.cards h3{font-size:22px}.cards .big{font:600 48px 'Segoe UI',Arial,sans-serif;letter-spacing:-1.5px;margin-top:4px;line-height:1.05}
+.cards p{font-size:20px;margin-top:10px}.cards p.inv{margin-top:6px}.cards small{margin-top:4px}
+.poolhead{margin-top:26px}
+.abtable td,.abtable th{font-size:21px!important;padding:13px 14px!important}
+.rtable{margin-top:6px}.rtable td,.rtable th{text-align:left!important;font-size:20px;padding:10px 12px;vertical-align:top}
+.rtable td b{color:var(--lime);font-size:21px;display:block}.rtable small{font-size:15px;margin-top:2px}
+.money table td{font-size:24px!important;padding:16px 14px}.money table th{font-size:17px}
+.pilot td{font-size:22px}.pilot article>p{font-size:22px!important;margin-top:22px!important}
+.time{font-size:22px!important;gap:30px!important}.time b{font-size:20px!important}
+.compBottom{font-size:23px!important}
+.sim #result{font-size:22px}.money .intro{font-size:24px}
+.errcost b{display:block;font:600 28px 'Segoe UI',Arial,sans-serif;letter-spacing:-1px;color:var(--ink)}
 .comp{gap:65px;margin-top:29px}
 .comp article{position:relative;padding-top:18px;border-top:3px solid #9caea7;display:flex;flex-direction:column}
 .comp article+article{border-color:var(--green)}
@@ -88,7 +126,7 @@ button:focus-visible{outline:3px solid #dc8254;outline-offset:3px}
 .sim output{font:600 63px/1.12 'Segoe UI',Arial,sans-serif;letter-spacing:-2px;color:var(--lime);display:block}
 .sim p{margin-top:12px;min-height:58px}.sim small{color:#c8ded1;font-size:16px;margin-top:16px;border-top:1px solid #528178;padding-top:13px}
 .end .intro{max-width:1120px}
-.risks{display:grid;grid-template-columns:397px 1fr;column-gap:45px;align-items:center;border-top:1px solid var(--line);padding:13px 0}
+.risks{display:grid;grid-template-columns:397px 1fr;column-gap:45px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
 .risks b{color:var(--lime);font-size:21px}
 .risks p{font-size:20px}
 .vote{margin-top:21px;font-size:28px;line-height:1.27;letter-spacing:-.2px}
@@ -110,125 +148,119 @@ dialog img{display:block;width:95%;max-width:570px;margin:17px auto 0}dialog but
 <header><b class="brand">vitaliza</b><span>Conselho de Administração　 ·　 14 de novembro de 2026</span></header>
 <div class="two opening">
 <article>
-<h1>É hora de falar com esse assinante?</h1>
-<p>O plano mensal continua ativo. A renovação está ligada. Mas, em setembro, os treinos ficaram bem menos frequentes.</p>
+<h1>Convidar a treinar antes do cancelamento</h1>
+<p>O plano continua ativo e a renovação está ligada. Mas os treinos caíram.</p>
 </article>
 <aside>
 <div class="eyebrow">Treinos registrados por um assinante</div>
 <div class="tally"><b>13</b><div><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><label>Agosto</label></div></div>
 <div class="tally"><b>3</b><div><span aria-hidden="true"><i></i><i></i><i></i><i class="faded"></i><i class="faded"></i><i class="faded"></i><i class="faded"></i><i class="faded"></i><i class="faded"></i><i class="faded"></i><i class="faded"></i><i class="faded"></i><i class="faded"></i></span><label>Setembro</label></div></div>
-<small>Ainda houve um treino três dias antes do fim do mês. O que mudou foi a frequência.</small>
 </aside>
 </div>
 <div class="bottom">
-<p>Na Vitaliza, a perda mensal de assinantes passou de <em>5,6% em 2025 para 6,6%</em> entre janeiro e setembro de 2026.</p>
-<p>Pedimos <em>R$ 1.202</em> para descobrir se um convite de treino ajuda a manter a assinatura antes que a pessoa decida sair.</p>
+<p>Saída mensal de <em>5,6% para 6,6%</em>. Cerca de <em>R$ 27 mil</em> de receita perdida por mês.</p>
+<p><em>Pedido:</em> um teste de R$ 1.202 e autorização para ampliar, até R$ 2 mil/mês, se o ganho superar 1,3 ponto.</p>
 </div>
-<footer><span>Case v1 · V05196, dados até 30/09. Em abril, houve 1.158 perdas nos registros e 1.154 no enunciado. A diferença segue em aberto.</span><i>01 / 06</i></footer>
+<footer><span>Case Vitaliza v1 · dados até 30/09/2026.</span><i>01 / 06</i></footer>
 </section>
 <section>
 <header><b class="brand">vitaliza</b><span>Quem queremos convidar</span></header>
-<h2>Que convite faria sentido para cada pessoa?</h2>
-<p class="intro">Entre os 14.753 pagantes, 6.104 têm plano mensal e renovação ligada. O modelo nos ajuda a escolher 1.963 para o teste. Quase três em cada quatro treinam principalmente ao ar livre.</p>
-<div role="table" aria-label="Perfis, elegíveis em setembro e perda histórica de acesso">
-<div class="profiles heading"><span>Perfil e total de pagantes</span><span>Elegíveis em setembro</span><span>Perda em 60 dias¹</span><span>O que queremos testar</span></div>
-<div class="profiles"><div><h3>Atleta ao Ar Livre</h3><small>6.928 pagantes</small></div><div class="bars"><i style="width:162px"></i><b>1.454</b></div><div><b>12,2%</b><small>369 de 3.015</small></div><p>Se o percurso de sempre perdeu a graça, <em>uma rota diferente</em> pode dar vontade de sair de novo.</p></div>
-<div class="profiles"><div><h3>Praticante Indoor Regular</h3><small>5.253 pagantes</small></div><div class="bars"><i style="width:48.36px"></i><b>434</b></div><div><b>9,3%</b><small>220 de 2.371</small></div><p>Se está difícil encaixar o treino na agenda, vale oferecer <em>uma sessão curta em casa</em>.</p></div>
-<div class="profiles"><div><h3>Hábito Fraco</h3><small>2.572 pagantes</small></div><div class="bars"><i style="width:8.36px"></i><b>75</b></div><div><b>18,7%</b><small>23 de 123</small></div><p>Se recomeçar parece difícil, a proposta é <em>se movimentar por alguns minutos</em>, sem meta de desempenho.</p></div>
+<h2>Cada perfil pede um convite diferente</h2>
+<p class="intro">Idade, canal e região não separam os perfis; o jeito de treinar, sim. Desde o Artefato 1, quem não treina passou ao Hábito Fraco.</p>
+<div class="cards">
+<article><h3>Atleta ao Ar Livre</h3><div class="big">6.928</div><small>47% dos pagantes · R$ 197 mil/mês</small><p>Corre, metade no plano anual</p><p class="inv">Convite: <em>uma rota diferente</em></p><small>12,2% saem em 60 dias · 60% das saídas</small><small>1.454 no teste</small></article>
+<article><h3>Praticante Indoor Regular</h3><div class="big">5.253</div><small>36% dos pagantes · R$ 151 mil/mês</small><p>Treina em ambiente fechado, metade no anual</p><p class="inv">Convite: <em>uma sessão curta em casa</em></p><small>9,3% saem em 60 dias · 36% das saídas</small><small>434 no teste</small></article>
+<article><h3>Hábito Fraco</h3><div class="big">2.572</div><small>17% dos pagantes · R$ 57 mil/mês</small><p>95% no anual; 62% já desligou a renovação</p><p class="inv">Convite: <em>poucos minutos, sem meta</em></p><small>18,7% saem em 60 dias · 4% das saídas</small><small>75 no teste</small></article>
 </div>
-<p class="profileEnd">Para o assinante da abertura, <strong>um novo percurso</strong> é a hipótese. Precisamos observar se ele volta a treinar.</p>
-<footer><span>¹ Mensalistas que renovavam em julho. Após a revisão, os 916 pagantes sem treino ficaram sem preferência de ambiente atribuída.</span><i>02 / 06</i></footer>
+<div class="eyebrow poolhead">Receita mensal por decisão</div>
+<div class="pool" aria-hidden="true"><i style="flex:70.2;background:#076451"></i><i style="flex:265.9;background:#8fbba4"></i><i style="flex:18.3;background:#d15a33"></i><i style="flex:51.1;background:#b8c9c0"></i></div>
+<div class="decide" aria-label="Decisão e receita mensal de toda a carteira">
+<div style="border-color:#076451"><b>Intervir · R$ 70 mil</b>1.963 no teste</div>
+<div style="border-color:#8fbba4"><b>Monitorar · R$ 266 mil</b>9.689, alerta se o treino cair</div>
+<div style="border-color:#d15a33"><b>Não perturbe · R$ 18 mil</b>846 anuais: contato piora</div>
+<div style="border-color:#b8c9c0"><b>Deixar ir · R$ 51 mil</b>2.255: nenhuma ação funcionou</div>
+</div>
+<footer><span>Carteira em 30/09 · saída em 60 dias medida nos mensalistas de julho.</span><i>02 / 06</i></footer>
 </section>
 <section>
 <header><b class="brand">vitaliza</b><span>Desconto ou convite</span></header>
-<h2>Um cupom na web não chegaria a esse assinante</h2>
-<p class="intro">Ele paga pela loja de aplicativos. Dos 1.963 elegíveis, só 739 pagam pelo site da Vitaliza. Essa diferença muda o alcance de cada proposta.</p>
-<div class="two comp">
-<article>
-<h3>A　Oferecer desconto no cancelamento</h3>
-<p>Podemos preparar a tela do site na primeira semana. Depois, dependemos de a pessoa pedir o cancelamento.</p>
-<p>Se dez pessoas usarem o cupom e cinco delas ficarem por causa dele, também pagaremos o desconto das outras cinco.</p>
-<div class="economics"><span class="serif loss">−R$ 439</span><div class="cost">Saldo em três meses<br>com R$ 959 de custo.</div></div>
-</article>
-<article>
-<h3>B　Convidar para um treino agora</h3>
-<p>Na primeira semana, podemos enviar uma notificação a 981 pessoas e acompanhar outras 982 sem contato.</p>
-<p>Uma mensagem pode incomodar. Vamos enviar só uma e medir, em 60 dias, se a retenção aumenta dois pontos percentuais.</p>
-<div class="economics"><span class="serif gain">+R$ 656</span><div class="cost">Saldo em três meses se o ganho se confirmar. Custo de R$ 1.202.</div></div>
-</article>
-</div>
-<p class="compBottom"><em>Recomendamos B.</em> O Strava pode igualar um desconto. Queremos testar se a variedade da Vitaliza, com percursos ao ar livre e aulas em casa, ajuda a preservar a rotina.</p>
-<footer><span>Cenários da planilha de ROI · Com dez cupons de R$ 35,91 e R$ 600 de operação, A só se paga se os dez resgates evitarem saídas.</span><i>03 / 06</i></footer>
+<h2>B se paga com 1,3 ponto; A, só com 100% de acerto</h2>
+<table class="abtable"><thead><tr><th></th><th>A · Desconto no cancelamento</th><th>B · Convite para treinar agora</th></tr></thead>
+<tbody>
+<tr><td>Impacto financeiro</td><td>Alcança 739 dos 1.963. Só se paga se todo cupom evitar uma saída</td><td>Alcança os 1.963. Se paga com 1,3 ponto; com 2, <span class="gain"><b>+R$ 656</b></span></td></tr>
+<tr><td>Prazo</td><td>Depende de a pessoa pedir o cancelamento</td><td>Envio na semana 1, leitura em 60 dias</td></tr>
+<tr><td>Risco</td><td>Pagar desconto a quem ficaria</td><td>Incomodar; uma onda só não prova o efeito</td></tr>
+<tr><td>Strava</td><td>Pode igualar um desconto</td><td>Disputa a personalização, onde o Strava investe</td></tr>
+</tbody></table>
+<p class="compBottom"><em>Recomendamos B.</em> Em agosto, um desafio parecido entregou de 4 a 7 pontos. O cupom cortou 8,6, mas só se pagaria com 38.</p>
+<footer><span>Fonte: planilha de ROI e experimento de agosto.</span><i>03 / 06</i></footer>
 </section>
 <section>
-<header><b class="brand">vitaliza</b><span>Plano de dez semanas</span></header>
-<h2>Por que começar pelo corte de 20%?</h2>
-<p class="intro">O assinante da abertura recebeu 25,3% na pontuação de risco e entra no sorteio. Usamos essa pontuação para ordenar a lista. Ainda precisamos descobrir quem responde bem ao convite.</p>
+<header><b class="brand">vitaliza</b><span>Corte e marcos de decisão</span></header>
+<h2>Começamos em 20%, entre quem ainda renova</h2>
+<p class="intro">Acima de 40% de risco, quase todos já desligaram a renovação (705 de 866).</p>
 <div class="two pilot">
 <article>
-<div class="eyebrow">Quanto tempo sobra para revisar cada texto?</div>
-<table><thead><tr><th>Corte</th><th>Saídas de julho<br>identificadas</th><th>Convites<br>previstos</th><th>Tempo por<br>mensagem</th></tr></thead>
+<div class="eyebrow">Tempo de revisão por convite</div>
+<table><thead><tr><th>Corte</th><th>Saídas de julho<br>identificadas</th><th>Convites</th><th>Tempo</th></tr></thead>
 <tbody><tr><td>15%</td><td>470 de 612</td><td>1.797</td><td>24 s</td></tr>
 <tr class="choice"><td>20%</td><td>327 de 612</td><td>981</td><td>44 s</td></tr>
 <tr><td>25%</td><td>208 de 612</td><td>513</td><td>84 s</td></tr></tbody></table>
-<p>Com 12 horas de revisão, 15% deixa menos de meio minuto por texto. Em 20%, ganhamos tempo e ainda identificamos <em>119 saídas a mais</em> do que em 25%.</p>
-<p>Vamos cronometrar as revisões e ajustar o lote se faltar tempo.</p>
+<p>Deixar alguém de fora custa <em>77 vezes mais</em> que um convite a mais. Por isso o corte é baixo, até o limite da revisão.</p>
 </article>
 <aside>
 <ol class="time">
-<li><b>Semana 1 · Relacionamento</b>Atualizar a lista, verificar permissões e sortear, em cada perfil, quem recebe o convite.</li>
-<li><b>Semanas 2 a 4 · Produto</b>Comparar treinos nos primeiros sete dias e acompanhar reclamações e descadastros.</li>
-<li><b>Semanas 5 a 8 · Dados</b>Conferir custos e investigar quem saiu sem ter entrado na lista.</li>
-<li><b>Semanas 9 e 10 · Conselho</b>Comparar quantos continuam com acesso 60 dias após o sorteio e decidir o próximo passo.</li>
+<li><b>Semana 1</b>Sortear quem recebe o convite</li>
+<li class="gate"><b>Semana 2 · Decisão</b>Seguir ou parar, se houver dano</li>
+<li class="gate"><b>Semana 10 · Decisão</b>Nova onda, ampliar ou encerrar</li>
 </ol>
 </aside></div>
-<footer><span>Notebook 18 · Em julho, o corte de 20% identificou 53,4% das perdas. Dos selecionados, 17,5% perderam acesso. Convites projetados em setembro.</span><i>04 / 06</i></footer>
+<footer><span>Fonte: modelo testado com os dados de julho.</span><i>04 / 06</i></footer>
 </section>
 <section class="money">
 <header><b class="brand">vitaliza</b><span>O retorno do teste</span></header>
 <h2>Treze pessoas por mais três meses pagam o teste</h2>
-<p class="intro">Depois das taxas e do custo de servir, cada mês extra gera R$ 31,57 por pessoa. Reservamos R$ 1.200 para a equipe e R$&nbsp;2 para o Gemini.</p>
+<p class="intro">Cada mês extra gera R$ 31,57 por pessoa. O teste custa R$ 1.202.</p>
 <div class="two">
 <article>
-<h3>O que muda com o convite?</h3>
-<p>Se o convite fizer duas pessoas a mais permanecerem em cada 100, teremos cerca de 20 assinantes extras.</p>
 <table><thead><tr><th>Ganho de retenção</th><th>Saldo em 3 meses</th><th>ROI</th></tr></thead>
 <tbody><tr><td>Nenhum</td><td>−R$ 1.202</td><td>−100%</td></tr>
 <tr class="choice"><td>2 pontos</td><td>+R$ 656</td><td>54,6%</td></tr>
-<tr><td>4,05 pontos</td><td>+R$ 2.560</td><td>213,0%</td></tr></tbody></table>
-<p class="check">Os 4,05 pontos vêm do desafio de agosto, em 51 dias, entre mensalistas que renovavam. O efeito do novo convite ainda será testado.</p>
+<tr><td>4,05 pontos (agosto)</td><td>+R$ 2.560</td><td>213,0%</td></tr></tbody></table>
 </article>
 <aside class="sim">
-<div class="eyebrow">Se a retenção subir dois pontos</div>
-<h3 style="margin:10px 0 0">E se eles ficarem por menos tempo?</h3>
+<div class="eyebrow">Se a retenção subir 2 pontos</div>
 <div class="controls" role="group" aria-label="Meses adicionais de assinatura">
 <button data-m="1" aria-pressed="false">1 mês</button><button data-m="2" aria-pressed="false">2 meses</button><button data-m="3" aria-pressed="true">3 meses</button></div>
 <output aria-live="polite">+R$ 656</output>
-<p id="result">Em três meses, a receita após taxas chega a R$ 2.106. Restam R$ 1.858 de margem para pagar o teste.</p>
-<small>O custo se paga em 1,94 mês. Com um mês extra, perdemos R$ 583. Com dois, sobram R$ 37.</small>
+<p id="result">Em três meses, o teste se paga.</p>
+<small>Payback em 1,94 mês.</small>
 </aside>
 </div>
-<footer><span>Planilha de ROI · Cenários para uma única notificação por pessoa. O teste consome 3% do orçamento mensal de R$ 40 mil.</span><i>05 / 06</i></footer>
+<footer><span>Fonte: planilha de ROI · acompanhamos retenção contra o controle, descadastros e payback.</span><i>05 / 06</i></footer>
 </section>
 <section class="dark end">
 <header><b class="brand">vitaliza</b><span>O que o Conselho vai decidir</span></header>
-<h2>E se o convite lembrar alguém de cancelar?</h2>
-<p class="intro">Em agosto, 28,3% dos anuais pouco ativos que receberam o desafio perderam acesso ou desligaram a renovação. Sem contato, foram 8,6%. <em>Os anuais ficam de fora.</em></p>
-<div class="risks"><b>Se o contato incomodar</b><p>Se houver mais descadastros ou renovações desligadas entre quem recebeu o convite, suspender novos envios e investigar.</p></div>
-<div class="risks"><b>Se o modelo deixar alguém de fora</b><p>Em julho, 152 das 285 perdas fora da lista eram do perfil indoor. Testar um corte menor para esse grupo em separado.</p></div>
-<div class="risks"><b>Se a IA inventar uma oferta</b><p>A equipe lê cada texto. Se houver uma promessa indevida, usa um texto já aprovado ou deixa de enviar.</p></div>
-<div class="risks"><b>Se o resultado for inconclusivo</b><p>Manter a campanha em pausa e rever o tamanho da amostra. Se mesmo a melhor estimativa plausível não pagar o teste, encerrar.</p></div>
-<p class="vote"><em>Pedimos R$ 1.202 para este teste.</em> A expansão volta ao Conselho.</p>
-<footer><span>Para ampliar, o limite inferior do intervalo de 95% do ganho deve superar 1,294 ponto percentual em três meses, sem sinais de dano.</span><i>06 / 06</i></footer>
+<h2>Paramos o teste se o convite causar dano</h2>
+<p class="intro">Os anuais pouco ativos ficam de fora: em agosto, o contato elevou a saída de 8,6% para 28,3%.</p>
+<table class="rtable"><thead><tr><th>Risco</th><th>Sinal de alerta</th><th>Plano B</th></tr></thead>
+<tbody>
+<tr><td><b>Convite incomodar</b><small>Baixa · até R$ 18 mil</small></td><td>Mais descadastros que o controle</td><td>Parar na semana 2</td></tr>
+<tr><td><b>Modelo deixar alguém de fora</b><small>Certa · R$ 27 mil</small></td><td>Saídas fora da lista, sobretudo indoor</td><td>Corte menor para o Indoor</td></tr>
+<tr><td><b>IA prometer uma oferta</b><small>Baixa · R$ 35,91 por promessa</small></td><td>Texto barrado pelas regras ou na revisão</td><td>Usar texto aprovado ou não enviar</td></tr>
+<tr><td><b>Resultado inconclusivo</b><small>Alta · R$ 1.202 por onda</small></td><td>Intervalo cruza o equilíbrio</td><td>Somar ondas; se falhar, A só no site</td></tr>
+</tbody></table>
+<p class="vote"><em>Decisão pedida:</em> aprovar o teste e a ampliação condicionada a 1,3 ponto.</p>
+<footer><span>Premissa mais frágil: o ganho de 2 pontos. Se ficar abaixo de 1,3 ponto, o teste não se paga e seguimos para o plano B.</span><i>06 / 06</i></footer>
 </section>
 </main><nav aria-label="Navegação da apresentação">
 <button aria-label="Anterior" id="prev">← Anterior</button><span id="page">1 / 6</span><button aria-label="Próximo" id="next">Próximo →</button>
-<button class="extra" id="showEvidence">Ver a mensagem no app</button>
+<button class="extra" id="showEvidence">Ver o convite no app</button>
 </nav>
 <dialog id="evidence" aria-labelledby="dialogTitle">
-<div class="row"><h3 id="dialogTitle">Como o convite vira uma mensagem</h3><button id="closeEvidence" aria-label="Fechar exemplo">Fechar ×</button></div>
+<div class="row"><h3 id="dialogTitle">Como o app escreve o convite</h3><button id="closeEvidence" aria-label="Fechar exemplo">Fechar ×</button></div>
 <p>Na demonstração, D001 é um perfil fictício com queda de uso. O modelo calcula o risco e o Gemini recebe o perfil, os sinais e o objetivo do convite. A equipe lê as duas opções e escolhe uma.</p>
-<img src="{{PUSH}}" alt="Captura do aplicativo com o perfil fictício D001, score de 36,9% e duas mensagens salvas do Gemini.">
+<img src="{{PUSH}}" alt="Captura do aplicativo com o perfil fictício D001, score de 36,9% e duas opções de convite salvas do Gemini.">
 <p>A primeira opção sugere experimentar um percurso. A segunda presume interesse em corrida e merece revisão. Esse cuidado faz parte do teste.</p>
 <small>É um exemplo gravado de uma chamada ao Gemini. O assinante da abertura, V05196, foi analisado apenas na máquina. Consulte o anexo C para as duas evidências.</small>
 </dialog>
@@ -249,9 +281,9 @@ function sim(m){
  const v=981*.02*31.57411105450841*m-1201.996335;
  document.querySelector('output').textContent=(v<0?'−':'+')+'R$ '+Math.round(Math.abs(v));
  document.querySelector('#result').textContent={
-  1:'Um mês extra ainda deixa uma perda de R$ 583. A decisão depende também de quanto tempo a pessoa permanece.',
-  2:'Com dois meses extras, o resultado fica perto do zero. Uma despesa imprevista pode consumir a margem.',
-  3:'Em três meses, a receita após taxas chega a R$ 2.106. Restam R$ 1.858 de margem para pagar o teste.'
+  1:'Com um mês extra, o teste não se paga.',
+  2:'Com dois meses, fica perto do zero.',
+  3:'Em três meses, o teste se paga.'
  }[m];
 }
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>sim(+b.dataset.m));
