@@ -60,8 +60,8 @@ def anexos(browser):
     td{border-bottom:1px solid #cedcd5}td:first-child{font-weight:620;width:23%;color:#11544b}
     tr:nth-child(even){background:#eaf2ed}th{background:#09433e;color:white}
     p{margin:11px 0}a{color:#006856}img{max-width:100%;height:auto;max-height:238px;display:block;border:1px solid #baccc4;border-radius:12px}
-    section:nth-child(3) p{font-size:15.5px}section:nth-child(3) h3{font-size:17px}
-    section:nth-child(3) td{padding:7px 10px}
+    section:nth-child(n+3) p{font-size:15.5px}section:nth-child(n+3) h3{font-size:17px}
+    section:nth-child(n+3) td{padding:7px 10px;font-size:15px}
     """
     body = []
     partes=(OUT/'03_Anexos.md').read_text(encoding='utf8').split('\n## ')[1:]
@@ -97,7 +97,7 @@ def anexos(browser):
     print('Anexos, margens em px',gaps)
     pg.pdf(path=str(OUT/'03_Anexos.pdf'),prefer_css_page_size=True,print_background=True)
     pg.close()
-    assert len(gaps)==5 and min(gaps)>9
+    assert len(gaps)==len(partes) and min(gaps)>9
 
 
 def main():

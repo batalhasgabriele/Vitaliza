@@ -1,0 +1,13 @@
+﻿origem,codigo,perfil,opcao,texto,custo_chamada_brl,tokens_chamada,caracteres,regras_violadas,usa_tema_do_perfil,pre_avaliacao,humano_aderencia_perfil_1a5,humano_coerencia_comportamento_1a5,humano_sem_informacao_inventada_s_n,humano_tom_adequado_1a5,humano_aprovada_sem_edicao_s_n,humano_segundos_revisao,revisor,data_revisao
+exemplos_gemini.json,D001,Atleta ao Ar Livre,A,Que tal testar um novo trajeto hoje? Escolha um percurso ao ar livre e explore seu potencial.,0.001089,562,93,,True,ok,,,,,,,,
+exemplos_gemini.json,D001,Atleta ao Ar Livre,B,Retome seu ritmo no seu tempo. Uma corrida leve ao ar livre já faz toda a diferença agora.,0.001089,562,90,,True,ok,,,,,,,,
+exemplos_gemini.json,D001_VET,Atleta ao Ar Livre,A,Experimente um novo percurso hoje: desafie seu ritmo em um terreno diferente ao ar livre.,0.001068375,562,89,,True,ok,,,,,,,,
+exemplos_gemini.json,D001_VET,Atleta ao Ar Livre,B,Sinta a energia do movimento: escolha uma trilha nova e retome seu ritmo com liberdade total.,0.001068375,562,93,,True,ok,,,,,,,,
+exemplos_gemini.json,D004,Praticante Indoor Regular,A,Experimente uma nova sequência de mobilidade hoje: 15 minutos focados em flexibilidade no seu espaço.,0.001170125,581,101,conteudo_nao_confirmado,True,barrar,,,,,,,,
+exemplos_gemini.json,D004,Praticante Indoor Regular,B,Sinta o prazer de se movimentar no seu tempo. Que tal um treino rápido de 10 minutos para começar bem o dia?,0.001170125,581,108,,True,ok,,,,,,,,
+exemplos_gemini.json,D006,Hábito Fraco,A,Experimente uma sessão diferente hoje. Explore nossa nova modalidade de alongamento e sinta a diferença no seu corpo.,0.001112375,569,117,conteudo_nao_confirmado,False,barrar,,,,,,,,
+exemplos_gemini.json,D006,Hábito Fraco,B,Respeite o seu tempo. Que tal um movimento leve de poucos minutos para ganhar disposição agora?,0.001112375,569,95,,True,ok,,,,,,,,
+validacao_gemini_1712.json,D001,Atleta ao Ar Livre,A,Explore um novo trajeto ao ar livre hoje. Escolha seu ritmo e registre seu treino no app agora!,0.0011055,564,95,,True,ok,,,,,,,,
+validacao_gemini_1712.json,D001,Atleta ao Ar Livre,B,Retome seu movimento no seu tempo. Que tal um treino leve ao ar livre para sentir a energia de hoje?,0.0011055,564,100,,True,ok,,,,,,,,
+validacao_gemini_1712.json,D004,Praticante Indoor Regular,A,Experimente uma variação no seu treino hoje: nossa sequência curta de mobilidade já está disponível no app.,0.001211375,586,107,conteudo_nao_confirmado,True,barrar,,,,,,,,
+validacao_gemini_1712.json,D004,Praticante Indoor Regular,B,Mantenha sua rotina com um treino rápido de 15 minutos. Escolha uma modalidade nova e aproveite o movimento.,0.001211375,586,108,,True,ok,,,,,,,,

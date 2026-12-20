@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pandas as pd
 import pytest
-from app.gemini import convite_local, validar_mensagens
+from app.gemini import convite_local, sinalizar, validar_mensagens
 from app.motor import ARQUIVO, acao
 
 OUT = Path(__file__).resolve().parents[1]/"saidas/semana10"
@@ -58,6 +58,10 @@ def test_rastreabilidade_das_mensagens():
         assert not {'user_id','email','codigo'}.intersection(c['briefing_enviado'])
         assert c['perfil']==c['briefing_enviado']['persona_alvo']
         assert abs(c['score']-c['briefing_enviado']['risco'])<=.0051
-        assert len(validar_mensagens(c['mensagens_gemini']))==2
+        # Evidência histórica: textos gravados antes da regra de catálogo (20/12) podem ser barrados
+        # só por ela, e cada caso precisa manter ao menos uma opção utilizável.
+        alertas=[sinalizar(m) for m in c['mensagens_gemini']]
+        assert all(set(a) <= {'conteudo_nao_confirmado'} and len(m)<=120 for a,m in zip(alertas,c['mensagens_gemini']))
+        assert any(not a for a in alertas)
         t=c['telemetria']
         assert t['custo_brl']==pytest.approx(5.5*(t['prompt_tokens']*.25+t['output_tokens']*1.5)/1e6)

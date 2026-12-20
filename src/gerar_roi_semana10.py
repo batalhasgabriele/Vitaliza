@@ -498,7 +498,7 @@ def construir_workbook(d: dict) -> openpyxl.Workbook:
 
     ab = wb.create_sheet("Caminho_A_vs_B")
     estilizar_titulo(ab, "A1", "VITALIZA   /   A ou B? Uma onda, o mesmo horizonte de margem", 5)
-    estilizar_subtitulo(ab, 2, "A simula 10 cupons e 5 retenções adicionais. B simula 2 pontos de retenção. Compare a exposição e o mínimo necessário. As conversões não foram medidas.",5)
+    estilizar_subtitulo(ab, 2, "A simula 10 cupons e 5 retenções adicionais; a sensibilidade abaixo varia resgates e adicionalidade. B simula 2 pontos. As conversões não foram medidas.",5)
     estilizar_cabecalho_tabela(ab,4,["Pergunta","A · tela web","B · prevenção","B · sem efeito","Leitura"])
     bloco(ab,[
         ("Em que momento?",["Pedido de saída","Antes do aviso","Antes do aviso"],"General","A inclui apenas o canal próprio. B exige permissão de push."),
@@ -515,9 +515,19 @@ def construir_workbook(d: dict) -> openpyxl.Workbook:
         ("Cabe no orçamento do mês?",['=IF(B9<=Premissas!B19,"Sim","Não")','=IF(C9<=Premissas!B19,"Sim","Não")','=IF(D9<=Premissas!B19,"Sim","Não")'],"General","Antes de outras campanhas. Conferir o disponível."),
     ],5)
     estilizar_subtitulo(ab,18,"Deliberação proposta   /   B em uma onda. A pode ser rentável com alta adicionalidade ou baixo custo de implantação. Medir com um controle na própria tela antes de conceder cupom.",5)
+    # Sensibilidade de A pedida na revisão de 20/12: o resultado depende do volume de resgates e da adicionalidade.
+    estilizar_secao(ab,20,"Sensibilidade de A   ·   saldo por resgates e fração que evita saída (B com 2 pontos: Piloto_Imediato!C19)",5)
+    estilizar_cabecalho_tabela(ab,21,["Resgates por onda","Saldo A · 25% adicionais","Saldo A · 50% adicionais","Saldo A · 100% adicionais","Leitura"])
+    ganho = lambda f: f"({f}*Premissas!B55*(Premissas!B63-Premissas!B16)-Premissas!B26)"
+    for i,(n,nota) in enumerate([(10,"Hipótese da linha 7."),(20,""),(38,"Empate de A com metade adicional."),(50,""),
+                                 (79,"A supera B com 2 pontos se metade for adicional."),(100,"")],22):
+        linha(ab,i,n,[f"=$A{i}*{ganho(f)}-Premissas!B64" for f in (".25",".5","1")],FMT_BRL,nota)
+        ab.cell(i,1).number_format=FMT_INT
+    linha(ab,28,"Resgates para empatar",[f'=IFERROR(IF({ganho(f)}<=0,"Nunca",ROUNDUP(Premissas!B64/{ganho(f)},0)),"Nunca")' for f in (".25",".5","1")],FMT_INT,"Com 25% adicionais, cada resgate custa mais do que preserva.",True)
+    linha(ab,29,"Resgates para igualar B (2 pontos)",[f'=IFERROR(IF({ganho(f)}<=0,"Nunca",ROUNDUP((Premissas!B64+Piloto_Imediato!C19)/{ganho(f)},0)),"Nunca")' for f in (".25",".5","1")],FMT_INT,"Condição para trocar B por A, medida com controle na tela do site.",True)
     ws_pil["A48"]="Leitura do experimento"
     ws_pil.merge_cells("B48:E48")
-    ws_pil["B48"]="Se o intervalo cruzar o equilíbrio, manter a escala suspensa. Encerrar se o limite superior ficar abaixo dele ou houver dano."
+    ws_pil["B48"]="Onda 1 valida operação, custo e dano. Escala volta ao Conselho após ondas somadas: piso do IC 95% > 0, estimativa ≥ equilíbrio, permanência em D+90 e sem dano. Encerrar se o teto ficar abaixo do equilíbrio."
     for sheet, larguras in zip(wb, [[55,18,18,56],[45,20,20,20,47],[43,20,20,20,47],[41,20,20,20,49]]):
         ajustar_larguras(sheet,dict(enumerate(larguras,1)))
         sheet.sheet_view.showGridLines=False

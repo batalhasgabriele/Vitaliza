@@ -8,7 +8,7 @@ Detalhes que saíram dos slides na versão enxuta de 19/12/2026. Servem para o a
 - **Receita perdida:** 6,6% × R$ 405,5 mil de receita líquida mensal ≈ R$ 26,8 mil por mês, na base atual (cerca de 970 saídas por mês).
 - **Quem já desligou a renovação não reage a ação nenhuma:** em agosto, 94,8% saíram no controle e de 94,4% a 94,9% nas ações (notebook 16).
 - **Abril:** 1.158 saídas nos registros e 1.154 no enunciado. A diferença segue em aberto e não muda a recomendação.
-- **Escala do pedido:** a fila inteira (1.963) custaria cerca de R$ 1,9 mil por onda: 8 h de operação + 1.963 × 44 s de revisão ≈ 32 h × R$ 60, mais cerca de R$ 4 de IA. Isso equivale a 5% do orçamento de R$ 40 mil. Com 2 pontos de ganho, sobrariam cerca de R$ 1,8 mil por onda em três meses. O teto de R$ 2 mil por mês é premissa do grupo.
+- **Escala (deliberação futura, não pedida hoje):** a fila inteira (1.963) custaria cerca de R$ 1,9 mil por onda: 8 h de operação + 1.963 × 44 s de revisão ≈ 32 h × R$ 60, mais cerca de R$ 4 de IA. Isso equivale a 5% do orçamento de R$ 40 mil. Com 2 pontos de ganho, sobrariam cerca de R$ 1,8 mil por onda em três meses. O teto de R$ 2 mil por mês é premissa do grupo.
 
 ## Slide 2 · Cada perfil pede um convite diferente
 
@@ -32,10 +32,10 @@ Detalhes que saíram dos slides na versão enxuta de 19/12/2026. Servem para o a
 - **Decisões para toda a carteira:** Intervir 1.963 (R$ 70 mil/mês) · Monitorar 9.689 (R$ 266 mil) · Não perturbe 846 anuais com renovação ligada no Hábito Fraco (R$ 18 mil) · Deixar ir 2.255 com renovação desligada (R$ 51 mil). Soma: 14.753 e R$ 405,5 mil.
 - **Desde o Artefato 1:** as contagens eram 6.797 / 5.109 / 2.847. "Treino em Casa Guiado" virou "Praticante Indoor Regular" (ADR 025), e os 916 sem treino passaram ao Hábito Fraco (ADR 027), em vez de contar como indoor.
 
-## Slide 3 · B se paga com 1,3 ponto; A, só com 100% de acerto
+## Slide 3 · B se paga com 1,3 ponto; A precisa de 38 resgates
 
 - **Equilíbrio de B:** R$ 1.202 ÷ (981 × R$ 94,72) = 1,294 ponto.
-- **A:** custo de R$ 959 (R$ 600 de operação + 10 cupons de R$ 35,91). Usa a margem de quem paga pelo site (R$ 34,65/mês, sem a taxa da loja). Com 5 saídas evitadas em 10 resgates, o saldo é −R$ 439; para cobrir o custo seriam necessárias 10. Por que −R$ 439 e não −R$ 485: ver `docs/aprovacoes_envio_semana10.md`, seção 3.
+- **A:** custo de R$ 959 (R$ 600 de operação + 10 cupons de R$ 35,91). Usa a margem de quem paga pelo site (R$ 34,65/mês, sem a taxa da loja). Com 5 saídas evitadas em 10 resgates, o saldo é −R$ 439. Revisão de 20/12: a conclusão depende do volume. Com metade dos resgates adicionais, cada resgate vale R$ 16,06; A empata com 38 resgates e supera o saldo de B (+R$ 656) a partir de 79. Com 25% adicionais, A nunca se paga. Planilha, aba Caminho_A_vs_B, linhas 20 a 29. Trocaríamos B por A se um teste no site, com controle, mostrar 79 resgates ou mais por onda. Por que −R$ 439 e não −R$ 485: ver `docs/aprovacoes_envio_semana10.md`, seção 3.
 - **B:** custo de R$ 1.202 (R$ 1.200 de equipe + R$ 2 de IA). Saldo de +R$ 656 com 2 pontos e −R$ 1.202 sem ganho. 981 recebem o convite e 982 ficam como controle.
 - **De 4 a 7 pontos:** o desafio de agosto reduziu a saída em 4,05 pontos nos mensais com renovação ligada e em 7,0 na faixa de score ≥ 20% (`uplift_xgb.csv`).
 - **A melhor objeção:** na mesma faixa, o cupom reduziu a saída em 8,6 pontos, mais que o desafio. Mas, pago a todos, o cupom só se pagaria com cerca de 38 pontos em três meses (R$ 35,91 ÷ R$ 94,72).
@@ -46,7 +46,8 @@ Detalhes que saíram dos slides na versão enxuta de 19/12/2026. Servem para o a
 ## Slide 4 · Começamos em 20%, entre quem ainda renova
 
 - Acima de 40% de risco, 705 dos 866 pagantes já desligaram a renovação. Recalculado com o `modelo.joblib` local; confirmar com o modelo oficial.
-- **Custo de cada erro:** um convite custa cerca de R$ 1,23 (R$ 1.202 ÷ 981). Uma saída fora da lista custa cerca de R$ 94,72 de margem em três meses, sem contar o CAC de R$ 118. A razão é de cerca de 77 vezes.
+- **Custo de cada erro:** um convite custa cerca de R$ 1,23 (R$ 1.202 ÷ 981). Com 2 pontos de ganho incremental, cada convidado devolve R$ 1,89 de margem esperada (0,02 × R$ 94,72). A antiga razão de "77 vezes" comparava a margem inteira de quem sai com o custo do convite, como se todo convite retivesse; foi retirada em 20/12.
+- **Indoor em 15% (onda 2):** recall geral de 53,4% para 64,1% e indoor de 30,9% para 60,5% (+65 saídas de julho identificadas); precisão de 17,5% para 15,6%; fila de 1.963 para 2.624, 1.312 tratados e 33 s por revisão (`corte_por_perfil.csv`). Saídas identificadas não são retenções: o ganho ainda precisa de controle.
 - **Julho, corte de 20%:** 327 saídas identificadas de 612, 1.537 falsos positivos e 285 falsos negativos. Recall de 53,4% e precisão de 17,5% (notebook 18, bloco 2; `cortes.csv`).
 - **Tempo de revisão:** 12 h ÷ convites (24 s a 15%, 44 s a 20%, 84 s a 25%). A 20%, ainda se identificam 119 saídas a mais do que a 25%.
 - **Cronograma completo:** semana 1, atualizar a lista, verificar permissões e sortear por perfil; semana 2, decisão de seguir ou parar por dano; semanas 3 a 8, comparar treinos, conferir custos e investigar quem saiu fora da lista; semana 10, decisão de nova onda, ampliação ou encerramento.
@@ -61,13 +62,13 @@ Detalhes que saíram dos slides na versão enxuta de 19/12/2026. Servem para o a
 
 ## Slide 6 · Paramos o teste se o convite causar dano
 
-- **Anuais pouco ativos:** com o desafio de agosto, 28,3% saíram ou desligaram a renovação, contra 8,6% sem contato.
+- **Anuais pouco ativos:** com o desafio de agosto, 28,3% saíram **ou** desligaram a renovação, contra 8,6% sem contato. Só perda de acesso: 3,54% contra 1,23% (diferença de 2,3 pontos, não significativa após Holm).
 - **Impacto de cada risco:**
   - incomodar: até R$ 18 mil, se o efeito dos anuais se repetisse (19,7 pontos × 981 × R$ 94,72);
   - deixar alguém de fora: R$ 27 mil de margem nas 285 saídas de julho; 152 delas eram indoor;
   - IA prometer uma oferta: R$ 35,91 por desconto prometido;
   - inconclusivo: R$ 1.202 por onda.
 - **Probabilidades** (avaliação do grupo): incomodar é baixa, porque o desafio de agosto reduziu a saída nos mensais; deixar alguém de fora é certa, porque já acontece; a IA prometer uma oferta é baixa, por causa das regras no app e da revisão humana; inconclusivo é alta, porque o efeito esperado (2 pontos) está abaixo do detectável numa onda (4,8).
-- **Critério de ampliação:** o piso do intervalo de 95% do ganho, somadas as ondas, deve superar 1,294 ponto em três meses, sem sinais de dano. Encerrar se o teto ficar abaixo desse valor.
+- **Critério de ampliação (nova deliberação do Conselho):** somadas cerca de seis ondas (5.886 por braço, efeito detectável de 1,96 ponto), piso do IC de 95% acima de zero, estimativa acima de 1,294 ponto, permanência confirmada em D+90 e nenhum dano. Exigir que o piso supere 1,294 ponto pediria cerca de 45 mil por braço, mais que a carteira. Encerrar se o teto ficar abaixo de 1,294.
 - **Plano B:** testar A só no site, com grupo de controle na própria tela, antes de conceder cupom (ADR 033).
 - **Premissa mais frágil:** o ganho de 2 pontos. Abaixo de 1,294 ponto, B não se paga.

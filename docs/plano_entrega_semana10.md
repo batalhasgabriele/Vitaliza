@@ -30,10 +30,10 @@ Na máquina de preparação, [ENTREGA](../saidas/semana10/ENTREGA/) contém o í
 | 2 e 2B · Modelo e aulas | Recalculado | Oito saídas de experimentos refeitas. O [recorte de agosto](../src/validar_politica_v1.py) usa agora o mesmo XGBoost do app. |
 | 3 e 3B · App | Implementado localmente | Exemplos de três perfis e variação de jornada, teste dos bloqueios e prévia independente da API. A visualização identifica a origem. |
 | 4 · Economia | Conferida em Excel | Quatro abas com fórmulas. Conferir C18 a C22 de Piloto_Imediato e aprovar hipóteses das células laranja. |
-| 5 · Conselho | Seis telas revisadas · 19/12 ajustes propostos na branch `negocios/slides-2-3-4-lorena` | Narrativa revisada a partir do caso V05196. HTML e PDF com os mesmos seis temas. Em 19/12, propostas da Lorena Sapori e ajustes ao passo a passo do Board Deck aguardam aprovação do grupo: ver [aprovações de envio](aprovacoes_envio_semana10.md). Regerar o PDF depois da aprovação. |
-| 6 · Diário e anexos | Redigidos | Revisar a atribuição do diário e validar a proposta de corte, público, caminho e retorno. |
-| 7 · Pacote | Testado localmente · 61 testes no projeto e 25 no ZIP | Conferir os passos do arquivo 00_LEIA-ME com outro integrante. Recriar o ZIP após ajustes. |
-| 8 · Revisão e submissão | Pendente | Ensaio, aprovação humana, teste do link da pasta e dos arquivos sem login e submissão individual na Adalove. Nenhuma publicação automática. |
+| 5 · Conselho | Seis telas revisadas · 19/12 propostas da Lorena Sapori integradas (PR 6) · 20/12 revisão rumo à nota 10 (ADR 035) | Quatro afirmações corrigidas e pedido restrito à onda 1; HTML e PDF regerados em 20/12 a partir de `src/conselho_v1.html`. Aprovação do grupo pendente em [revisão cruzada](revisao_cruzada_semana10.md). |
+| 6 · Diário e anexos | Ampliados para 8 seções em 20/12 | Jornada D001, política de contato, poder por ondas, sensibilidade de A e defesa do modelo. Validar a atribuição do diário. |
+| 7 · Pacote | Recriado em 20/12 · 65 testes no projeto e 29 no ZIP | Conferir os passos do arquivo 00_LEIA-ME com outro integrante. |
+| 8 · Revisão e submissão | Pendente | Preencher [revisão cruzada](revisao_cruzada_semana10.md), ensaiar com [perguntas da banca](perguntas_banca_semana10.md), testar o link da pasta sem login e submeter na Adalove. Nenhuma publicação automática. Controle de melhorias em [plano rumo à nota 10](plano_melhorias_nota10.md). |
 
 ## 4. Pontos que exigem a palavra do grupo
 
@@ -43,7 +43,7 @@ A recuperação dos registros de 24/11 e 26/11 saiu do escopo por orientação d
 
 ## 5. Leitura de defesa
 
-A subida do churn de 5,6% para 6,6% pede ação antes do desligamento. Em setembro, 705 de 866 pagantes com score a partir de 40% já desligaram a renovação. A proposta testa B em 1.963 elegíveis, com uma única mensagem revisada e sorteio por perfil. A amostra tem poder limitado. O ganho de 2 pontos não é resultado medido.
+A subida do churn de 5,6% para 6,6% pede ação antes do desligamento. Em setembro, 705 de 866 pagantes com score a partir de 40% já desligaram a renovação. A proposta testa B em 1.963 elegíveis, com uma única mensagem revisada e sorteio por perfil. A onda 1 valida operação, custo e dano; só cerca de seis ondas somadas detectam 2 pontos. A escala é nova deliberação do Conselho. O ganho de 2 pontos não é resultado medido.
 
 O efeito no grupo mensal ligado de agosto é exploratório. A janela de 51 dias e a nova comunicação diferem da onda futura. O aplicativo mede o risco de ficar sem acesso em 29/11 a partir do retrato de 30/09. O experimento de intervenção mede 60 dias desde o sorteio. Antes de qualquer ação real, atualizar os dados e confirmar permissões.
 

@@ -68,3 +68,13 @@ saidas/entrega_semana5_alinhada_ao_guia.zip
 
 !/saidas/semana10/04_Validar_Gemini.md
 !/saidas/semana10/validacao_gemini_1712.json
+# Revisão rumo à nota 10 (ADR 035): texto dos anexos e agregados sem identificadores.
+!/saidas/semana10/03_Anexos.md
+!/saidas/semana10/sensibilidade_caminho_a.csv
+!/saidas/semana10/poder_ondas.csv
+!/saidas/semana10/corte_por_perfil.csv
+!/saidas/semana10/modelos_capacidade.csv
+!/saidas/semana10/politica_contato.csv
+!/saidas/semana10/jornada_d001.json
+!/saidas/semana10/operacao_escala.json
+!/saidas/semana10/avaliacao_mensagens.csv

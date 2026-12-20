@@ -34,7 +34,14 @@ GUARDRAILS_PROIBIDOS = (
     ("vazamento_rotulo_interno", re.compile(r"\b(h[aá]bito\s+fraco|praticante\s+indoor|atleta\s+ao\s+ar\s+livre)\b", re.I)),
     ("suposicao_sem_evidencia", re.compile(r"\b(voc[eê] (planejou|combinou|marcou|agendou|prometeu)|sua trilha favorita|previs[aã]o do tempo|dia ensolarado|tempo est[aá] [oó]timo|sem chuva|clima perfeito)\b", re.I)),
     ("vigilancia_ou_culpa_lgpd", re.compile(r"\b(sa[uú]de|doen[cç]a|les[aã]o|m[eé]dic\w*|emagrec\w*|dias\s+sem\s+treinar|parou\s+de\s+treinar|queda\s+de\s+uso|sumiu|sentimos\s+sua\s+falta)\b", re.I)),
+    # Conteúdo de catálogo não informado no briefing (ex.: "nossa nova modalidade"). Revisão de 20/12.
+    ("conteudo_nao_confirmado", re.compile(r"\b(noss[oa]s?\s+nov[oa]s?|nov[oa]s?\s+(modalidade|aula|sequ[eê]ncia|s[eé]rie|programa|trilha\s+do\s+app|conte[uú]do)|lan[cç]amento|rec[eé]m[- ]lan[cç]ad\w*|dispon[ií]vel\s+no\s+app)\b", re.I)),
 )
+
+
+def sinalizar(texto):
+    """Lista as regras que barrariam um texto, sem lançar erro. Usado para revisar exemplos salvos."""
+    return [regra for regra, padrao in GUARDRAILS_PROIBIDOS if padrao.search(texto or "")]
 
 
 def calcular_custo_brl(prompt_tokens, output_tokens):
@@ -144,7 +151,7 @@ def gerar_detalhado(chave, contexto):
             "Personalize cada texto combinando estagio_jornada, variedade_treino, ritmo_recente, sinais_comportamentais e tema_convite:\n"
             "- Variante 1: convite concreto de ação/novidade ou variação coerente com a variedade e jornada do cliente.\n"
             "- Variante 2: convite motivacional curto focado em ritmo, autonomia ou retomada leve (especialmente se queda_de_uso=true).\n"
-            "Convide a uma só ação de treino concreta e opcional. Nunca invente planos, preferências, percursos conhecidos, histórico individual ou condições externas. "
+            "Convide a uma só ação de treino concreta e opcional. Nunca invente planos, preferências, percursos conhecidos, histórico individual ou condições externas. Nunca cite aulas, modalidades, séries, programas ou novidades do catálogo que não estejam no briefing. "
             "RESTRIÇÕES ABSOLUTAS: nunca mencione classificação/segmento interno, plano, renovação, risco, score, cancelamento, "
             "saúde, doença, emagrecimento, descontos, cupons, gratuidade, promessas, culpa, local, clima, horário ou dias sem treinar/queda de uso. "
             "Responda somente com um array JSON de duas strings."

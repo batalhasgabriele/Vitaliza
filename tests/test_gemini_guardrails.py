@@ -109,3 +109,18 @@ def test_gerar_recusa_resposta_com_guardrail_violado(monkeypatch):
     monkeypatch.setattr(gemini, "urlopen", lambda req, timeout=25: Resp())
     with pytest.raises(RuntimeError, match="guardrail"):
         gemini.gerar("chave-falsa", ctx)
+
+
+@pytest.mark.parametrize("texto", [
+    "Experimente uma sessão diferente hoje. Explore nossa nova modalidade de alongamento.",
+    "Experimente uma nova sequência de mobilidade hoje: 15 minutos no seu espaço.",
+    "Conheça o lançamento da semana e treine agora.",
+])
+def test_conteudo_de_catalogo_nao_confirmado_e_barrado(texto):
+    assert "conteudo_nao_confirmado" in gemini.sinalizar(texto)
+    with pytest.raises(ValueError, match="conteudo_nao_confirmado"):
+        gemini.validar_mensagens([texto, "Um movimento leve de poucos minutos agora."])
+
+
+def test_convite_de_percurso_continua_permitido():
+    assert gemini.sinalizar("Experimente um novo percurso hoje: desafie seu ritmo ao ar livre.") == []

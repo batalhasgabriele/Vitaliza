@@ -1,6 +1,7 @@
 """Painel local de avaliação de retenção."""
 import json
 import os
+import time
 from pathlib import Path
 
 from dotenv import dotenv_values
@@ -119,7 +120,7 @@ with direita:
             st.info("Acompanhar sem push. O piloto contempla só mensais com renovação ligada no corte ou acima.")
         else:
             from gemini import gerar_detalhado, montar_contexto, MODELO
-            from gemini import convite_local
+            from gemini import convite_local, sinalizar
             st.write("**Testar um push sem desconto** · Revise e escolha uma só versão. O app não envia mensagens.")
             st.caption(f"Google · {MODELO} · [Obter chave no AI Studio](https://aistudio.google.com/apikey)")
             chave = chave_local or st.text_input("Chave Gemini para esta sessão", type="password")
@@ -161,12 +162,19 @@ with direita:
                     for i, linha in enumerate(mensagens):
                         st.text(f"{'AB'[i]}  ·  {linha}")
                     st.caption(f"Gemini · {'ao vivo' if ao_vivo else 'exemplo salvo'} · escolha um único push após revisão")
-                if not ao_vivo and codigo == "D006":
-                    st.warning("Prefira a opção B. A opção A sugere uma novidade de catálogo que exige confirmação.")
+                alertas = {('AB'[i]): sinalizar(t) for i, t in enumerate(mensagens) if sinalizar(t)}
+                for opcao, regras in alertas.items():
+                    st.warning(f"Opção {opcao} barrada pelas regras atuais ({', '.join(regras)}). Não usar sem reescrever e conferir o catálogo.")
+                inicio = st.session_state.setdefault(f"revisao_inicio_{codigo}", time.time())
+                decisao = st.radio("Decisão do revisor", ["Pendente", "Aprovar A", "Aprovar B", "Editar antes de usar", "Descartar"],
+                                   horizontal=True, key=f"decisao_{codigo}")
+                nota = st.text_input("Motivo ou texto editado (opcional)", key=f"nota_{codigo}")
                 if meta.get("total_tokens"):
                     st.caption(f"Consumo desta chamada · {meta['total_tokens']} tokens ({meta['prompt_tokens']} entrada + {meta['output_tokens']} saída) · ~R$ {meta['custo_brl']:.6f}".replace(".", ","))
                 st.download_button("Salvar exemplo para revisão", json.dumps(
-                    dict(modelo=MODELO, contexto=contexto, mensagens=mensagens, telemetria=meta, origem="sessão" if ao_vivo else "arquivo"),
+                    dict(modelo=MODELO, contexto=contexto, mensagens=mensagens, telemetria=meta, origem="sessão" if ao_vivo else "arquivo",
+                         revisao=dict(decisao=decisao, nota=nota, alertas=alertas,
+                                      segundos_desde_exibicao=round(time.time() - inicio))),
                     ensure_ascii=False, indent=2), "exemplo_gemini.json", "application/json")
 
         if not os.getenv("K_SERVICE") and not os.getenv("VITALIZA_KEY_HASHES") and not (dotenv_values(ENV, interpolate=False).get("VITALIZA_KEY_HASHES")):
@@ -205,7 +213,7 @@ with st.expander("Retorno financeiro do piloto"):
         st.caption("Margem mensal após taxas e custo de servir. Operação de R$ 1.200 e provisão de 520 tokens de entrada e 160 de saída por tratado. O ganho é uma hipótese.")
         if segundos_revisao < 40:
             st.warning("Com menos de 40 segundos por revisão, confirme a capacidade antes de ampliar a fila. O saldo não inclui horas extras.")
-        st.write("Compare acesso aos 60 dias por grupo sorteado. Amplie somente se o limite inferior do intervalo de 95% superar o equilíbrio e não houver sinal de dano.")
+        st.write("Compare acesso aos 60 dias por grupo sorteado. Uma onda valida operação, custo e dano. Ampliar volta ao Conselho somente se, somadas as ondas, o limite inferior do intervalo de 95% ficar acima de zero, a estimativa superar o equilíbrio, a permanência se confirmar e não houver dano.")
 
 with st.expander("Validação, modelo e API"):
     st.write("XGBoost · Carteira de 30/09/2026 · Previsão de perda de acesso até 29/11/2026.")

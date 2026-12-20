@@ -59,3 +59,5 @@ Com 981 tratados e 982 controles e perda de referência de 17,5%, o menor efeito
 - Renovação desligada e anuais na campanha: `notebooks/16_base_completa_artefato2.md` e slide 6
 - Tom por perfil: `app/gemini.py`
 - Critérios: Guia de Projeto do Módulo 2 e `docs/instrucoes_artefato_negocios_semana10.md`
+
+> **Nota de 20/12/2026 (ADR 035).** A comparação "77 vezes" saiu do deck: ela tratava toda saída fora da lista como margem perdida, sem considerar a chance de o convite reter. O slide 4 passou a usar o valor esperado (R$ 1,23 por convite contra R$ 1,89 de margem esperada com 2 pontos). O texto original acima foi preservado como registro da contribuição.

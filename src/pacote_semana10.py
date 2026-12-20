@@ -47,6 +47,10 @@ def main():
     arquivos += ['tests/test_api_local.py', 'tests/test_chaves.py', 'tests/test_gemini_guardrails.py']
     arquivos += ['saidas/semana10/'+x for x in ['cortes.csv','mapas.csv','diagnostico.csv','curva_pr.csv','erros_perfil.csv','erros_plano.csv','shap.csv','ablacao.csv','economia_cortes.csv','validacao_extracao_ia.csv','validacao_post_prompt_calibrado.csv','escada_modelos_treino_teste.csv','odds_ratios_logistica.csv','regras_arvore_rasa.txt','ablacao_features_aula5.csv','ablacao_individual_aula5.csv','ic_a2_vs_a0.csv','mapas_parque_aula5.csv','shap_piloto_limpo.csv']]
     arquivos += ['src/conselho_v1.html','tests/test_semana10_v1.py']
+    # Revisão rumo à nota 10 (ADR 035): scripts, registro e saídas agregadas, sem identificadores.
+    arquivos += ['src/analises_nota10.py','src/avaliar_mensagens.py','notebooks/23_melhorias_nota10.md']
+    arquivos += ['saidas/semana10/'+x for x in ('sensibilidade_caminho_a.csv','poder_ondas.csv','corte_por_perfil.csv','modelos_capacidade.csv',
+                 'politica_contato.csv','jornada_d001.json','operacao_escala.json','avaliacao_mensagens.csv')]
     arquivos += ['saidas/semana10/'+x for x in ('uplift_xgb.csv','resumo_carteira_v1.json','validacao_gemini_1712.json','exemplos_gemini.json','previa_push.png','caso_carteira.png','03_Anexos.md')]
     dados = demo()
     ev = json.loads((OUT/'evidencia.json').read_text(encoding='utf8'))

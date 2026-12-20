@@ -44,6 +44,7 @@ Como o projeto é desenvolvido de forma concorrente por **5 integrantes e múlti
 | **032** | Validação por perfil, custos e demonstração privada | 14/12/2026 | Codex a pedido de Igor | `dev` | Local | [ADR 032](decisoes/032-validacao-e-demonstracao.md) |
 | **033** | Fonte única v1, validação do piloto e pacote da Semana 10 | 17/12/2026 | Codex a pedido de Igor | `dev` | Local, estratégia sob revisão do grupo | [ADR 033](decisoes/033-fechamento-semana10-v1.md) |
 | **034** | Narrativa executiva e demonstração do Gemini | 17/12/2026 | Codex a pedido de Igor | `dev` | Implementada localmente | [ADR 034](decisoes/034-narrativa-conselho-e-demo-gemini.md) |
+| **035** | Revisão rumo à nota 10: piloto separado da escala, afirmações do deck corrigidas, política de contato e sensibilidade de A | 20/12/2026 | Claude Code a pedido de Igor | `dev` | Implementada localmente · aguarda grupo | [ADR 035](decisoes/035-revisao-nota10-piloto-escala.md) |
 
 ---
 
