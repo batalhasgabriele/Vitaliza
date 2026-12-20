@@ -30,10 +30,10 @@ Na máquina de preparação, [ENTREGA](../saidas/semana10/ENTREGA/) contém o í
 | 2 e 2B · Modelo e aulas | Recalculado | Oito saídas de experimentos refeitas. O [recorte de agosto](../src/validar_politica_v1.py) usa agora o mesmo XGBoost do app. |
 | 3 e 3B · App | Implementado localmente | Exemplos de três perfis e variação de jornada, teste dos bloqueios e prévia independente da API. A visualização identifica a origem. |
 | 4 · Economia | Conferida em Excel | Quatro abas com fórmulas. Conferir C18 a C22 de Piloto_Imediato e aprovar hipóteses das células laranja. |
-| 5 · Conselho | Seis telas revisadas · 19/12 propostas da Lorena Sapori integradas (PR 6) · 20/12 revisão rumo à nota 10 (ADR 035) | Quatro afirmações corrigidas e pedido restrito à onda 1; HTML e PDF regerados em 20/12 a partir de `src/conselho_v1.html`. Aprovação do grupo pendente em [revisão cruzada](revisao_cruzada_semana10.md). |
+| 5 · Conselho | Seis telas revisadas · 19/12 propostas da Lorena Sapori integradas (PR 6) · 20/12 revisão rumo à nota 10 (ADR 035) | Quatro afirmações corrigidas e pedido restrito à onda 1; HTML e PDF regerados em 20/12 a partir de `src/conselho_v1.html`. Aprovação do grupo via histórico de commits e PRs no Git. |
 | 6 · Diário e anexos | Ampliados para 8 seções em 20/12 | Jornada D001, política de contato, poder por ondas, sensibilidade de A e defesa do modelo. Validar a atribuição do diário. |
 | 7 · Pacote | Recriado em 20/12 · 65 testes no projeto e 29 no ZIP | Conferir os passos do arquivo 00_LEIA-ME com outro integrante. |
-| 8 · Revisão e submissão | Pendente | Preencher [revisão cruzada](revisao_cruzada_semana10.md), ensaiar com [perguntas da banca](perguntas_banca_semana10.md), testar o link da pasta sem login e submeter na Adalove. Nenhuma publicação automática. Controle de melhorias em [plano rumo à nota 10](plano_melhorias_nota10.md). |
+| 8 · Revisão e submissão | Pendente | Revisar e aprovar via PR no Git, ensaiar com [perguntas da banca](perguntas_banca_semana10.md), testar o link da pasta sem login e submeter na Adalove. Nenhuma publicação automática. Controle de melhorias em [plano rumo à nota 10](plano_melhorias_nota10.md). |
 
 ## 4. Pontos que exigem a palavra do grupo
 

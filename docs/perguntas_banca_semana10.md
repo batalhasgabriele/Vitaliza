@@ -2,7 +2,7 @@
 
 20/12/2026 · case v1 · dev · rascunho com apoio de IA (Claude) para o ensaio coletivo
 
-Cada integrante deve conseguir responder qualquer pergunta abaixo sem ler. As respostas citam a fonte para reproduzir o número. Ao ensaiar, registrar em [revisão cruzada](revisao_cruzada_semana10.md) quem respondeu e o que mudou.
+Cada integrante deve conseguir responder qualquer pergunta abaixo sem ler. As respostas citam a fonte para reproduzir o número. Ao ensaiar, registrar eventuais ajustes via commits e PRs no Git.
 
 ## Negócios
 
@@ -51,4 +51,4 @@ Três barreiras: instrução no prompt, regras no código (agora também contra 
 O desfecho de julho atravessa a campanha. Restringindo aos mensais que ficaram no controle, sem intervenção: AUC de 0,636, precisão de 19,6% e recall de 47,8% (1.371 pessoas). O desempenho depende da população e das intervenções; validação independente só com dados após 29/11.
 
 **8. Como cada integrante contribuiu?**
-Responder com o registro em [revisão cruzada](revisao_cruzada_semana10.md), o diário do anexo A e o histórico de commits e PRs. Não responder pelo colega.
+Responder com o diário do anexo A e o histórico de commits e PRs no Git. Não responder pelo colega.

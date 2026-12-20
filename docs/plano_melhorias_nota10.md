@@ -18,7 +18,7 @@ Legenda: `[x]` concluído e conferido · `[~]` em andamento ou parcial · `[ ]` 
   - [x] Slides 1 e 6: pedido de ampliação → critério com limite inferior do IC, permanência e ausência de dano.
 - [x] **P0.3 Separar aprovação do piloto da autorização de escala.** Deck, LEIA-ME, anexo E e ADR: hoje o Conselho aprova só a onda 1; escala volta ao Conselho com o resultado.
 - [x] **P0.4 Jornada completa de um mesmo caso.** D001 (sintético, identificado) de ponta a ponta: perfil → comportamento → score → explicação local (TreeSHAP) → decisão → briefing → mensagem gerada → custo → métrica. Só artefatos salvos, sem nova chamada.
-- [~] [H] **P0.5 Revisão cruzada e autoria.** Criar registro com campos por integrante (`docs/revisao_cruzada_semana10.md`). Preenchimento, aprovações no PR e deliberação são humanos.
+- [~] [H] **P0.5 Revisão cruzada e autoria.** Evidenciadas diretamente pelo histórico de commits, revisões e aprovações nos PRs do Git. Preenchimento das revisões e deliberação são humanos.
 
 ## 2. Prioridade 1 e 2 · faixa excepcional
 
@@ -46,5 +46,5 @@ Legenda: `[x]` concluído e conferido · `[~]` em andamento ou parcial · `[ ]` 
 | P1.7 | Concluído | `src/gerar_roi_semana10.py` (aba `Caminho_A_vs_B`, linhas 20–29; texto de B48 em `Piloto_Imediato`), `02_ROI.xlsx` recalculado no Excel | Empate 38 / supera B 79 (50%); 9 / 19 (100%); nunca (25%). C19 = 656,46 conferido. |
 | P0.1, P0.3, P1.11 | Concluído | `00_LEIA-ME.md`, `docs/guia_tecnico_semana10.md`, `docs/notas_deck_conselho.md`, `docs/plano_entrega_semana10.md`, `docs/aprovacoes_envio_semana10.md`, `src/pacote_semana10.py`; PDFs, ZIP e `ENTREGA/` regerados | LEIA-ME e guia não atribuem mais ganhos de A2/post/suporte ao Gemini. ZIP com 96 arquivos; 65 testes no projeto, 29 no ZIP; app da demo roda sem exceção (AppTest). |
 | P2.15 | Concluído (documento + medição) | `notebooks/23_melhorias_nota10.md` | 0,04 s para pontuar 14.753; plano de calibração, deriva, custo acumulado, desafiante e lote com revisão. Teste de usabilidade com CRM continua [H]. |
-| P2.16, P0.5, P2.12 | Material pronto; execução humana | `docs/perguntas_banca_semana10.md`, `docs/revisao_cruzada_semana10.md`, `docs/protocolo_avaliacao_mensagens.md` | Grupo deve preencher revisão, deliberações e ensaio; revisores pontuam 50 mensagens; rodada de 200 itens de texto/imagem. |
+| P2.16, P0.5, P2.12 | Material pronto; execução humana | `docs/perguntas_banca_semana10.md`, `docs/protocolo_avaliacao_mensagens.md` | Grupo acompanha revisão cruzada e autoria pelo histórico do Git/PRs e realiza ensaio; revisores pontuam 50 mensagens; rodada de 200 itens de texto/imagem. |
 | Registro | Concluído | `decisoes/035-revisao-nota10-piloto-escala.md`, `decisoes.md` | Status "aguarda aprovação do grupo". |

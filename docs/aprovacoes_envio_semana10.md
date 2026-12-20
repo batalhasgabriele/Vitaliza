@@ -11,7 +11,7 @@ O deck `src/conselho_v1.html` foi revisado com apoio de IA (Claude), com aprova�
 - [x] **Captura do app.** (o renderizador substitui `{{PUSH}}` por `previa_push.png`.) Substituir `{{PUSH}}` no deck pela captura do app.
 - [x] **PDF do Conselho.** (20/12, seis slides, margens conferidas.) Gerar de novo a partir do HTML final e conferir os seis slides.
 - [x] **Anexos.** (20/12: 8 seções; diário e uso de IA atualizados. Notas do deck seguem em `docs/notas_deck_conselho.md`.) Levar `docs/notas_deck_conselho.md` para o anexo. Completar o diário de decisões (Anexo A) e o registro de uso de IA (Anexo B), incluindo esta revisão do deck.
-- [ ] **Premissas do grupo.** Confirmar o teto de R$ 2 mil por mês (agora deliberação futura, não pedido de hoje) e as probabilidades dos riscos (slide 6). Registrar em `docs/revisao_cruzada_semana10.md`.
+- [ ] **Premissas do grupo.** Confirmar o teto de R$ 2 mil por mês (agora deliberação futura, não pedido de hoje) e as probabilidades dos riscos (slide 6). Registrar via revisão de PR/histórico no Git.
 - [ ] **Guia técnico.** Revisão de `docs/guia_tecnico_semana10.md` por alguém da trilha de Tecnologia.
 - [ ] **Ensaio.** Cada integrante consegue explicar qualquer número do deck. Roteiro: `docs/perguntas_banca_semana10.md`.
 - [ ] **PR e envio.** Integrar a branch na `dev`, avisar o grupo e combinar quem envia e a que horas.

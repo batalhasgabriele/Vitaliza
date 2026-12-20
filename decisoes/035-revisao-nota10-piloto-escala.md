@@ -1,7 +1,7 @@
 # ADR 035: Revisão rumo à nota 10 · piloto separado da escala e afirmações corrigidas
 
 - **Data:** 20/12/2026
-- **Autor(a) / Responsável:** Claude Code a pedido de Igor Oliveira (proposta; aprovação do grupo pendente em `docs/revisao_cruzada_semana10.md`)
+- **Autor(a) / Responsável:** Claude Code a pedido de Igor Oliveira (proposta; aprovação do grupo via histórico de commits e PRs no Git)
 - **Branch / Worktree:** dev
 - **Status:** Implementada localmente · aguarda aprovação do grupo
 

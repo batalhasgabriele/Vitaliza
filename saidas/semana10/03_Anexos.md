@@ -18,7 +18,7 @@ A carteira do case v1 tem 14.753 pagantes em 30/09/2026. A perda de acesso no fi
 
 Hoje, só a onda 1 de B, até R$ 1.202, com grupo de controle. A ampliação até R$ 2 mil por mês é uma nova deliberação, com os critérios do anexo G.
 
-Este diário distingue fatos implementados de recomendações. Não atribui aos participantes falas ou votos ausentes dos registros. A revisão cruzada de cada integrante fica em docs/revisao_cruzada_semana10.md e nos comentários do PR.
+Este diário distingue fatos implementados de recomendações. Não atribui aos participantes falas ou votos ausentes dos registros. A revisão cruzada e a autoria de cada integrante ficam registradas no histórico de commits e PRs no Git.
 
 ## B · Uso de inteligência artificial
 
