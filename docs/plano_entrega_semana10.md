@@ -30,7 +30,7 @@ Na máquina de preparação, [ENTREGA](../saidas/semana10/ENTREGA/) contém o í
 | 2 e 2B · Modelo e aulas | Recalculado | Oito saídas de experimentos refeitas. O [recorte de agosto](../src/validar_politica_v1.py) usa agora o mesmo XGBoost do app. |
 | 3 e 3B · App | Implementado localmente | Exemplos de três perfis e variação de jornada, teste dos bloqueios e prévia independente da API. A visualização identifica a origem. |
 | 4 · Economia | Conferida em Excel | Quatro abas com fórmulas. Conferir C18 a C22 de Piloto_Imediato e aprovar hipóteses das células laranja. |
-| 5 · Conselho | Seis telas revisadas | Narrativa revisada a partir do caso V05196. HTML e PDF com os mesmos seis temas. |
+| 5 · Conselho | Seis telas revisadas · 19/12 ajustes propostos na branch `negocios/slides-2-3-4-lorena` | Narrativa revisada a partir do caso V05196. HTML e PDF com os mesmos seis temas. Em 19/12, propostas da Lorena Sapori e ajustes ao passo a passo do Board Deck aguardam aprovação do grupo: ver [aprovações de envio](aprovacoes_envio_semana10.md). Regerar o PDF depois da aprovação. |
 | 6 · Diário e anexos | Redigidos | Revisar a atribuição do diário e validar a proposta de corte, público, caminho e retorno. |
 | 7 · Pacote | Testado localmente · 61 testes no projeto e 25 no ZIP | Conferir os passos do arquivo 00_LEIA-ME com outro integrante. Recriar o ZIP após ajustes. |
 | 8 · Revisão e submissão | Pendente | Ensaio, aprovação humana, teste do link da pasta e dos arquivos sem login e submissão individual na Adalove. Nenhuma publicação automática. |

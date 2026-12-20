@@ -1,6 +1,6 @@
 # Vitaliza · Semana 10 | G09
 
-**Recomendação ao Conselho.** Testar um convite de treino antes do cancelamento, com uma onda de até R$ 1.202. Medir o ganho em acesso aos 60 dias antes de investir em escala.
+**Recomendação ao Conselho.** Testar um convite de treino antes do cancelamento: uma onda de R$ 1.202, com grupo de controle. Ampliar, até R$ 2 mil por mês, só se o ganho de retenção em 60 dias superar 1,3 ponto sem sinais de dano.
 
 ## Comece pela decisão
 
@@ -8,6 +8,14 @@
 2. Em **02_ROI.xlsx**, abra **Piloto_Imediato**. As células C18 a C22 mostram custo, saldo, ROI, equilíbrio e prazo de retorno. Em **Premissas**, varie B54 e B55 em uma cópia.
 3. **03_Anexos.pdf** reúne decisões, uso de IA, três casos, capturas do app e critérios para ampliar ou parar.
 4. Extraia **Vitaliza_Semana10.zip** para testar o aplicativo e abrir o notebook. A demonstração contém o classificador treinado e somente seis perfis fictícios.
+
+## Mapa para a avaliação de Tecnologia
+
+| Critério | Onde conferir (dentro do ZIP) |
+|---|---|
+| Modelo preditivo (40%) | `notebooks/18_semana10.ipynb`: escada da logística ao XGBoost (`escada_modelos_treino_teste.csv`), AUC 0,650 em julho (`diagnostico.csv`), precisão de 17,5% e recall de 53,4% no corte de 20% (`cortes.csv`), SHAP (`shap.csv`), erros por perfil (`erros_perfil.csv`) e custo e ganho da extração por IA frente à rotulagem manual (`validacao_extracao_ia.csv`, `ic_a2_vs_a0.csv`) |
+| Integração preditivo-generativa (40%) | `app/gemini.py`: o briefing junta perfil, score e sinais do cliente (`montar_contexto`), o tom muda por perfil (`BRIEFING_POR_PERFIL`), regras barram promessas (`validar_mensagens`) e o custo de tokens é calculado (`calcular_custo_brl`) |
+| Adequação ao problema (20%) | App Streamlit em `app/app.py` para quem não é técnico, API opcional em `app/api.py`, testes em `tests/` e manual em `notebooks/17_app_local.md` |
 
 ## Demonstração em três movimentos
 
