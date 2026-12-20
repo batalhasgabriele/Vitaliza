@@ -1,0 +1,5 @@
+grupo,n,taxa_saida_60d,fracao_media
+Parque acima da mediana (> 35%),2217,0.10464591790708164,0.5978911653550874
+Parque até mediana (≤ 35%),2217,0.11772665764546685,0.19596004584451845
+Sem mapa ou sem rota (NaN),554,0.11010830324909747,
+Sem trecho no parque (0%),521,0.11132437619961612,0.0

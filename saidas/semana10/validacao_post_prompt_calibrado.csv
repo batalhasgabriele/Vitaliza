@@ -1,0 +1,2 @@
+fonte,condicao,n_amostra,positivos_humano,vp,fp,fn,vn,acerto,custo_medio_item_brl,custo_14753_ativos_brl
+post,Prompt calibrado (teste ilustrativo in-sample),12,2,2,0,0,10,1.0,0.000253,3.725747

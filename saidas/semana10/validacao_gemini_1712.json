@@ -1,0 +1,82 @@
+{
+  "data": "2026-12-17",
+  "origem": "Interface Streamlit da demonstração fictícia",
+  "chamadas": [
+    {
+      "codigo_sintetico": "D001",
+      "modelo": "gemini-3.1-flash-lite",
+      "contexto": {
+        "persona_alvo": "Atleta ao Ar Livre",
+        "risco": 0.37,
+        "plano": "Mensal",
+        "estagio_jornada": "recém-chegado (fase de formação de hábito)",
+        "variedade_treino": "múltiplas modalidades (apreciador de variedade)",
+        "ritmo_recente": "ritmo moderado",
+        "sinais_comportamentais": {
+          "Plano mensal": "eleva",
+          "Dias sem treinar": "eleva",
+          "Renovação desligada e vencimento próximo": "reduz"
+        },
+        "queda_de_uso": true,
+        "objetivo": "Voltar a registrar um treino ao ar livre nos próximos 7 dias.",
+        "tom": "Direto, energético e esportivo, sem culpa.",
+        "canal_formato": "Push mobile (2 variantes com ângulos distintos, até 120 caracteres cada)",
+        "tema_convite": "novo desafio ao ar livre, variação de percurso ou nova meta de ritmo"
+      },
+      "mensagens": [
+        "Explore um novo trajeto ao ar livre hoje. Escolha seu ritmo e registre seu treino no app agora!",
+        "Retome seu movimento no seu tempo. Que tal um treino leve ao ar livre para sentir a energia de hoje?"
+      ],
+      "telemetria": {
+        "modelo": "gemini-3.1-flash-lite",
+        "prompt_tokens": 516,
+        "output_tokens": 48,
+        "total_tokens": 564,
+        "custo_brl": 0.0011055
+      },
+      "origem": "sessão"
+    },
+    {
+      "codigo_sintetico": "D004",
+      "modelo": "gemini-3.1-flash-lite",
+      "contexto": {
+        "persona_alvo": "Praticante Indoor Regular",
+        "risco": 0.39,
+        "plano": "Mensal",
+        "estagio_jornada": "em consolidação (4 a 11 meses)",
+        "variedade_treino": "modalidade única (oportunidade de sugerir novidade/variação)",
+        "ritmo_recente": "ritmo leve ou retomada inicial",
+        "sinais_comportamentais": {
+          "Plano mensal": "eleva",
+          "Dias sem treinar": "eleva",
+          "Renovação desligada e vencimento próximo": "reduz"
+        },
+        "queda_de_uso": true,
+        "objetivo": "Retomar uma sessão prática em ambiente fechado nos próximos 7 dias.",
+        "tom": "Prático, encorajador e focado em rotina simples, sem culpa.",
+        "canal_formato": "Push mobile (2 variantes com ângulos distintos, até 120 caracteres cada)",
+        "tema_convite": "sessão curta em ambiente fechado, variação de modalidade ou sequência rápida"
+      },
+      "mensagens": [
+        "Experimente uma variação no seu treino hoje: nossa sequência curta de mobilidade já está disponível no app.",
+        "Mantenha sua rotina com um treino rápido de 15 minutos. Escolha uma modalidade nova e aproveite o movimento."
+      ],
+      "telemetria": {
+        "modelo": "gemini-3.1-flash-lite",
+        "prompt_tokens": 527,
+        "output_tokens": 59,
+        "total_tokens": 586,
+        "custo_brl": 0.001211375
+      },
+      "origem": "sessão"
+    }
+  ],
+  "revisao": {
+    "D001": "Convites coerentes com atividade ao ar livre.",
+    "D004": "Descartar a opção A até confirmar a sequência de mobilidade no catálogo. A opção B deve passar pela revisão do CRM."
+  },
+  "bloqueios_conferidos": [
+    "D005 em recuperação",
+    "D002 em monitoramento"
+  ]
+}
