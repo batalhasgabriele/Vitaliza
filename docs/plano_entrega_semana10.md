@@ -17,23 +17,23 @@ Na máquina de preparação, [ENTREGA](../saidas/semana10/ENTREGA/) contém o í
 | Negócios · estratégia 40% | Slides 1–4, anexos C e D | Os segmentos explicam o convite. O plano e a renovação limitam a ação. Risco ordena a fila. Só a comparação com controle mede ganho. |
 | Negócios · finanças 40% | Slide 5, anexo E, quatro abas da planilha | Custo de uma onda, margem após taxas e serviço, IA, 0/2/4,0485 pontos de ganho, sensibilidade e prazo de retorno. CAC fora do benefício. |
 | Negócios · alinhamento 20% | Slide 5 e capturas do anexo C | Três decisões da carteira. Mensagem local por regras para V05196 e geração Gemini em D001 sintético. A evidência do Gemini e a da carteira são separadas. |
-| Tecnologia · modelo 40% | [Notebook 18](../notebooks/18_semana10.ipynb), blocos 2, 4 e 5 | Seleção temporal com reutilização de julho, curva precisão e cobertura, erros, calibração, TreeSHAP e comparação das fontes não estruturadas. |
-| Tecnologia · integração 40% | [Aplicativo](../app/app.py), [Gemini](../app/gemini.py) e exemplos | O perfil, o score e os sinais determinam o briefing. Há custos medidos em quatro chamadas de referência e duas chamadas novas conferidas pela interface. A revisão humana continua necessária. |
-| Tecnologia · adequação 20% | [Manual](../notebooks/17_app_local.md), API, Postman e testes | Uma tela de decisão, modo de demonstração com respostas salvas, API opcional. O guia permite a escolha da ferramenta. |
+| Tecnologia · modelo 40% | [Notebook 18](../notebooks/18_semana10.ipynb), blocos 2, 4, 4B, 5 e 7 | Seleção temporal com reutilização de julho, curva precisão e cobertura, erros, calibração Platt OOF (Brier 0,0955 < 0,0987), regularização, TreeSHAP limpo e comparação das fontes não estruturadas. |
+| Tecnologia · integração 40% | [Aplicativo](../app/app.py), [Motor](../app/motor.py), [Gemini](../app/gemini.py) e exemplos | Sinais comportamentais TreeSHAP (sem constantes contratuais), briefing sem plano/PII, 1 retry automático somando tokens e 8/8 exemplos vigentes aprovados nos guardrails. A revisão humana continua necessária. |
+| Tecnologia · adequação 20% | [Manual](../notebooks/17_app_local.md), [Guia Técnico](guia_tecnico_semana10.md), API, Postman e testes | Tela de decisão com seletor Onda 1 × Onda 2 (Indoor 15%), simulador What-If, controle acumulado de custo de IA, `pytest` direto via `pyproject.toml` e justificativa Streamlit vs. Marimo na ADR 028. |
 
 ## 3. Painel de execução
 
 | Etapa | Situação em 17/12 | Evidência e próximo controle |
 |---|---|---|
 | 0 · Ambiente | Conferido localmente | Python 3.13, modelo congelado, 14.753 pagantes e aplicação na máquina. |
-| 1 · Texto e imagem | Agregados recuperados | A saída de 15/12 do bloco 5 registra 48 itens. Não houve nova rotulagem. Preservar os originais na máquina de origem. |
-| 2 e 2B · Modelo e aulas | Recalculado | Oito saídas de experimentos refeitas. O [recorte de agosto](../src/validar_politica_v1.py) usa agora o mesmo XGBoost do app. |
-| 3 e 3B · App | Implementado localmente | Exemplos de três perfis e variação de jornada, teste dos bloqueios e prévia independente da API. A visualização identifica a origem. |
-| 4 · Economia | Conferida em Excel | Quatro abas com fórmulas. Conferir C18 a C22 de Piloto_Imediato e aprovar hipóteses das células laranja. |
-| 5 · Conselho | Seis telas revisadas · 19/12 propostas da Lorena Sapori integradas (PR 6) · 20/12 revisão rumo à nota 10 (ADR 035) | Quatro afirmações corrigidas e pedido restrito à onda 1; HTML e PDF regerados em 20/12 a partir de `src/conselho_v1.html`. Aprovação do grupo via histórico de commits e PRs no Git. |
-| 6 · Diário e anexos | Ampliados para 8 seções em 20/12 | Jornada D001, política de contato, poder por ondas, sensibilidade de A e defesa do modelo. Validar a atribuição do diário. |
-| 7 · Pacote | Recriado em 20/12 · 65 testes no projeto e 29 no ZIP | Conferir os passos do arquivo 00_LEIA-ME com outro integrante. |
-| 8 · Revisão e submissão | Pendente | Revisar e aprovar via PR no Git, ensaiar com [perguntas da banca](perguntas_banca_semana10.md), testar o link da pasta sem login e submeter na Adalove. Nenhuma publicação automática. Controle de melhorias em [plano rumo à nota 10](plano_melhorias_nota10.md). |
+| 1 · Texto e imagem | Concluído (20/12 · ADR 037) | Piloto multi-fonte (48 itens) + experimento completo Aula 5 em onboarding (`n=200` em 2 rodadas, `Kappa=1,00`; ablação temporal XGBoost `AUC 0,650→0,668`, `ΔAP +0,020` IC 95% > 0, `+13` perdas nos `981` por `R$ 0,48`). |
+| 2 e 2B · Modelo e aulas | Recalculado (20/12 · ADR 036) | Oito saídas de experimentos refeitas + calibração Platt OOF (Brier 0,0955 < 0,0987) e grade de regularização (`regularizacao_xgb.csv`) integradas ao Bloco 7 do Notebook 18. |
+| 3 e 3B · App | Atualizado (20/12 · ADR 036) | Sinais comportamentais TreeSHAP, retry com soma total de tokens, 8/8 exemplos vigentes aprovados, seletor Onda 2 (Indoor 15%), simulador What-If e log acumulado de revisões/custos. |
+| 4 · Economia | Conferida em Excel (20/12) | Quatro abas com fórmulas recalculadas no Excel (incl. sensibilidade de A: 38 empate / 79 supera B). Conferir C18 a C22 de Piloto_Imediato e aprovar hipóteses das células laranja. |
+| 5 · Conselho | Seis telas revisadas (20/12 · ADR 035 e ADR 036) | Data ajustada para Outubro/2026, 12 anuais alinhados na Opção A (Monitoramento na Onda 1), diálogo D001 atualizado; HTML e PDF regerados a partir de `src/conselho_v1.html`. |
+| 6 · Diário e anexos | 8 seções atualizadas em 20/12 | Jornada D001 comportamental/calibrada, política de contato (Opção A nos 12 anuais), poder por ondas, sensibilidade de A e defesa do modelo com Platt e regularização. |
+| 7 · Pacote | Recriado em 20/12 · 69 testes (`pytest` direto) | Conferir os passos do arquivo 00_LEIA-ME e testar o ZIP extraído em pasta limpa. |
+| 8 · Revisão e submissão | Ações finais do grupo | Preencher avaliação humana (`avaliacao_mensagens.csv`), aprovar ADRs, revisar e aprovar PR `dev -> main`, testar o link público do Drive sem login e submeter na Adalove. |
 
 ## 4. Pontos que exigem a palavra do grupo
 

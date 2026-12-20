@@ -1,10 +1,22 @@
 {
- "segundos_pontuar_14753": 0.02066062000230886,
+ "segundos_pontuar_14753": 0.018544430000474676,
  "linhas": 14753,
  "julho_score_medio": 0.18649430572986603,
  "julho_observado": 0.11109094209475404,
  "julho_brier": 0.10237790644168854,
  "julho_brier_constante": 0.09874974467925403,
+ "calibracao_piloto": {
+  "metodo": "platt_logit_julho_fora_treino",
+  "coef": 0.9167697429656982,
+  "intercept": -0.7479075789451599,
+  "corte_20_equiv_calibrado": 0.11724102906013728,
+  "julho_brier_constante": 0.09874974467925403,
+  "julho_brier_bruto": 0.10237790644168854,
+  "julho_brier_calibrado_oof": 0.0955372005701065,
+  "julho_media_calibrada_oof": 0.11111458390951157,
+  "julho_auc_calibrada_oof": 0.6496292581425737,
+  "vence_constante": true
+ },
  "setembro_score_medio_fila": 0.1819095015525818,
  "faixas_julho": [
   {

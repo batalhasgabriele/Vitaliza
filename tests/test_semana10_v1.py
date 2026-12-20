@@ -12,11 +12,18 @@ from app.motor import ARQUIVO, acao
 OUT = Path(__file__).resolve().parents[1]/"saidas/semana10"
 
 
-@pytest.mark.parametrize("mensal,off,score,esperada",[
-    (1,0,.2,"Prevenção"), (1,0,.19999,"Monitoramento"),
-    (0,0,.99,"Monitoramento"), (1,1,.997,"Recuperação")])
-def test_corte_e_elegibilidade(mensal,off,score,esperada):
-    assert acao(SimpleNamespace(mensal=mensal, renovacao_desligada=off, score=score),.2) == esperada
+@pytest.mark.parametrize("mensal,off,score,perfil,corte_indoor,esperada",[
+    (1,0,.2,"Atleta ao Ar Livre",None,"Prevenção"),
+    (1,0,.19999,"Atleta ao Ar Livre",None,"Monitoramento"),
+    (1,0,.16,"Praticante Indoor Regular",None,"Monitoramento"),
+    (1,0,.16,"Praticante Indoor Regular",.15,"Prevenção"),
+    (1,0,.16,"Atleta ao Ar Livre",.15,"Monitoramento"),
+    (0,0,.99,"Hábito Fraco",.15,"Monitoramento"),
+    (1,1,.997,"Hábito Fraco",.15,"Recuperação"),
+])
+def test_corte_e_elegibilidade(mensal,off,score,perfil,corte_indoor,esperada):
+    p = SimpleNamespace(mensal=mensal, renovacao_desligada=off, score=score, perfil=perfil)
+    assert acao(p,.2,corte_indoor=corte_indoor) == esperada
 
 
 def test_descarta_plano_inventado():
@@ -55,13 +62,27 @@ def test_rastreabilidade_das_mensagens():
             assert not c.get('mensagens_gemini')
             continue
         assert c['codigo'].startswith('D')
-        assert not {'user_id','email','codigo'}.intersection(c['briefing_enviado'])
+        assert not {'user_id','email','codigo','plano'}.intersection(c['briefing_enviado'])
         assert c['perfil']==c['briefing_enviado']['persona_alvo']
         assert abs(c['score']-c['briefing_enviado']['risco'])<=.0051
-        # Evidência histórica: textos gravados antes da regra de catálogo (20/12) podem ser barrados
-        # só por ela, e cada caso precisa manter ao menos uma opção utilizável.
+        constantes = {'Plano mensal','Vencimento anual próximo','Renovação desligada','Renovação desligada e vencimento próximo'}
+        assert not constantes.intersection(c['sinais_treeshap'])
+        assert not constantes.intersection(c['briefing_enviado']['sinais_comportamentais'])
+        # Todos os exemplos vigentes precisam passar 100% nos guardrails atuais.
         alertas=[sinalizar(m) for m in c['mensagens_gemini']]
-        assert all(set(a) <= {'conteudo_nao_confirmado'} and len(m)<=120 for a,m in zip(alertas,c['mensagens_gemini']))
-        assert any(not a for a in alertas)
+        assert all(not a and len(m)<=120 for a,m in zip(alertas,c['mensagens_gemini']))
         t=c['telemetria']
         assert t['custo_brl']==pytest.approx(5.5*(t['prompt_tokens']*.25+t['output_tokens']*1.5)/1e6)
+
+
+@pytest.mark.skipif(not (OUT/'experimento_aula5_ablacao_xgb.csv').is_file(),reason="Experimento Aula 5 ausente")
+def test_experimento_objetivo5_aula5():
+    cons = pd.read_csv(OUT/'experimento_aula5_consistencia.csv')
+    assert len(cons) == 3 and (cons['n_amostra'] == 200).all()
+    assert (cons['concordancia_r1_r2'] >= 0.95).all() and (cons['kappa_r1_r2'] >= 0.90).all()
+    abl = pd.read_csv(OUT/'experimento_aula5_ablacao_xgb.csv')
+    g_llm = abl[abl['cenario'].str.contains('3\\. \\+ Gemini JSON Schema')].iloc[0]
+    assert g_llm['delta_ap_vs_base'] > 0 and g_llm['ic95_inf'] > 0
+    assert g_llm['delta_perdas_981'] > 0
+    e_llm = abl[abl['cenario'].str.contains('7\\. Especialista \\+ Gemini JSON Schema')].iloc[0]
+    assert e_llm['delta_ap_vs_base'] > 0 and e_llm['ic95_inf'] > 0

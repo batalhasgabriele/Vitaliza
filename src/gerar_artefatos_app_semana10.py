@@ -78,6 +78,7 @@ def gerar_exemplos():
         ("oferta_nao_autorizada", ["Volte hoje com 30% de desconto no app!", "Bora retomar um treino curto hoje?"]),
         ("vazamento_score_modelo", ["Seu score de cancelamento subiu, volte a treinar!", "Bora escolher um desafio hoje?"]),
         ("vigilancia_lgpd_culpa", ["Sentimos sua falta após 15 dias sem treinar!", "Topa um treino leve hoje?"]),
+        ("conteudo_nao_confirmado", ["Explore nossa nova modalidade de alongamento hoje!", "Separe 10 minutos no seu espaço."]),
     ]:
         try:
             validar_mensagens(par)

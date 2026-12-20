@@ -22,7 +22,7 @@ def preparar():
     if (destino/".env").exists():
         raise RuntimeError("A pasta de demonstração contém um .env. Use o campo de chave da sessão.")
     arquivos = ["app/app.py","app/gemini.py","app/motor.py",
-        *["saidas/semana10/"+s for s in ["cortes.csv","economia_cortes.csv","exemplos_gemini.json"]]]
+        *["saidas/semana10/"+s for s in ["cortes.csv","corte_por_perfil.csv","economia_cortes.csv","exemplos_gemini.json"]]]
     for f in arquivos:
         p=destino/f
         p.parent.mkdir(parents=True, exist_ok=True)

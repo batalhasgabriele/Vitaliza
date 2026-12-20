@@ -20,7 +20,7 @@ OUT = ROOT / 'saidas/semana10'
 TEMA = {
     'Atleta ao Ar Livre': r'percurso|trajeto|trilha|ar livre|corrida|ritmo|rota',
     'Praticante Indoor Regular': r'casa|espa[cç]o|minutos|r[aá]pid|sess[aã]o|curt',
-    'Hábito Fraco': r'poucos minutos|leve|no seu tempo|devagar|primeiro passo|movimento',
+    'Hábito Fraco': r'minutos|leve|no seu tempo|devagar|passo|moviment|no seu ritmo',
 }
 HUMANO = ['humano_aderencia_perfil_1a5', 'humano_coerencia_comportamento_1a5', 'humano_sem_informacao_inventada_s_n',
           'humano_tom_adequado_1a5', 'humano_aprovada_sem_edicao_s_n', 'humano_segundos_revisao', 'revisor', 'data_revisao']

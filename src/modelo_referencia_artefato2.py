@@ -45,6 +45,9 @@ def tabela(a, ev, at, onb, data, *, calcular_desfecho=True):
     b["mensal"] = b.plano.eq("mensal").astype(int)
     b["loja"] = b.canal_cobranca.isin(["app_store", "google_play"]).astype(int)
     b["tempo_casa_meses"] = dias / 30.4375
+    # Nota técnica: mantido exatamente `365 - dias % 365` para preservar a reprodutibilidade do modelo congelado
+    # da Onda 1 (10 anuais exatamente no dia de aniversário em set/26 recebem 365). Para retreinamento na Onda 2,
+    # substituir por `(365 - dias % 365) % 365` quando `dias > 0`.
     b["dias_ate_aniversario"] = 365 - dias % 365
     b["anual_vence_60d"] = (b.mensal.eq(0) & b.dias_ate_aniversario.le(60)).astype(int)
     b["renovacao_desligada"] = (~b.renovacao_ligada).astype(int)

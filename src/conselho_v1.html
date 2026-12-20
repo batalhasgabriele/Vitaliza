@@ -145,7 +145,7 @@ dialog img{display:block;width:95%;max-width:570px;margin:17px auto 0}dialog but
 <body>
 <main>
 <section class="dark first on">
-<header><b class="brand">vitaliza</b><span>Conselho de Administração　 ·　 14 de novembro de 2026</span></header>
+<header><b class="brand">vitaliza</b><span>Conselho de Administração　 ·　 Outubro de 2026</span></header>
 <div class="two opening">
 <article>
 <h1>Convidar a treinar antes do cancelamento</h1>
@@ -261,10 +261,10 @@ dialog img{display:block;width:95%;max-width:570px;margin:17px auto 0}dialog but
 </nav>
 <dialog id="evidence" aria-labelledby="dialogTitle">
 <div class="row"><h3 id="dialogTitle">Como o app escreve o convite</h3><button id="closeEvidence" aria-label="Fechar exemplo">Fechar ×</button></div>
-<p>Jornada completa de D001, perfil fictício: Atleta ao Ar Livre, mensal, 15 dias sem treinar e queda de uso. Score de 36,9%: plano mensal e dias sem treinar elevam o risco. Decisão: prevenção. O Gemini recebe o briefing de sete campos e devolve duas opções por R$ 0,0011. A equipe escolhe uma; o sucesso é o acesso em D+60 contra o controle.</p>
-<img src="{{PUSH}}" alt="Captura do aplicativo com o perfil fictício D001, score de 36,9% e duas opções de convite salvas do Gemini.">
-<p>A primeira opção sugere experimentar um percurso. A segunda presume interesse em corrida e merece revisão. Esse cuidado faz parte do teste.</p>
-<small>É um exemplo gravado de uma chamada ao Gemini. O assinante da abertura, V05196, foi analisado apenas na máquina. Consulte o anexo C para as duas evidências.</small>
+<p>Jornada completa de D001, perfil fictício: Atleta ao Ar Livre, mensal, 15 dias sem treinar e queda de uso. Score de ordenação de 36,9% (risco calibrado de 22,5%): dias sem treinar e queda de uso elevam o risco; treinos/mês reduz. Decisão: prevenção. O Gemini recebe o briefing de sete campos sem plano nem PII e devolve duas opções aprovadas nos guardrails por R$ 0,0013. A equipe escolhe uma; o sucesso é o acesso em D+60 contra o controle.</p>
+<img src="{{PUSH}}" alt="Captura do aplicativo com o perfil fictício D001, score de 36,9% (calibrado 22,5%) e duas opções de convite salvas do Gemini.">
+<p>Ambas as opções convidam a um treino ao ar livre sem presumir modalidade específica, sem prometer descontos e sem citar novidades não confirmadas do catálogo.</p>
+<small>É um exemplo gravado de uma chamada ao Gemini. O assinante da abertura, V05196, foi analisado apenas na máquina. Consulte os anexos C e D para as duas evidências.</small>
 </dialog>
 <script>
 const main=document.querySelector('main'), slides=[...document.querySelectorAll('section')],dialog=document.querySelector('#evidence');

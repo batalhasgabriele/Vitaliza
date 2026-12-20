@@ -1,0 +1,4 @@
+campo,n_amostra,concordancia_r1_r2,kappa_r1_r2,prevalencia_ou_top_classe,concordancia_vs_regex,custo_medio_item_brl,custo_14753_sem_cache_brl
+tema,200,1.0,1.0,estetica (26.5%),,0.000290104375,4.279909844375
+cita_prova,200,1.0,1.0,11.5%,0.99,0.000290104375,4.279909844375
+tem_prazo,200,1.0,1.0,27.5%,0.995,0.000290104375,4.279909844375

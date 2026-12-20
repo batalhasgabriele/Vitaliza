@@ -13,6 +13,7 @@ A carteira do case v1 tem 14.753 pagantes em 30/09/2026. A perda de acesso no fi
 | 15/12 · Gabriele, registro 7ed04ac | Manter 12 atributos e avaliar texto e imagem à parte. | Na amostra de 12 mapas, a IA empata com pixels. O ganho da extração generativa no classificador ainda não foi medido. |
 | 17/12 · Igor e revisão técnica, ADR 033 | Usar exclusivamente o case v1. Comparar A e B pelo mesmo horizonte. | A depende do volume de resgates; B testa um ganho de 2 pontos. |
 | 19 e 20/12 · Lorena Sapori, Lorena Ferreira, Igor e Claude, ADR 035 | Separar a aprovação da onda 1 da decisão de escala. Corrigir quatro afirmações do deck. Indoor em 15% como próxima onda. | O Conselho aprova só R$ 1.202. A escala volta à pauta com o resultado somado das ondas. |
+| 20/12 · Gabriele e equipe técnica, ADR 036 e ADR 037 | TreeSHAP comportamental na fila, retry no Gemini, calibração Platt OOF (`0,0955 < 0,0987`), UX Onda 2 + What-If e experimento completo Objetivo 5 (extração JSON tipada em 2 rodadas + ablação XGBoost). | 8/8 exemplos vigentes aprovados; extração Gemini de onboarding eleva AUC (`0,650→0,668`) e AP (`+0,020`, IC 95% > 0; `+13` perdas nos `981` por `R$ 0,48`), promovida a candidata #1 da Onda 2 mantendo Onda 1 congelada. |
 
 ### Qual decisão precisa de aprovação?
 
@@ -34,6 +35,7 @@ O que foi mantido, alterado ou descartado se refere aos arquivos desta entrega. 
 | 15/12 · Gemini 3.1 Flash-Lite | Classificar textos e imagens em amostra com rótulos humanos. | Em 12 posts houve dez falsos positivos. O ajuste nos mesmos itens não comprova ganho. Extração fora do piloto. |
 | 17/12 · Gemini 3.1 Flash-Lite | Gerar duas opções por perfil. Uma tentativa presumiu um percurso “que você planejou”. | Descartamos a tentativa e ajustamos a instrução e o filtro. |
 | 20/12 · Claude Code | Simular a banca e revisar deck, anexos, planilha e app. | Corrigimos quatro afirmações, criamos a regra que barra novidades de catálogo não confirmadas (D004 e D006) e o registro da decisão do revisor. |
+| 20/12 · Antigravity + Gemini 3.1 Flash-Lite | Auditar código/TreeSHAP, regenerar 4 casos sintéticos e rodar experimento Objetivo 5 (schema JSON tipado `tema/cita_prova/tem_prazo`, 2 rodadas em `n=200` + cache deduplicado de `1.635` strings). | 8/8 mensagens vigentes aprovadas; extração com 100% de consistência (`Kappa=1,0`) e ganho real no XGBoost (`ΔAP +0,020`, IC 95% > 0, custo `R$ 0,60` total). Candidata #1 para Onda 2; revisão humana pendente em `avaliacao_mensagens.csv`. |
 
 ### Limites da verificação
 
@@ -63,12 +65,12 @@ D001 é um perfil fictício, sem dado pessoal, com o mesmo modelo e o mesmo cód
 |---|---|
 | 1 · Perfil | Atleta ao Ar Livre. Mensal, paga pela loja, três meses de casa, renovação ligada. |
 | 2 · Comportamento | 5 treinos no mês, regularidade de 0,4, duas modalidades, 90% ao ar livre, 15 dias sem treinar, queda de uso. |
-| 3 · Score | 36,9% de risco de perder acesso em 60 dias. Acima do corte de 20%. |
-| 4 · Explicação local (TreeSHAP) | Partindo de −1,91 em log-odds: plano mensal +1,20, dias sem treinar +0,78, queda de uso +0,12. Reduzem: renovação sem desligamento −0,41 e 5 treinos no mês −0,30. |
+| 3 · Score | 36,9% de ordenação (risco calibrado de 22,5% por Platt OOF). Acima do corte de 20% (≡ 11,7% calibrado). |
+| 4 · Explicação local (TreeSHAP na fila) | Sinais comportamentais que diferenciam D001 dentro da fila mensal: dias sem treinar (+0,78), treinos/mês (−0,30) e queda de uso (+0,12). Constantes contratuais filtradas da explicação do piloto. |
 | 5 · Decisão | Prevenção. Entra no sorteio. Se tratado, convite de rota nova, sem desconto. |
-| 6 · Briefing | Persona, risco de 0,37, recém-chegado, várias modalidades, ritmo moderado, três sinais, queda de uso, objetivo de treinar ao ar livre em 7 dias, tom direto e energético, push com duas variantes. |
-| 7 · Mensagem (Gemini) | A: “Que tal testar um novo trajeto hoje? Escolha um percurso ao ar livre e explore seu potencial.” B presume corrida; preferir A. |
-| 8 · Custo | 562 tokens, R$ 0,001089 na chamada. Reserva de R$ 0,002035 por tratado. |
+| 6 · Briefing | Persona, risco de 0,37, recém-chegado, várias modalidades, ritmo moderado, três sinais comportamentais, queda de uso, objetivo de treinar ao ar livre em 7 dias, tom direto e energético, push com duas variantes (sem plano nem PII). |
+| 7 · Mensagem (Gemini) | A: “Explore novos horizontes: escolha um percurso inédito ao ar livre e coloque seu ritmo em movimento hoje.” B: “Retome seu passo no seu tempo: um desafio curto ao ar livre é a melhor forma de ganhar fôlego e energia.” Ambas aprovadas nos guardrails. |
+| 8 · Custo | 626 tokens (1 tentativa), R$ 0,001253 na chamada. Reserva conservadora de R$ 0,002035 por tratado. |
 | 9 · Sucesso | Acesso em D+60 contra o controle. Secundários: treino em 7 dias e descadastro. |
 
 ![Ficha da demonstração com duas opções geradas pelo Gemini](previa_push.png)
@@ -82,7 +84,7 @@ O efeito médio não classifica indivíduos como persuadíveis, garantidos, perd
 | Mensal ligado, score ≥ 20% · 1.963 · R$ 70,2 mil | Desafio de agosto: −4,05 pontos de perda de acesso nos mensais ligados; −6,97 acima do corte (exploratório). | Testar B com controle. Gatilho: score recalculado na semana 1. Um push revisado. Indicador: acesso em D+60. Escala só com o Conselho. |
 | Mensal ligado, score < 20% · 4.141 · R$ 145,9 mil | Risco médio de 14%. O Indoor perde 69% das saídas abaixo do corte. | Monitorar. Reentra na fila se o score cruzar o corte. Onda 2 testa Indoor em 15% (+661 na fila). |
 | Anual ligado, Hábito Fraco · 846 · R$ 18,3 mil | Com contato, 28,3% saíram ou desligaram a renovação, contra 8,6%. Só perda de acesso: 3,5% contra 1,2%. | Não perturbar. Sem push ou e-mail de retenção. Indicador: desligamentos no mês. Reavaliar perto do vencimento. |
-| Anual ligado, vence em 60 dias, score ≥ 20% · 12 · R$ 0,3 mil | Sem experimento. Maior valor por renovação. | Testar atendimento de CS em amostra (R$ 18 por contato, R$ 216). Indicador: renovação efetivada. |
+| Anual ligado, vence em 60 dias, score ≥ 20% · 12 · R$ 0,3 mil | Sem experimento. Maior valor por renovação. | Monitorar na Onda 1 (incluído nos 9.689 monitorados do Slide 2). Hipótese futura fora do piloto: testar atendimento de CS em amostra (R$ 18/contato, R$ 216). |
 | Anual ligado, demais · 5.536 · R$ 119,7 mil | Perda de acesso de 1,27% no controle de agosto. | Monitorar. Conteúdo personalizado sem custo. Alerta se o treino cair. |
 | Renovação desligada · 2.255 · R$ 51,1 mil | 94,8% saíram no controle; 94,4% a 94,9% nas ações. | Recuperação voluntária no app, sem desconto automático. Plano B: testar A só no site, com controle. |
 
@@ -108,7 +110,7 @@ Atleta ao Ar Livre: rota nova, tom direto. Praticante Indoor Regular: sessão cu
 
 ### Qualidade das mensagens
 
-As 12 mensagens salvas de seis chamadas passaram pela pré-avaliação automática (avaliacao_mensagens.csv). Três (25%) seriam barradas hoje por citar novidade de catálogo; cada chamada manteve uma opção utilizável. Custo de R$ 0,0068 nas seis chamadas, R$ 0,00075 por mensagem utilizável. Antes da onda 1, dois revisores pontuam 50 mensagens em aderência ao perfil, coerência com o comportamento, ausência de invenção, tom, aprovação sem edição e segundos de revisão. O app grava a decisão do revisor e o tempo. Os 44 segundos são capacidade, não medição.
+As 12 mensagens salvas de seis chamadas passaram pela pré-avaliação automática (avaliacao_mensagens.csv): todas as 8 mensagens vigentes da demo (4 chamadas em 20/12 após endurecimento do prompt e filtro de sinais) passaram nos guardrails na 1ª tentativa; 1 mensagem histórica de 17/12 (D004 A) segue barrada como prova da regra de catálogo. Custo de R$ 0,0073 nas seis chamadas, R$ 0,00066 por mensagem utilizável. Antes da onda 1, dois revisores pontuam a amostra em aderência ao perfil, coerência com o comportamento, ausência de invenção, tom, aprovação sem edição e segundos de revisão. O app grava a decisão do revisor, o tempo e o custo acumulado da sessão. Os 44 segundos são capacidade, não medição.
 
 ### Comparar quem foi sorteado, mesmo sem abertura
 
@@ -163,14 +165,14 @@ Margem mensal da fila de R$ 35,77 após taxas, menos R$ 4,20 de serviço. Três 
 
 A logística vence no Top 300, mas a fila real tem 981 convites. Nela, o XGBoost encontra 14 perdas a mais. Se o efeito for proporcional ao risco, a diferença vale cerca de R$ 150 por onda. A vantagem é pequena: a logística fica como desafiante e contingência interpretável (modelos_capacidade.csv).
 
-### O score ordena; não é probabilidade
+### Calibração Platt e regularização
 
-A AUC cai de 0,923 para 0,650 porque plano e renovação desligada explicam a maior parte da saída; no público acionável restam sinais de uso. Em julho, o score médio foi 18,65% e a saída, 11,11%. O Brier de 0,1024 fica acima de uma previsão constante (0,0987). A ordem se mantém: 3,8%, 8,6%, 15,4%, 18,2% e 31,6% de saída por faixa. A conta financeira usa a taxa observada, não o score. Antes de cada onda, recalibrar com a janela mais recente.
+A AUC cai de 0,923 para 0,650 porque plano e renovação desligada explicam a maior parte da saída; no público acionável restam sinais de uso. No modelo bruto, o score médio de julho foi 18,65% contra 11,11% observado (Brier 0,1024 vs. 0,0987 constante). Aplicando calibração Platt monotônica fora do treino de mar+mai (avaliada em 5 folds OOF em julho), a média calibrada converge a 11,11% e o Brier cai para 0,0955, vencendo a constante sem alterar a ordenação nem a fila de 1.963 (corte 20% bruto ≡ 11,7% calibrado). O comparativo de regularização (regularizacao_xgb.csv) mostra que profundidade 3 com L2=5 reduz o gap treino–teste de +5,9 p.p. para +1,0 p.p. (AUC 0,653; Top-300 de 76 para 82), ficando registrado como desafiante para a validação de 29/11. A conta financeira usa sempre a taxa observada.
 
 ### Julho foi reutilizado e agosto teve campanha
 
 Julho escolheu modelo e corte. Restrito ao controle de agosto, sem intervenção: AUC de 0,636, precisão de 19,6% e recall de 47,8% (1.371 pessoas). Validação independente só com dados após 29/11.
 
-### Regras não são IA generativa
+### Valor empírico da extração via IA generativa (Objetivo 5)
 
-Os ganhos de AP com atributos extras (+0,007 e +0,011, intervalos cruzando zero) vêm de regras e dados estruturados. O Gemini não entrou no classificador. Na amostra de 48 itens, a IA acertou 100% em onboarding e suporte, 92% em mapas e 17% em posts. Próximo passo: 200 itens, duas rodadas e rótulo humano. Pontuar a carteira leva 0,04 segundo.
+Executamos o protocolo completo da Aula 5 em onboarding (`src/experimento_extracao_aula5.py`, schema JSON tipado `tema/cita_prova/tem_prazo`, 0 PII): em `n = 200` respostas úteis (2 rodadas), a consistência foi de 100% (`Kappa = 1,00`). Na ablação temporal Mar+Mai → Jul (`5.509` mensais ligados, 100% cobertos com cache deduplicado de `1.635` strings por `R$ 0,48`), `performance` (`16,8%`), `estetica` (`15,8%`), `cita_prova` (`18,5%`) e `tem_prazo` (`17,0%`) saem ~2× mais que `saude`/`mente` (`7,7%`), elevando a AUC de `0,650` para `0,668`, a AP em `+0,020` (IC 95% `[+0,0086; +0,0329]`) e capturando `+13` perdas na fila de `981` (~`+R$ 140/onda` hipotéticos vs. `R$ 0,48`–`4,28` de API). Os ganhos anteriores de `A2`, `post` e `suporte` seguem atribuídos a regras; mantemos o modelo de 12 atributos congelado na Onda 1 para evitar viés de seleção em julho e promovemos a extração tipada como candidata #1 da Onda 2. Pontuar os `14.753` pagantes leva `0,02 segundo`.

@@ -1,10 +1,10 @@
-# Semana 10 · Plano de melhorias rumo à nota 10
+# Semana 10 · Registro de melhorias técnicas e de negócio
 
 20/12/2026 · branch `dev` · case Vitaliza v1 · prazo 20/12 às 23h59
 
-Origem: avaliação simulada da entrega (nota estimada 8,7). Este arquivo é o **painel de passagem entre IAs e integrantes**. Quem retomar o trabalho deve ler a seção 3 (estado) e a seção 4 (como regenerar), marcar o que concluir e registrar o arquivo alterado.
+Registro consolidado dos ajustes executados na revisão final da Semana 10 (ADRs `035` e `036`), separando o que foi concluído tecnicamente das verificações humanas do grupo.
 
-Regras: case v1 exclusivo (ADR 033) · `dados/brutos/` somente leitura · trabalho na `dev`, sem merge para a `main` sem pedido explícito · nada de chamadas pagas ao Gemini ou publicação externa sem autorização · não atribuir falas, votos ou revisões a integrantes que não as registraram.
+Regras: case v1 exclusivo (ADR 033) · `dados/brutos/` somente leitura · trabalho na `dev`, sem merge para a `main` sem PR revisado e aprovação do grupo · nada de publicação externa sem autorização · não atribuir falas, votos ou revisões a integrantes que não as registraram.
 
 Legenda: `[x]` concluído e conferido · `[~]` em andamento ou parcial · `[ ]` pendente · `[H]` depende de ação humana (não pode ser feito pela IA).
 

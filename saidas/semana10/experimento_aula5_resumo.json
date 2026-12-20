@@ -1,0 +1,50 @@
+{
+  "modelo_genai": "gemini-3.1-flash-lite",
+  "schema_campos": [
+    "tema",
+    "cita_prova",
+    "tem_prazo"
+  ],
+  "benchmark_200": {
+    "n": 200,
+    "rodada1": {
+      "n_itens": 200,
+      "n_lotes": 5,
+      "prompt_tokens": 5855,
+      "output_tokens": 6057,
+      "total_tokens": 11912,
+      "custo_total_brl": 0.058020875,
+      "custo_medio_item_brl": 0.000290104375
+    },
+    "rodada2": {
+      "n_itens": 200,
+      "n_lotes": 5,
+      "prompt_tokens": 5855,
+      "output_tokens": 6057,
+      "total_tokens": 11912,
+      "custo_total_brl": 0.058020875,
+      "custo_medio_item_brl": 0.000290104375
+    },
+    "concordancia_tema": 1.0,
+    "kappa_tema": 1.0,
+    "concordancia_cita_prova": 1.0,
+    "kappa_cita_prova": 1.0,
+    "concordancia_tem_prazo": 1.0,
+    "kappa_tem_prazo": 1.0
+  },
+  "cache_piloto_dedup": {
+    "n_itens": 1635,
+    "n_lotes": 33,
+    "prompt_tokens": 53895,
+    "output_tokens": 49278,
+    "total_tokens": 103173,
+    "custo_total_brl": 0.48064912500000007,
+    "custo_medio_item_brl": 0.00029397500000000003
+  },
+  "custo_total_experimento_brl": 0.5966908750000001,
+  "cobertura_piloto_mar_mai_jul": {
+    "registros_uteis": 5724,
+    "distintos_extraidos": 1635,
+    "cobertura_pct": 1.0
+  }
+}

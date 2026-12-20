@@ -92,14 +92,19 @@ def _classificar_ritmo(treinos_mes):
 def montar_contexto(
     perfil,
     risco,
-    plano,
-    sinais,
-    queda_de_uso,
+    plano=None,
+    sinais=None,
+    queda_de_uso=False,
     tempo_casa_meses=None,
     n_modalidades=None,
     treinos_mes=None,
 ):
-    """Monta o payload do Briefing de 7 campos (Aula 9) com sinais comportamentais seguros e zero PII."""
+    """Monta o payload do Briefing de 7 campos (Aula 9) com sinais comportamentais seguros e zero PII.
+
+    Observação: `plano` é mantido apenas por compatibilidade de assinatura e não é enviado ao modelo
+    generativo, alinhado à restrição de nunca mencionar plano ou renovação no texto.
+    """
+    _ = plano
     cfg = BRIEFING_POR_PERFIL.get(perfil, BRIEFING_POR_PERFIL["Hábito Fraco"])
     variedade = (
         "modalidade única (oportunidade de sugerir novidade/variação)"
@@ -108,14 +113,15 @@ def montar_contexto(
         if n_modalidades is not None
         else "não informado"
     )
+    proibidos_sinal = {"Plano mensal", "Vencimento anual próximo", "Renovação desligada", "Renovação desligada e vencimento próximo"}
+    sinais_limpos = {k: v for k, v in (sinais or {}).items() if k not in proibidos_sinal}
     return {
         "persona_alvo": perfil,
         "risco": round(float(risco), 2),
-        "plano": plano,
         "estagio_jornada": _classificar_jornada(tempo_casa_meses),
         "variedade_treino": variedade,
         "ritmo_recente": _classificar_ritmo(treinos_mes),
-        "sinais_comportamentais": sinais,
+        "sinais_comportamentais": sinais_limpos,
         "queda_de_uso": bool(queda_de_uso),
         "objetivo": cfg["objetivo"],
         "tom": cfg["tom"],
@@ -141,65 +147,93 @@ def convite_local(contexto):
     return mensagens[0 if contexto["queda_de_uso"] else 1]
 
 
-def gerar_detalhado(chave, contexto):
-    """Chama a API do Gemini, aplica guardrails programáticos e retorna mensagens e telemetria real."""
-    corpo = {
-        "systemInstruction": {"parts": [{"text": (
-            "Você é redator de retenção do Vitaliza (aplicativo digital de treinos, sem unidade física). "
-            "Crie duas notificações push em português brasileiro, até 120 caracteres cada, com ÂNGULOS E ABERTURAS GENUINAMENTE DIFERENTES entre si "
-            "(não comece as duas frases com a mesma estrutura e evite o clichê repetitivo 'Que tal... hoje?'). "
-            "Personalize cada texto combinando estagio_jornada, variedade_treino, ritmo_recente, sinais_comportamentais e tema_convite:\n"
-            "- Variante 1: convite concreto de ação/novidade ou variação coerente com a variedade e jornada do cliente.\n"
-            "- Variante 2: convite motivacional curto focado em ritmo, autonomia ou retomada leve (especialmente se queda_de_uso=true).\n"
-            "Convide a uma só ação de treino concreta e opcional. Nunca invente planos, preferências, percursos conhecidos, histórico individual ou condições externas. Nunca cite aulas, modalidades, séries, programas ou novidades do catálogo que não estejam no briefing. "
-            "RESTRIÇÕES ABSOLUTAS: nunca mencione classificação/segmento interno, plano, renovação, risco, score, cancelamento, "
-            "saúde, doença, emagrecimento, descontos, cupons, gratuidade, promessas, culpa, local, clima, horário ou dias sem treinar/queda de uso. "
-            "Responda somente com um array JSON de duas strings."
-        )}]},
-        "contents": [{"role": "user", "parts": [{"text": json.dumps(contexto, ensure_ascii=False)}]}],
-        "generationConfig": {
-            "temperature": 0.7,
-            "responseMimeType": "application/json",
-            "responseSchema": {"type": "ARRAY", "items": {"type": "STRING"}, "minItems": 2, "maxItems": 2},
-        },
-    }
-    req = Request(URL, data=json.dumps(corpo).encode(), headers={
-        "Content-Type": "application/json", "x-goog-api-key": chave.strip()})
-    try:
-        with urlopen(req, timeout=25) as response:
-            data = json.load(response)
-        candidato = data["candidates"][0]
-        if candidato.get("finishReason") != "STOP":
-            raise ValueError("Geração interrompida antes do fim.")
-        partes = candidato["content"]["parts"]
-        textos = json.loads("".join(p.get("text", "") for p in partes if not p.get("thought")))
-        validas = validar_mensagens(textos)
-        uso = data.get("usageMetadata", {})
-        prompt_tk = int(uso.get("promptTokenCount", 0))
-        total_tk = int(uso.get("totalTokenCount", 0))
-        output_tk = max(0, total_tk - prompt_tk)
-        meta = {
-            "modelo": MODELO,
-            "prompt_tokens": prompt_tk,
-            "output_tokens": output_tk,
-            "total_tokens": total_tk,
-            "custo_brl": calcular_custo_brl(prompt_tk, output_tk),
+SYSTEM_PROMPT = (
+    "Você é redator de retenção do Vitaliza (aplicativo digital de treinos, sem unidade física). "
+    "Crie duas notificações push em português brasileiro, até 120 caracteres cada, com ÂNGULOS E ABERTURAS GENUINAMENTE DIFERENTES entre si "
+    "(não comece as duas frases com a mesma estrutura e evite o clichê repetitivo 'Que tal... hoje?'). "
+    "Personalize cada texto combinando estagio_jornada, variedade_treino, ritmo_recente, sinais_comportamentais e tema_convite:\n"
+    "- Variante 1: convite concreto de ação ou variação coerente com a variedade e jornada do cliente.\n"
+    "- Variante 2: convite motivacional curto focado em ritmo, autonomia ou retomada leve (especialmente se queda_de_uso=true).\n"
+    "Convide a uma só ação de treino concreta e opcional. Nunca invente planos, preferências, percursos conhecidos, histórico individual ou condições externas. "
+    "Nunca presuma uma modalidade específica (como corrida, alongamento, mobilidade ou yoga) nem cite aulas, modalidades, séries, programas ou novidades de catálogo não confirmadas no briefing; "
+    "use convites aderentes ao 'tema_convite' (ex.: percurso ao ar livre, sessão curta em casa, movimento leve). "
+    "RESTRIÇÕES ABSOLUTAS: nunca mencione classificação/segmento interno, plano, renovação, risco, score, cancelamento, "
+    "saúde, doença, emagrecimento, descontos, cupons, gratuidade, promessas, culpa, local, clima, horário ou dias sem treinar/queda de uso. "
+    "Responda somente com um array JSON de duas strings."
+)
+
+
+def gerar_detalhado(chave, contexto, max_tentativas=2):
+    """Chama a API do Gemini, aplica guardrails programáticos (com até 1 retry) e contabiliza 100% dos tokens."""
+    prompt_base = json.dumps(contexto, ensure_ascii=False)
+    prompt_tokens_total = 0
+    output_tokens_total = 0
+    recusas = []
+
+    for tentativa in range(1, max(1, int(max_tentativas)) + 1):
+        conteudo_user = (
+            prompt_base
+            if not recusas
+            else (
+                f"{prompt_base}\n\n"
+                f"ATENÇÃO (tentativa {tentativa}): sua resposta anterior foi recusada pela regra: {recusas[-1]}. "
+                "Reescreva duas opções inéditas cumprindo 100% das restrições, sem novidades de catálogo, sem presumir modalidade específica e com até 120 caracteres cada."
+            )
+        )
+        corpo = {
+            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "contents": [{"role": "user", "parts": [{"text": conteudo_user}]}],
+            "generationConfig": {
+                "temperature": 0.7 if tentativa == 1 else 0.4,
+                "responseMimeType": "application/json",
+                "responseSchema": {"type": "ARRAY", "items": {"type": "STRING"}, "minItems": 2, "maxItems": 2},
+            },
         }
-        return validas, meta
-    except HTTPError as exc:
-        msg = {
-            400: "Confira a chave e os parâmetros.",
-            401: "Chave inválida.",
-            403: "Acesso negado. Confira as permissões da chave.",
-            404: "Modelo indisponível.",
-            429: "Limite de uso atingido. Confira a cota do projeto.",
-        }
-        raise RuntimeError(msg.get(exc.code, "Serviço Gemini indisponível.")) from None
-    except OSError:
-        raise RuntimeError("Não foi possível conectar ao Gemini. Confira sua conexão.") from None
-    except (KeyError, IndexError, TypeError, ValueError) as exc:
-        detalhe = str(exc) if "guardrail" in str(exc) else "Resposta bloqueada ou fora do formato de duas mensagens de até 120 caracteres."
-        raise RuntimeError(detalhe) from None
+        req = Request(URL, data=json.dumps(corpo).encode(), headers={
+            "Content-Type": "application/json", "x-goog-api-key": chave.strip()})
+        try:
+            with urlopen(req, timeout=25) as response:
+                data = json.load(response)
+            uso = data.get("usageMetadata", {})
+            p_tk = int(uso.get("promptTokenCount", 0))
+            t_tk = int(uso.get("totalTokenCount", 0))
+            o_tk = max(0, t_tk - p_tk)
+            prompt_tokens_total += p_tk
+            output_tokens_total += o_tk
+
+            candidato = data["candidates"][0]
+            if candidato.get("finishReason") != "STOP":
+                raise ValueError("Geração interrompida antes do fim.")
+            partes = candidato["content"]["parts"]
+            textos = json.loads("".join(p.get("text", "") for p in partes if not p.get("thought")))
+            validas = validar_mensagens(textos)
+            total_tk = prompt_tokens_total + output_tokens_total
+            meta = {
+                "modelo": MODELO,
+                "prompt_tokens": prompt_tokens_total,
+                "output_tokens": output_tokens_total,
+                "total_tokens": total_tk,
+                "custo_brl": calcular_custo_brl(prompt_tokens_total, output_tokens_total),
+                "tentativas": tentativa,
+                "recusas_anteriores": recusas,
+            }
+            return validas, meta
+        except HTTPError as exc:
+            msg = {
+                400: "Confira a chave e os parâmetros.",
+                401: "Chave inválida.",
+                403: "Acesso negado. Confira as permissões da chave.",
+                404: "Modelo indisponível.",
+                429: "Limite de uso atingido. Confira a cota do projeto.",
+            }
+            raise RuntimeError(msg.get(exc.code, "Serviço Gemini indisponível.")) from None
+        except OSError:
+            raise RuntimeError("Não foi possível conectar ao Gemini. Confira sua conexão.") from None
+        except (KeyError, IndexError, TypeError, ValueError) as exc:
+            detalhe = str(exc) if "guardrail" in str(exc) else "Resposta bloqueada ou fora do formato de duas mensagens de até 120 caracteres."
+            recusas.append(detalhe)
+            if tentativa >= max_tentativas:
+                raise RuntimeError(detalhe) from None
 
 
 def gerar(chave, contexto):

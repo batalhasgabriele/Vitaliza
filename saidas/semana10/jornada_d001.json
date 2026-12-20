@@ -16,6 +16,12 @@
   "desligada_e_vence_60d": 0.0
  },
  "score": 0.3690946102142334,
+ "score_calibrado": 0.22454209530058294,
+ "sinais_comportamentais": {
+  "Dias sem treinar": "eleva",
+  "Treinos por mês": "reduz",
+  "Queda de uso": "eleva"
+ },
  "base_log_odds": -1.9066264629364014,
  "contribuicoes_log_odds": {
   "mensal": 1.1996625661849976,

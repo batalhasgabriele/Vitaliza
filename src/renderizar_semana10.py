@@ -55,13 +55,12 @@ def anexos(browser):
     footer{position:absolute;bottom:32px;left:56px;right:56px;padding-top:9px;border-top:1px solid #baccc4}
     h2{font-size:34px;letter-spacing:-1px;line-height:1.15;margin:20px 0 16px}
     h3{font-size:21px;color:#006856;margin:17px 0 8px}
-    table{border-collapse:collapse;font-size:16px;line-height:1.32;width:100%;margin:12px 0}
-    td,th{padding:10px 12px;text-align:left;vertical-align:top}
+    table{border-collapse:collapse;font-size:14.5px;line-height:1.26;width:100%;margin:10px 0}
+    td,th{padding:6.5px 10px;text-align:left;vertical-align:top}
     td{border-bottom:1px solid #cedcd5}td:first-child{font-weight:620;width:23%;color:#11544b}
     tr:nth-child(even){background:#eaf2ed}th{background:#09433e;color:white}
-    p{margin:11px 0}a{color:#006856}img{max-width:100%;height:auto;max-height:238px;display:block;border:1px solid #baccc4;border-radius:12px}
-    section:nth-child(n+3) p{font-size:15.5px}section:nth-child(n+3) h3{font-size:17px}
-    section:nth-child(n+3) td{padding:7px 10px;font-size:15px}
+    p{margin:9px 0;font-size:15.5px}a{color:#006856}img{max-width:100%;height:auto;max-height:238px;display:block;border:1px solid #baccc4;border-radius:12px}
+    h3{font-size:18px;color:#006856;margin:13px 0 6px}
     """
     body = []
     partes=(OUT/'03_Anexos.md').read_text(encoding='utf8').split('\n## ')[1:]

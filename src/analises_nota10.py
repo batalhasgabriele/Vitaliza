@@ -20,8 +20,10 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
-from xgboost import DMatrix
+from sklearn.model_selection import StratifiedKFold
+from xgboost import DMatrix, XGBClassifier
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import consolidar_semana5 as cs  # noqa: E402
@@ -179,7 +181,7 @@ def main():
          'Não perturbar; só conteúdo passivo no app'),
         ('Anual ligado, vence em 60 dias, score ≥ 20%', h.mensal.eq(0) & h.renovacao_desligada.eq(0) & ~h.perfil.eq('Hábito Fraco') & h.anual_vence_60d.eq(1) & h.score.ge(.2),
          'Maior valor por pessoa (renovação anual); sem experimento específico',
-         'Testar atendimento assistido de CS em amostra (teto de 300/mês)'),
+         'Monitorar na Onda 1 (incluído nos 9.689 do Slide 2); testar CS em amostra (R$ 18/contato, R$ 216) apenas em onda futura'),
         ('Anual ligado, demais', h.mensal.eq(0) & h.renovacao_desligada.eq(0) & ~h.perfil.eq('Hábito Fraco'),
          'Perda de acesso de 1,27% no controle de agosto',
          'Monitorar; alerta se o treino cair'),
@@ -201,25 +203,96 @@ def main():
     print(matriz.drop(columns=['evidencia_incremental', 'decisao']).round(2).to_string(index=False))
     print('705 de 866?', int((h.score.ge(.4) & h.renovacao_desligada.eq(1)).sum()), int(h.score.ge(.4).sum()))
 
-    # 4. Explicação local de D001 (demonstração sintética)
+    # 4. Calibração Platt monotônica (fora do treino de mar+mai; avaliada por OOF 5-fold em julho)
+    yj = jp.y.eq(1)
+    y_arr = yj.to_numpy().astype(int)
+    s_raw = jp.score.to_numpy()
+    logits = np.log(np.clip(s_raw, 1e-6, 1.0 - 1e-6) / (1.0 - np.clip(s_raw, 1e-6, 1.0 - 1e-6)))
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    oof_cal = np.zeros_like(s_raw)
+    for tr_i, va_i in skf.split(logits[:, None], y_arr):
+        lr_cv = LogisticRegression(C=1e6).fit(logits[tr_i, None], y_arr[tr_i])
+        oof_cal[va_i] = lr_cv.predict_proba(logits[va_i, None])[:, 1]
+    platt = LogisticRegression(C=1e6).fit(logits[:, None], y_arr)
+    cal_coef = float(platt.coef_[0, 0])
+    cal_int = float(platt.intercept_[0])
+    cal_corte20 = float(platt.predict_proba([[np.log(0.20 / 0.80)]])[0, 1])
+    brier_const = float(brier_score_loss(yj, np.full(len(yj), yj.mean())))
+    brier_raw = float(brier_score_loss(yj, s_raw))
+    brier_oof = float(brier_score_loss(yj, oof_cal))
+    cal_dict = dict(
+        metodo='platt_logit_julho_fora_treino',
+        coef=cal_coef,
+        intercept=cal_int,
+        corte_20_equiv_calibrado=cal_corte20,
+        julho_brier_constante=brier_const,
+        julho_brier_bruto=brier_raw,
+        julho_brier_calibrado_oof=brier_oof,
+        julho_media_calibrada_oof=float(oof_cal.mean()),
+        julho_auc_calibrada_oof=float(roc_auc_score(yj, oof_cal)),
+        vence_constante=bool(brier_oof < brier_const),
+    )
+    teste_json_path = LOC / 'teste.json'
+    if teste_json_path.is_file():
+        tj = json.loads(teste_json_path.read_text(encoding='utf8'))
+        tj['calibracao_piloto'] = cal_dict
+        teste_json_path.write_text(json.dumps(tj, ensure_ascii=False, indent=2), encoding='utf8')
+
+    # 5. Comparativo de regularização do XGBoost (treino mar+mai -> teste jul, público piloto)
+    tr_pil = piloto(treino).to_numpy()
+    y_tr_pil = treino.y.to_numpy()[tr_pil]
+    reg_cfgs = [
+        ('XGBoost Baseline (d=4, lr=0,06, n=200 · produção)', dict(max_depth=4, learning_rate=0.06, n_estimators=200, tree_method='hist', n_jobs=2, random_state=42)),
+        ('XGBoost Reg. Moderada (d=3, mcw=20, l2=5, sub=0,8)', dict(max_depth=3, learning_rate=0.05, n_estimators=200, min_child_weight=20, reg_lambda=5.0, subsample=0.8, colsample_bytree=0.8, tree_method='hist', n_jobs=2, random_state=42)),
+        ('XGBoost Reg. Forte (d=3, mcw=50, l2=10, sub=0,8)', dict(max_depth=3, learning_rate=0.04, n_estimators=200, min_child_weight=50, reg_lambda=10.0, subsample=0.8, colsample_bytree=0.8, tree_method='hist', n_jobs=2, random_state=42)),
+        ('XGBoost Raso (d=2, mcw=30, l2=5, n=250)', dict(max_depth=2, learning_rate=0.05, n_estimators=250, min_child_weight=30, reg_lambda=5.0, subsample=0.8, colsample_bytree=0.8, tree_method='hist', n_jobs=2, random_state=42)),
+    ]
+    reg_rows = []
+    for nome_reg, params in reg_cfgs:
+        m_reg = XGBClassifier(**params).fit(treino[COMPLETO], treino.y)
+        p_tr_reg = m_reg.predict_proba(treino[COMPLETO])[:, 1][tr_pil]
+        p_te_reg = m_reg.predict_proba(jp[COMPLETO])[:, 1]
+        ord_reg = np.argsort(-p_te_reg, kind='stable')
+        auc_tr_r = float(roc_auc_score(y_tr_pil, p_tr_reg))
+        auc_te_r = float(roc_auc_score(y, p_te_reg))
+        reg_rows.append(dict(
+            configuracao=nome_reg,
+            auc_treino=auc_tr_r,
+            auc_teste=auc_te_r,
+            gap_overfitting=auc_tr_r - auc_te_r,
+            ap_teste=float(average_precision_score(y, p_te_reg)),
+            brier_teste=float(brier_score_loss(y, p_te_reg)),
+            perdas_top300=int(y[ord_reg[:300]].sum()),
+            perdas_top981=int(y[ord_reg[:TRATADOS]].sum()),
+        ))
+    reg_df = pd.DataFrame(reg_rows)
+    reg_df.to_csv(OUT / 'regularizacao_xgb.csv', index=False)
+    print(reg_df.round(4).to_string(index=False))
+
+    # 6. Explicação local de D001 (demonstração sintética — sinais comportamentais + risco calibrado)
+    sys.path.insert(0, str(ROOT / 'app'))
+    from motor import consultar as consultar_app
     from pacote_semana10 import demo
     d = pd.read_parquet(io.BytesIO(demo()['carteira.parquet']))
     x = d.loc[['D001'], COMPLETO]
     contrib = modelo.get_booster().predict(DMatrix(x, nthread=1), pred_contribs=True)[0]
+    consulta_d001 = consultar_app(modelo, d.loc[['D001']], corte=0.20, calibracao=cal_dict)
     jornada = dict(codigo='D001', perfil=d.loc['D001', 'perfil'],
                    atributos={k: float(v) for k, v in x.iloc[0].items()},
-                   score=float(modelo.predict_proba(x)[:, 1][0]),
+                   score=float(consulta_d001['score']),
+                   score_calibrado=float(consulta_d001['score_calibrado']),
+                   sinais_comportamentais=consulta_d001['sinais'],
                    base_log_odds=float(contrib[-1]),
                    contribuicoes_log_odds={c: float(v) for c, v in sorted(zip(COMPLETO, contrib[:-1]), key=lambda t: -abs(t[1]))})
     (OUT / 'jornada_d001.json').write_text(json.dumps(jornada, ensure_ascii=False, indent=1), encoding='utf8')
     print(json.dumps(jornada, ensure_ascii=False, indent=1))
 
-    # 5. Operação: tempo, calibração e deriva de referência
-    yj = jp.y.eq(1)
+    # 7. Operação: tempo, calibração (bruta e Platt OOF) e deriva de referência
     op = dict(segundos_pontuar_14753=seg_pontuacao, linhas=len(hoje),
               julho_score_medio=float(jp.score.mean()), julho_observado=float(yj.mean()),
-              julho_brier=float(brier_score_loss(yj, jp.score)),
-              julho_brier_constante=float(brier_score_loss(yj, np.full(len(yj), yj.mean()))),
+              julho_brier=brier_raw,
+              julho_brier_constante=brier_const,
+              calibracao_piloto=cal_dict,
               setembro_score_medio_fila=float(publico.score.mean()),
               faixas_julho=jp.assign(faixa=pd.cut(jp.score, [0, .1, .2, .3, .4, 1.01], right=False).astype(str))
               .groupby('faixa').agg(n=('y', 'size'), observado=('y', 'mean'), score=('score', 'mean')).round(4).reset_index().to_dict('records'))

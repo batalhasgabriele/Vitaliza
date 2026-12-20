@@ -45,6 +45,8 @@ Como o projeto é desenvolvido de forma concorrente por **5 integrantes e múlti
 | **033** | Fonte única v1, validação do piloto e pacote da Semana 10 | 17/12/2026 | Codex a pedido de Igor | `dev` | Local, estratégia sob revisão do grupo | [ADR 033](decisoes/033-fechamento-semana10-v1.md) |
 | **034** | Narrativa executiva e demonstração do Gemini | 17/12/2026 | Codex a pedido de Igor | `dev` | Implementada localmente | [ADR 034](decisoes/034-narrativa-conselho-e-demo-gemini.md) |
 | **035** | Revisão rumo à nota 10: piloto separado da escala, afirmações do deck corrigidas, política de contato e sensibilidade de A | 20/12/2026 | Claude Code a pedido de Igor | `dev` | Implementada localmente · aguarda grupo | [ADR 035](decisoes/035-revisao-nota10-piloto-escala.md) |
+| **036** | Sinais comportamentais TreeSHAP, calibração Platt OOF, retry no Gemini e UX corporativa | 20/12/2026 | Gabriele Batalha / Equipe Tech | `dev` | Implementada localmente · aguarda aprovação no PR | [ADR 036](decisoes/036-calibracao-treeshap-comportamental-ux-nota10.md) |
+| **037** | Experimento completo Objetivo 5 / Aula 5: extração JSON tipada via Gemini (2 rodadas + ablação XGBoost) | 20/12/2026 | Gabriele Batalha / Equipe Tech | `dev` | Implementada localmente · aguarda aprovação no PR | [ADR 037](decisoes/037-experimento-extracao-json-aula5-objetivo5.md) |
 
 ---
 

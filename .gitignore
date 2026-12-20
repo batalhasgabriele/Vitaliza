@@ -78,3 +78,11 @@ saidas/entrega_semana5_alinhada_ao_guia.zip
 !/saidas/semana10/jornada_d001.json
 !/saidas/semana10/operacao_escala.json
 !/saidas/semana10/avaliacao_mensagens.csv
+!/saidas/semana10/regularizacao_xgb.csv
+!/saidas/semana10/caso_carteira.png
+!/saidas/semana10/caso_gemini.png
+!/saidas/semana10/experimento_aula5_consistencia.csv
+!/saidas/semana10/experimento_aula5_tema_churn.csv
+!/saidas/semana10/experimento_aula5_ablacao_xgb.csv
+!/saidas/semana10/experimento_aula5_resumo.json
+!/saidas/semana10/experimento_aula5_objetivo5.png

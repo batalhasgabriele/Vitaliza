@@ -35,6 +35,9 @@ def test_montar_contexto_sem_pii_e_com_7_campos():
     assert ctx_novo["estagio_jornada"] != ctx_vet["estagio_jornada"]
     assert ctx_novo["variedade_treino"] != ctx_vet["variedade_treino"]
     assert "codigo" not in ctx_novo and "email" not in ctx_novo and "user_id" not in ctx_novo
+    assert "plano" not in ctx_novo
+    assert "Plano mensal" not in ctx_novo["sinais_comportamentais"]
+    assert "Dias sem treinar" in ctx_novo["sinais_comportamentais"]
 
 
 def test_validar_mensagens_aceita_duas_variantes_limpas():
@@ -124,3 +127,49 @@ def test_conteudo_de_catalogo_nao_confirmado_e_barrado(texto):
 
 def test_convite_de_percurso_continua_permitido():
     assert gemini.sinalizar("Experimente um novo percurso hoje: desafie seu ritmo ao ar livre.") == []
+
+
+def test_gerar_detalhado_faz_retry_e_soma_tokens_apos_guardrail(monkeypatch):
+    ctx = gemini.montar_contexto("Praticante Indoor Regular", 0.39, sinais={"Dias sem treinar": "eleva"}, queda_de_uso=True)
+    respostas = iter([
+        {
+            "candidates": [{
+                "finishReason": "STOP",
+                "content": {"parts": [{"text": json.dumps([
+                    "Explore nossa nova modalidade de alongamento hoje!",
+                    "Faça uma sessão curta no seu espaço hoje.",
+                ])}]},
+            }],
+            "usageMetadata": {"promptTokenCount": 500, "totalTokenCount": 550},
+        },
+        {
+            "candidates": [{
+                "finishReason": "STOP",
+                "content": {"parts": [{"text": json.dumps([
+                    "Separe 15 minutos hoje para variar sua rotina em casa.",
+                    "Retome no seu ritmo com uma sessão rápida no seu espaço.",
+                ])}]},
+            }],
+            "usageMetadata": {"promptTokenCount": 560, "totalTokenCount": 610},
+        },
+    ])
+
+    class Resp:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def __enter__(self):
+            return io.BytesIO(json.dumps(self.payload).encode())
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(gemini, "urlopen", lambda req, timeout=25: Resp(next(respostas)))
+    msgs, meta = gemini.gerar_detalhado("chave-falsa", ctx)
+    assert len(msgs) == 2
+    assert meta["tentativas"] == 2
+    assert len(meta["recusas_anteriores"]) == 1
+    assert meta["prompt_tokens"] == 1060
+    assert meta["output_tokens"] == 100
+    assert meta["total_tokens"] == 1160
+    assert meta["custo_brl"] == pytest.approx(gemini.calcular_custo_brl(1060, 100))
